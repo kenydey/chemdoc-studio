@@ -5,6 +5,7 @@ from odoo.exceptions import UserError
 
 from ..services import (consistency, enrichment, external_sources,
                         hp_statements, msds_sections,
+                        review_reminder,
                         msds_workflow, pubchem)
 from ..services.classification import assess_mixture
 
@@ -50,6 +51,10 @@ class MsdsDocument(models.Model):
     generated_by = fields.Many2one("res.users", readonly=True)
     approved_by = fields.Many2one("res.users", readonly=True)
     approved_date = fields.Datetime(readonly=True)
+    review_due_date = fields.Date(
+        "Review Due Date", readonly=True,
+        help="Approval + review interval (Settings, default 5 years); "
+             "daily cron reminds technicians before it expires.")
     company_id = fields.Many2one(
         "res.company", default=lambda self: self.env.company)
 
@@ -254,8 +259,12 @@ class MsdsDocument(models.Model):
             vals = {"state": target}
             if action == "publish":
                 doc._check_publishable()
+                now = fields.Datetime.now()
                 vals.update({"approved_by": self.env.user.id,
-                             "approved_date": fields.Datetime.now()})
+                             "approved_date": now,
+                             "review_due_date":
+                                 review_reminder.review_due_date(
+                                     now, doc._review_years())})
                 # newer published version supersedes the previous one
                 previous = self.search([
                     ("product_tmpl_id", "=", doc.product_tmpl_id.id),
@@ -316,6 +325,52 @@ class MsdsDocument(models.Model):
             doc.with_context(chemdoc_workflow=True).write(
                 {"consistency_text": "\n".join(lines)})
         return True
+
+    def _review_years(self):
+        raw = self.env["ir.config_parameter"].sudo().get_param(
+            "chemdoc_studio.review_years",
+            review_reminder.DEFAULT_REVIEW_YEARS)
+        try:
+            return max(1, int(raw))
+        except (TypeError, ValueError):
+            return review_reminder.DEFAULT_REVIEW_YEARS
+
+    @api.model
+    def _cron_review_reminders(self):
+        """Daily: activity for published MSDS due soon / overdue.
+
+        Assigned to the approver (fallback: first ChemDoc admin);
+        skips documents that already have an open review activity.
+        """
+        today = fields.Date.today()
+        docs = self.search([("state", "=", "published"),
+                            ("review_due_date", "!=", False)])
+        created = 0
+        for doc in docs:
+            if not review_reminder.needs_reminder(
+                    doc.state, doc.review_due_date, today):
+                continue
+            existing = self.env["mail.activity"].search([
+                ("res_model", "=", "msds.document"),
+                ("res_id", "=", doc.id),
+                ("summary", "ilike", "MSDS review due")], limit=1)
+            if existing:
+                continue
+            user = doc.approved_by or self.env.ref(
+                "chemdoc_studio.group_msds_admin").users[:1]
+            if not user:
+                continue
+            doc.activity_schedule(
+                "mail.mail_activity_data_todo",
+                date_deadline=doc.review_due_date,
+                summary="MSDS review due: %s" % doc.name,
+                note="Published MSDS reaches its review-due date (%s). "
+                     "Review against current regulations/formula and "
+                     "publish a new version if needed."
+                     % doc.review_due_date,
+                user_id=user.id)
+            created += 1
+        return created
 
     def action_submit_review(self):
         return self._transition("submit_review")

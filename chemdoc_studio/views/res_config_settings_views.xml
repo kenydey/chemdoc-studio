@@ -65,6 +65,7 @@
                         </setting>
                         <setting>
                             <field name="chemdoc_cache_days"/>
+                        <field name="chemdoc_review_years"/>
                         </setting>
                     </block>
                 </app>

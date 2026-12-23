@@ -70,6 +70,11 @@ class ResConfigSettings(models.TransientModel):
         "chemicals Priority", default=40,
         config_parameter="chemdoc_studio.api.chemicals.priority")
     # -- retrieval behaviour -----------------------------------------------
+    chemdoc_review_years = fields.Integer(
+        "MSDS Review Interval (years)", default=5,
+        config_parameter="chemdoc_studio.review_years",
+        help="Published MSDS review-due date = approval + this many "
+             "years; daily cron creates reminder activities.")
     chemdoc_cache_days = fields.Integer(
         "External Cache Expiry (days)", default=180,
         config_parameter="chemdoc_studio.cache_days")

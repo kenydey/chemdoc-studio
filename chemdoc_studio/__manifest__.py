@@ -18,6 +18,7 @@
         "report/tds_report.xml",
         "report/ghs_label_report.xml",
         "data/ghs_label_templates.xml",
+        "data/review_reminder_cron.xml",
         "views/chemical_substance_views.xml",
         "views/product_template_views.xml",
         "views/msds_formula_line_views.xml",

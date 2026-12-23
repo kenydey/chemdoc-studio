@@ -11,7 +11,7 @@
                 <field name="lang"/>
                 <field name="state" widget="badge"/>
                 <field name="approved_by"/>
-                <field name="approved_date"/>
+                <field name="approved_date"/><field name="review_due_date"/>
             </list>
         </field>
     </record>
