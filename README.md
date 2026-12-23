@@ -24,3 +24,28 @@ formula/BOM-driven MSDS (SDS), COA and GHS label generation.
 
 ## Standalone tests
 `python3 -m unittest discover -s tests_standalone -v`
+
+## Batch 1-2
+- Formula table + bidirectional BOM sync (100 kg base, 100% ±0.1 gate),
+  MSDS invalidation on formula fingerprint change.
+- GB 30000 classification engine port, 16-section MSDS builder,
+  version/review/publish workflow, Chinese QWeb PDF, Sales published-only.
+
+## Batch 2.5 (auto-retrieval, manifest 20.0.0.4.0)
+- Bundled slim datasets (built by `tools/build_retrieval_data.py` from
+  MSDS-Generator origin/main, sources embedded in each payload):
+  OEL 2,576 rows (GBZ 2.1/EH40/OSHA/ACGIH/NIOSH/crosswalk, 37.5 KB gz),
+  DNEL/PNEC 14,074 rows (ECHA/DGUV/NORMAN, 183 KB gz),
+  transport 11,558 rows (GB 12268/ADR/IMDG/JT/T 617, 215 KB gz),
+  ADR aquatic M-factor table, GHS01-09 pictogram PNG/SVG assets.
+  Total data increment ~435 KB (plan estimate was 15-20 MB).
+- ORM mirrors `chemical.oel` / `chemical.exposure` /
+  `chemical.transport` + `chemical.retrieval.cache`; import on install
+  and via 20.0.0.4.0 migration, idempotent (manual rows survive).
+- Generation fills sections 8/11/12/14 from datasets + component GHS;
+  gaps become pending items, never invented; mixture transport only
+  asserted when component UN entries agree.
+- External sources in Settings (enable/key-masked/base URL/timeout/
+  priority/test-connection + test-all): PubChem GHS, EPA CTX, ECHA CLP,
+  chemicals local library; degradation chain local -> priority sources
+  -> pending, results cached and written back to `substance.ghs_json`.
