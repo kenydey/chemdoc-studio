@@ -34,12 +34,19 @@
     <template id="report_msds_page">
         <t t-call="web.external_layout">
             <div class="page" style="font-family: 'Noto Sans CJK SC', sans-serif; font-size: 12px;">
-                <h2 style="text-align:center;">化学品安全技术说明书</h2>
+                <h2 style="text-align:center;">
+                    <t t-if="doc.lang == 'en_US'">Safety Data Sheet</t>
+                    <t t-else="">化学品安全技术说明书</t>
+                </h2>
                 <p style="text-align:center;">
                     <span t-esc="doc.product_tmpl_id.name"/>
-                    · 版本 v<span t-esc="doc.version"/>
+                    · <t t-if="doc.lang == 'en_US'">Version</t>
+                      <t t-else="">版本</t> v<span t-esc="doc.version"/>
                     <t t-if="doc.state != 'published'">
-                        · <strong>草稿/未发布（<span t-esc="doc.state"/>）</strong>
+                        · <strong>
+                            <t t-if="doc.lang == 'en_US'">Draft / Unpublished</t>
+                            <t t-else="">草稿/未发布</t>
+                            (<span t-esc="doc.state"/>)</strong>
                     </t>
                 </p>
                 <t t-foreach="doc.get_sections()" t-as="section">
@@ -61,11 +68,21 @@
                     </table>
                 </t>
                 <p style="margin-top:24px;">
-                    编制/审核签章：____________________
-                    日期：<span t-esc="doc.approved_date or ''"/>
+                    <t t-if="doc.lang == 'en_US'">Prepared / Approved (seal):</t>
+                    <t t-else="">编制/审核签章：</t>
+                    <t t-if="doc.company_id.chemdoc_seal_image">
+                        <img t-att-src="image_data_uri(doc.company_id.chemdoc_seal_image)"
+                             style="max-height:80px;"/>
+                    </t>
+                    <t t-else="">____________________</t>
+                    <t t-if="doc.lang == 'en_US'">Date:</t>
+                    <t t-else="">日期：</t>
+                    <span t-esc="doc.approved_date or ''"/>
                 </p>
                 <p style="font-size:10px; color:#666;">
-                    指纹（签核）: <span t-esc="doc.fingerprint or ''"/>
+                    <t t-if="doc.lang == 'en_US'">Sign-off fingerprint:</t>
+                    <t t-else="">指纹（签核）:</t>
+                    <span t-esc="doc.fingerprint or ''"/>
                 </p>
             </div>
         </t>

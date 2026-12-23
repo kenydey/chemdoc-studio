@@ -49,3 +49,17 @@ formula/BOM-driven MSDS (SDS), COA and GHS label generation.
   priority/test-connection + test-all): PubChem GHS, EPA CTX, ECHA CLP,
   chemicals local library; degradation chain local -> priority sources
   -> pending, results cached and written back to `substance.ghs_json`.
+
+## Batch 3 (COA + product detail + bilingual, manifest 20.0.0.5.0)
+- COA: product-level template lines, batch COA linked to `stock.lot`
+  (product-level allowed, marked), manual items (name/spec/result/unit/
+  method), numeric spec auto-judgement (range/<=/>=/min/max), text spec
+  manual verdict, draft->published lock (failing COA publishable,
+  unjudged blocked), QWeb COA report with seal.
+- Product Documents detail page: all products with MSDS status/version
+  and COA status columns, MSDS/COA click-open buttons.
+- Bilingual MSDS: English 16 sections (titles/labels/fixed texts,
+  English H/P statements bundled 258 codes, EU CLP CC BY 4.0),
+  per-language version sequence and supersede; company seal image +
+  emergency phone on `res.company`, logo via external layout.
+- Sales record rule extended to published COA only.

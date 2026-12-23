@@ -1,0 +1,116 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_coa_document_list" model="ir.ui.view">
+        <field name="name">coa.document.list</field>
+        <field name="model">coa.document</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="lot_id"/>
+                <field name="test_date"/>
+                <field name="verdict" widget="badge"
+                       decoration-success="verdict == 'pass'"
+                       decoration-danger="verdict == 'fail'"
+                       decoration-warning="verdict == 'pending'"/>
+                <field name="state" widget="badge"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_coa_document_form" model="ir.ui.view">
+        <field name="name">coa.document.form</field>
+        <field name="model">coa.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_load_template" type="object"
+                            string="Load Template Items"
+                            invisible="state != 'draft'"
+                            groups="group_msds_technician"/>
+                    <button name="action_publish" type="object"
+                            string="Publish" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="group_msds_technician"/>
+                    <button name="action_print_coa" type="object"
+                            string="Print / PDF"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,published"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_tmpl_id"
+                                   readonly="state == 'published'"/>
+                            <field name="lot_id"
+                                   readonly="state == 'published'"/>
+                        </group>
+                        <group>
+                            <field name="test_date"
+                                   readonly="state == 'published'"/>
+                            <field name="inspector_id"
+                                   readonly="state == 'published'"/>
+                            <field name="verdict" widget="badge"/>
+                        </group>
+                    </group>
+                    <field name="line_ids" readonly="state == 'published'">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="item_name"/>
+                            <field name="spec_range"/>
+                            <field name="result"/>
+                            <field name="unit"/>
+                            <field name="method"/>
+                            <field name="manual_verdict"/>
+                            <field name="verdict" widget="badge"
+                                   decoration-success="verdict == 'pass'"
+                                   decoration-danger="verdict == 'fail'"
+                                   decoration-warning="verdict == 'pending'"/>
+                        </list>
+                    </field>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_coa_document" model="ir.actions.act_window">
+        <field name="name">COA Documents</field>
+        <field name="res_model">coa.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <!-- Product detail page: all products, COA/MSDS status, click-open -->
+    <record id="view_product_detail_list" model="ir.ui.view">
+        <field name="name">product.template.chemdoc.detail.list</field>
+        <field name="model">product.template</field>
+        <field name="arch" type="xml">
+            <list create="false">
+                <field name="name"/>
+                <field name="default_code" optional="show"/>
+                <field name="cas_number"/>
+                <field name="msds_status" widget="badge"
+                       decoration-success="msds_status == 'current'"
+                       decoration-warning="msds_status == 'needs_update'"/>
+                <field name="msds_current_version"/>
+                <field name="coa_status" widget="badge"
+                       decoration-success="coa_status == 'published'"
+                       decoration-danger="coa_status == 'fail'"
+                       decoration-warning="coa_status == 'draft'"/>
+                <button name="action_open_msds" type="object"
+                        string="MSDS" class="btn-secondary"/>
+                <button name="action_open_coa" type="object"
+                        string="COA" class="btn-secondary"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="action_product_detail" model="ir.actions.act_window">
+        <field name="name">Product Documents</field>
+        <field name="res_model">product.template</field>
+        <field name="view_mode">list,form</field>
+        <field name="view_ids" eval="[(5, 0, 0),
+            (0, 0, {'view_mode': 'list',
+                    'view_id': ref('view_product_detail_list')})]"/>
+    </record>
+</odoo>

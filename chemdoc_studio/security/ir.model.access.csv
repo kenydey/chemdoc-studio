@@ -13,3 +13,9 @@ access_chemical_exposure_sales,chemical.exposure sales,model_chemical_exposure,g
 access_chemical_transport_tech,chemical.transport technician,model_chemical_transport,group_msds_technician,1,1,1,0
 access_chemical_transport_sales,chemical.transport sales,model_chemical_transport,group_msds_sales,1,0,0,0
 access_chemical_retrieval_cache_tech,chemical.retrieval.cache technician,model_chemical_retrieval_cache,group_msds_technician,1,1,1,1
+access_coa_template_line_tech,coa.template.line technician,model_coa_template_line,group_msds_technician,1,1,1,1
+access_coa_template_line_sales,coa.template.line sales,model_coa_template_line,group_msds_sales,1,0,0,0
+access_coa_document_tech,coa.document technician,model_coa_document,group_msds_technician,1,1,1,1
+access_coa_document_sales,coa.document sales,model_coa_document,group_msds_sales,1,0,0,0
+access_coa_line_tech,coa.line technician,model_coa_line,group_msds_technician,1,1,1,1
+access_coa_line_sales,coa.line sales,model_coa_line,group_msds_sales,1,0,0,0

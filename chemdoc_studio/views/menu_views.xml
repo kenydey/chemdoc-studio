@@ -7,6 +7,12 @@
     <menuitem id="menu_msds_document" name="MSDS Documents"
               parent="menu_chemdoc_root" action="action_msds_document"
               groups="group_msds_technician,group_msds_sales"/>
+    <menuitem id="menu_product_detail" name="Product Documents"
+              parent="menu_chemdoc_root" action="action_product_detail"
+              groups="group_msds_technician,group_msds_sales" sequence="5"/>
+    <menuitem id="menu_coa_document" name="COA Documents"
+              parent="menu_chemdoc_root" action="action_coa_document"
+              groups="group_msds_technician,group_msds_sales"/>
     <menuitem id="menu_chemical_oel" name="Exposure Limits (OEL)"
               parent="menu_chemdoc_root" action="action_chemical_oel"
               groups="group_msds_technician"/>

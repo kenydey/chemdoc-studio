@@ -33,8 +33,31 @@
                             string="Validate &amp; Sync to BOM"
                             class="btn-primary"/>
                     <button name="action_generate_msds" type="object"
-                            string="Generate MSDS" class="btn-primary"
+                            string="Generate MSDS (中文）" class="btn-primary"
                             groups="chemdoc_studio.group_msds_technician"/>
+                    <button name="action_generate_msds_en" type="object"
+                            string="Generate MSDS (EN)" class="btn-primary"
+                            groups="chemdoc_studio.group_msds_technician"/>
+                    <group string="COA Template (batch COA loads these items)">
+                        <field name="coa_status" readonly="1"/>
+                    </group>
+                    <field name="coa_template_line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="item_name"/>
+                            <field name="spec_range"/>
+                            <field name="unit"/>
+                            <field name="method"/>
+                        </list>
+                    </field>
+                    <field name="coa_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="lot_id"/>
+                            <field name="verdict" widget="badge"/>
+                            <field name="state" widget="badge"/>
+                        </list>
+                    </field>
                     <field name="msds_ids" readonly="1">
                         <list>
                             <field name="name"/>
