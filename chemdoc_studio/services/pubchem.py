@@ -57,3 +57,55 @@ def _cas_for_cid(cid, base_url, timeout):
     except Exception:  # noqa: BLE001
         return None
     return None
+
+
+def parse_ghs_section(pug_view):
+    """Parse PubChem PUG View GHS Classification section (pure).
+
+    Returns {h_codes, p_codes, signal_word, pictograms, source} or {}.
+    """
+    import re
+    texts = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for key, value in node.items():
+                if key == "String" and isinstance(value, str):
+                    texts.append(value)
+                elif key == "URL" and isinstance(value, str):
+                    texts.append(value)
+                else:
+                    walk(value)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(pug_view or {})
+    blob = "\n".join(texts)
+    h_codes = sorted(set(re.findall(r"\bH\d{3}[A-Za-z]?\b", blob)))
+    p_codes = sorted(set(re.findall(r"\bP\d{3}(?:\+P\d{3})*\b", blob)))
+    pictograms = sorted(set(re.findall(r"GHS0[1-9]", blob)))
+    signal = ""
+    if re.search(r"\bDanger\b", blob):
+        signal = "危险"
+    elif re.search(r"\bWarning\b", blob):
+        signal = "警告"
+    if not h_codes and not pictograms:
+        return {}
+    return {"source": "pubchem", "h_codes": h_codes, "p_codes": p_codes,
+            "signal_word": signal, "pictograms": pictograms}
+
+
+def fetch_ghs_by_cas(cas, base_url=DEFAULT_BASE_URL, timeout=10):
+    """CAS -> CID -> PUG View GHS section. {} when unknown."""
+    q = urllib.parse.quote(cas.strip())
+    data = _get_json("%s/compound/name/%s/cids/JSON" % (base_url.rstrip("/"), q),
+                     timeout)
+    cids = (data.get("IdentifierList") or {}).get("CID") or []
+    if not cids:
+        return {}
+    view_base = base_url.rstrip("/").replace("/rest/pug", "/rest/pug_view")
+    view = _get_json(
+        "%s/data/compound/%s/JSON?heading=GHS+Classification"
+        % (view_base, cids[0]), timeout)
+    return parse_ghs_section(view)

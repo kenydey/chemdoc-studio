@@ -6,8 +6,8 @@ converts records. Data honesty rules:
 - fields with no source data render as 无数据/待确认, never invented;
 - generic handling/first-aid wording is standard advisory text and is
   labelled as such in section 16;
-- batch 2.5 (auto-retrieval) enriches sections 2/8/11/12/14; until
-  then OEL/DNEL/PNEC/transport rows show 待确认 when not supplied.
+- batch 2.5 auto-retrieval (services.enrichment) fills sections
+  8/11/12/14 from bundled datasets; gaps stay 待确认 + pending items.
 """
 from . import hp_statements
 
@@ -112,12 +112,13 @@ def build_sections(product, components, assessment):
     exposure_rows = (assessment or {}).get("exposure_rows") or []
     sections.append(_rows(
         ("职业接触限值",
-         "\n".join("；".join(str(v) for v in r.values()) for r in oel_rows)
-         or PENDING + "（批 2.5 自动检索 OEL 后填充）"),
+         "\n".join(r.get("text") or "；".join(str(v) for v in r.values())
+                   for r in oel_rows)
+         or PENDING + "（随包 OEL 数据集无记录，见待确认项）"),
         ("DNEL/PNEC",
-         "\n".join("；".join(str(v) for v in r.values())
+         "\n".join(r.get("text") or "；".join(str(v) for v in r.values())
                    for r in exposure_rows)
-         or PENDING + "（批 2.5 自动检索后填充）"),
+         or PENDING + "（随包 DNEL/PNEC 数据集无记录，见待确认项）"),
         ("工程控制", "生产过程密闭，加强通风；提供安全淋浴和洗眼设备。"),
         ("呼吸系统防护", "可能接触蒸气/粉尘时佩戴过滤式防毒面具。"),
         ("眼睛防护", "佩戴化学安全防护眼镜。"),
@@ -185,7 +186,7 @@ def build_sections(product, components, assessment):
         ("海洋污染物", transport.get("marine_pollutant") or PENDING),
         ("运输注意事项",
          transport.get("notes") or
-         PENDING + "（批 2.5 运输分类 GB 12268/ADR 后填充）"),
+         PENDING + "（见待确认项）"),
     ))
 
     sections.append(_rows(
