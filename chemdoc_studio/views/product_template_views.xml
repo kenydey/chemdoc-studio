@@ -7,13 +7,31 @@
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
                 <page string="ChemDoc" name="chemdoc">
-                    <group>
+                    <group string="CAS Matching">
                         <field name="cas_match_query"/>
                         <field name="substance_id"/>
                         <field name="cas_number" readonly="1"/>
                         <button name="action_cas_match" type="object"
                                 string="Match CAS" class="btn-secondary"/>
                     </group>
+                    <group string="Formula (master data; BOM is the production view)">
+                        <field name="formula_base_qty"/>
+                        <field name="formula_total" readonly="1"/>
+                        <field name="msds_status" readonly="1"/>
+                    </group>
+                    <field name="formula_line_ids">
+                        <list editable="bottom">
+                            <field name="sequence" widget="handle"/>
+                            <field name="raw_product_id"/>
+                            <field name="substance_id"/>
+                            <field name="cas_number" readonly="1"/>
+                            <field name="percent"/>
+                            <field name="function"/>
+                        </list>
+                    </field>
+                    <button name="action_sync_formula_to_bom" type="object"
+                            string="Validate &amp; Sync to BOM"
+                            class="btn-primary"/>
                 </page>
             </xpath>
         </field>

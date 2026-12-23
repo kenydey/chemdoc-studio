@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_msds_formula_line_list" model="ir.ui.view">
+        <field name="name">msds.formula.line.list</field>
+        <field name="model">msds.formula.line</field>
+        <field name="arch" type="xml">
+            <list editable="bottom">
+                <field name="sequence" widget="handle"/>
+                <field name="product_tmpl_id"/>
+                <field name="raw_product_id"/>
+                <field name="substance_id"/>
+                <field name="cas_number" readonly="1"/>
+                <field name="percent"/>
+                <field name="function"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_msds_formula_line_form" model="ir.ui.view">
+        <field name="name">msds.formula.line.form</field>
+        <field name="model">msds.formula.line</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="product_tmpl_id"/>
+                        <field name="raw_product_id"/>
+                        <field name="substance_id"/>
+                        <field name="cas_number" readonly="1"/>
+                        <field name="percent"/>
+                        <field name="function"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_msds_formula_line" model="ir.actions.act_window">
+        <field name="name">Formula Lines</field>
+        <field name="res_model">msds.formula.line</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <menuitem id="menu_msds_formula_line" name="Formulas"
+              parent="menu_chemdoc_root" action="action_msds_formula_line"
+              groups="group_msds_technician,group_msds_sales"/>
+</odoo>
