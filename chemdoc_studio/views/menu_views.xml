@@ -7,4 +7,13 @@
     <menuitem id="menu_msds_document" name="MSDS Documents"
               parent="menu_chemdoc_root" action="action_msds_document"
               groups="group_msds_technician,group_msds_sales"/>
+    <menuitem id="menu_chemical_oel" name="Exposure Limits (OEL)"
+              parent="menu_chemdoc_root" action="action_chemical_oel"
+              groups="group_msds_technician"/>
+    <menuitem id="menu_chemical_exposure" name="DNEL / PNEC"
+              parent="menu_chemdoc_root" action="action_chemical_exposure"
+              groups="group_msds_technician"/>
+    <menuitem id="menu_chemical_transport" name="Transport Entries"
+              parent="menu_chemdoc_root" action="action_chemical_transport"
+              groups="group_msds_technician"/>
 </odoo>

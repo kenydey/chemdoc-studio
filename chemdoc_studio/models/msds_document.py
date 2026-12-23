@@ -3,7 +3,8 @@ import json
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from ..services import msds_sections, msds_workflow
+from ..services import (enrichment, external_sources, msds_sections,
+                        msds_workflow, pubchem)
 from ..services.classification import assess_mixture
 
 
@@ -53,6 +54,93 @@ class MsdsDocument(models.Model):
             doc.name = "%s MSDS v%s" % (doc.product_tmpl_id.name or "",
                                         doc.version)
 
+
+    # -- auto-retrieval (batch 2.5, plan 12.2 / 16.4) ----------------------
+    def _source_configs(self):
+        ICP = self.env["ir.config_parameter"].sudo()
+
+        def get(name, default=""):
+            return ICP.get_param("chemdoc_studio.api." + name, default)
+
+        def as_bool(value, default):
+            if value in ("", None):
+                return default
+            return str(value).lower() in ("1", "true", "yes")
+
+        def as_int(value, default):
+            try:
+                return int(value)
+            except (TypeError, ValueError):
+                return default
+
+        return [
+            {"name": "pubchem",
+             "enabled": as_bool(get("pubchem.enabled"), True),
+             "priority": as_int(get("pubchem.priority"), 10),
+             "base_url": get("pubchem.base_url")
+             or pubchem.DEFAULT_BASE_URL,
+             "timeout": as_int(get("pubchem.timeout"), 10)},
+            {"name": "epa_ctx",
+             "enabled": as_bool(get("epa_ctx.enabled"), False),
+             "priority": as_int(get("epa_ctx.priority"), 20),
+             "needs_key": True,
+             "has_key": bool(get("epa_ctx.api_key")),
+             "api_key": get("epa_ctx.api_key"),
+             "base_url": get("epa_ctx.base_url")
+             or external_sources.EPA_DEFAULT_BASE_URL,
+             "timeout": as_int(get("epa_ctx.timeout"), 10)},
+            {"name": "echa",
+             "enabled": as_bool(get("echa.enabled"), False),
+             "priority": as_int(get("echa.priority"), 30),
+             "base_url": get("echa.base_url")
+             or external_sources.ECHA_DEFAULT_BASE_URL,
+             "timeout": as_int(get("echa.timeout"), 10)},
+            {"name": "chemicals",
+             "enabled": as_bool(get("chemicals.enabled"), True),
+             "priority": as_int(get("chemicals.priority"), 40)},
+        ]
+
+    def _retrieve_component_ghs(self, substance, cas):
+        """Cache -> external chain -> write back substance.ghs_json.
+
+        Returns (ghs_dict, attempts). Never raises: failures degrade
+        to pending items at generation time (plan 16.4).
+        """
+        Cache = self.env["chemical.retrieval.cache"].sudo()
+        cached = Cache.search([("cas", "=", cas),
+                               ("source", "=", "chain")], limit=1)
+        if cached and cached.payload_json:
+            try:
+                return json.loads(cached.payload_json), []
+            except ValueError:
+                pass
+        configs = self._source_configs()
+        by_name = {c["name"]: c for c in configs}
+        fetchers = {
+            "pubchem": lambda c: pubchem.fetch_ghs_by_cas(
+                c, by_name["pubchem"]["base_url"],
+                by_name["pubchem"]["timeout"]),
+            "epa_ctx": lambda c: external_sources.epa_fetch_by_cas(
+                c, by_name["epa_ctx"]["base_url"],
+                by_name["epa_ctx"]["api_key"],
+                by_name["epa_ctx"]["timeout"]),
+            "echa": lambda c: external_sources.echa_fetch_by_cas(
+                c, by_name["echa"]["base_url"],
+                by_name["echa"]["timeout"]),
+            "chemicals": external_sources.chemicals_fetch_by_cas,
+        }
+        merged, attempts = external_sources.run_chain(cas, configs, fetchers)
+        if merged:
+            Cache.create({
+                "cas": cas, "source": "chain",
+                "payload_json": json.dumps(merged, ensure_ascii=False),
+                "retrieved_date": fields.Date.today(),
+            })
+            if substance and not substance.ghs_json:
+                substance.sudo().write({
+                    "ghs_json": json.dumps(merged, ensure_ascii=False)})
+        return merged, attempts
+
     # -- generation --------------------------------------------------------
     @api.model
     def generate_for_product(self, product):
@@ -62,6 +150,7 @@ class MsdsDocument(models.Model):
                             "an MSDS.")
         product._chemdoc_validate_total()
         ingredients, per_data, components = [], [], []
+        retrieval_attempts = []
         for line in product.formula_line_ids:
             substance = (line.raw_product_id.substance_id
                          or line.substance_id)
@@ -91,6 +180,9 @@ class MsdsDocument(models.Model):
             })
         assessment = assess_mixture(ingredients, per_data)
         assessment_dict = assessment.to_dict()
+        enriched = enrichment.enrich_components(components,
+                                                assessment_dict)
+        assessment_dict.update(enriched)
         company = self.env.company
         sections = msds_sections.build_sections(
             {"name": product.name,
@@ -102,7 +194,11 @@ class MsdsDocument(models.Model):
              "recommended_use": ""},
             components, assessment_dict)
         existing = self.search([("product_tmpl_id", "=", product.id)])
-        pending = list(assessment.unresolved) + list(assessment.warnings)
+        pending = (list(assessment.unresolved)
+                   + list(assessment.warnings)
+                   + list(enriched.get("pending_items") or []))
+        if retrieval_attempts:
+            pending.append("外部检索记录：" + "；".join(retrieval_attempts))
         if not assessment.input_valid:
             pending.append("分类输入无效（成分合计/百分比问题），发布前必须修正。")
         placeholders = product.formula_line_ids.filtered(

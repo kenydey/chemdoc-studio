@@ -6,3 +6,10 @@ access_msds_formula_line_tech,msds.formula.line technician,model_msds_formula_li
 access_msds_formula_line_sales,msds.formula.line sales,model_msds_formula_line,group_msds_sales,1,0,0,0
 access_msds_document_tech,msds.document technician,model_msds_document,group_msds_technician,1,1,1,1
 access_msds_document_sales,msds.document sales,model_msds_document,group_msds_sales,1,0,0,0
+access_chemical_oel_tech,chemical.oel technician,model_chemical_oel,group_msds_technician,1,1,1,0
+access_chemical_oel_sales,chemical.oel sales,model_chemical_oel,group_msds_sales,1,0,0,0
+access_chemical_exposure_tech,chemical.exposure technician,model_chemical_exposure,group_msds_technician,1,1,1,0
+access_chemical_exposure_sales,chemical.exposure sales,model_chemical_exposure,group_msds_sales,1,0,0,0
+access_chemical_transport_tech,chemical.transport technician,model_chemical_transport,group_msds_technician,1,1,1,0
+access_chemical_transport_sales,chemical.transport sales,model_chemical_transport,group_msds_sales,1,0,0,0
+access_chemical_retrieval_cache_tech,chemical.retrieval.cache technician,model_chemical_retrieval_cache,group_msds_technician,1,1,1,1
