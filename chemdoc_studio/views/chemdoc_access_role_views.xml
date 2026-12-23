@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_chemdoc_access_role_list" model="ir.ui.view">
+        <field name="name">chemdoc.access.role.list</field>
+        <field name="model">chemdoc.access.role</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="user_ids" widget="many2many_tags"/>
+                <field name="access_msds"/>
+                <field name="access_coa"/>
+                <field name="access_tds"/>
+                <field name="access_ghs_label"/>
+                <field name="access_supplier_sds"/>
+                <field name="access_delivery"/>
+                <field name="is_system" optional="hide"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_chemdoc_access_role_form" model="ir.ui.view">
+        <field name="name">chemdoc.access.role.form</field>
+        <field name="model">chemdoc.access.role</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name" readonly="is_system"/>
+                        <field name="user_ids" widget="many2many_tags"/>
+                        <field name="is_system" readonly="1" invisible="not is_system"/>
+                        <field name="group_id" invisible="1"/>
+                    </group>
+                    <separator string="文档访问权限"/>
+                    <group>
+                        <group string="文档类型与权限">
+                            <field name="access_msds"/>
+                            <field name="access_coa"/>
+                            <field name="access_tds"/>
+                            <field name="access_ghs_label"/>
+                            <field name="access_supplier_sds"/>
+                            <field name="access_delivery"/>
+                        </group>
+                        <group string="说明">
+                            <div class="text-muted">
+                                <p>无访问：看不到该文档菜单与记录。</p>
+                                <p>只读（不可下载）：可查看已发布文档，不能修改、打印或下载 PDF。</p>
+                                <p>只读（可下载）：可查看已发布文档，可打印/下载 PDF，不能修改。</p>
+                                <p>可编辑（可下载）：可新建、编辑、审批发布、打印/下载。</p>
+                                <p>一个用户可属于多个角色，按最高权限生效。交付包本身是打包下载，只读不可下载等同无访问。</p>
+                            </div>
+                        </group>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_chemdoc_access_role" model="ir.actions.act_window">
+        <field name="name">权限设置</field>
+        <field name="res_model">chemdoc.access.role</field>
+        <field name="view_mode">list,form</field>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">设置 ChemDoc 文档访问角色</p>
+            <p>为每个角色设置可访问的文档类型及权限：无访问、只读不可下载、只读可下载、可编辑可下载。新建角色会自动创建配套 Odoo 权限组。</p>
+        </field>
+    </record>
+
+    <menuitem id="menu_chemdoc_access_role" name="权限设置"
+              parent="menu_chemdoc_root" action="action_chemdoc_access_role"
+              groups="chemdoc_studio.group_msds_admin" sequence="100"/>
+</odoo>

@@ -6,6 +6,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ..services import sds_import
+from ..services import access
 
 
 def extract_text(filename, raw):
@@ -96,10 +97,7 @@ class SupplierSdsDocument(models.Model):
         })
 
     def _check_technician(self):
-        if not self.env.user.has_group(
-                "chemdoc_studio.group_msds_technician"):
-            raise UserError("Only ChemDoc technicians/administrators may "
-                            "import or confirm supplier SDS documents.")
+        access.check_edit(self.env, "supplier_sds")
 
     def action_confirm(self):
         self._check_technician()

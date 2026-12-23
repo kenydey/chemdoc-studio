@@ -1,0 +1,326 @@
+# -*- coding: utf-8 -*-
+from odoo import api, fields, models, _
+from odoo.exceptions import UserError
+
+from ..services.access import (
+    ACCESS_EDIT_DOWNLOAD,
+    ACCESS_NONE,
+    ACCESS_READ_DOWNLOAD,
+    ACCESS_READ_NO_DOWNLOAD,
+    ACCESS_SELECTION,
+    DOC_FIELDS,
+    DOC_TYPES,
+)
+
+# Document-type -> model ACL templates.
+# Each entry: (model technical name, operation subset, optional ir.access domain)
+MODEL_RULES = {
+    "msds": {
+        "edit": [
+            ("msds.document", "crud", False),
+            ("msds.formula.line", "crud", False),
+            ("cas.match.wizard", "crud", False),
+            ("chemical.substance", "cru", False),
+            ("chemical.oel", "cru", False),
+            ("chemical.exposure", "cru", False),
+            ("chemical.transport", "cru", False),
+            ("chemical.retrieval.cache", "crud", False),
+        ],
+        "read": [
+            ("msds.document", "r", "[('state', '=', 'published')]"),
+            ("chemical.substance", "r", False),
+        ],
+    },
+    "coa": {
+        "edit": [
+            ("coa.document", "crud", False),
+            ("coa.line", "crud", False),
+            ("coa.template.line", "crud", False),
+        ],
+        "read": [
+            ("coa.document", "r", "[('state', '=', 'published')]"),
+            ("coa.line", "r", "[('document_id.state', '=', 'published')]"),
+        ],
+    },
+    "tds": {
+        "edit": [
+            ("tds.document", "crud", False),
+            ("tds.spec.line", "crud", False),
+        ],
+        "read": [
+            ("tds.document", "r", "[('state', '=', 'published')]"),
+            ("tds.spec.line", "r", "[('document_id.state', '=', 'published')]"),
+        ],
+    },
+    "ghs_label": {
+        "edit": [
+            ("ghs.label.template", "crud", False),
+            ("ghs.label.print.wizard", "crud", False),
+            ("ghs.label.print.log", "cr", False),
+        ],
+        "read": [
+            ("ghs.label.template", "r", False),
+            ("ghs.label.print.wizard", "crud", False),
+            ("ghs.label.print.log", "cr", "[('create_uid', '=', user.id)]"),
+        ],
+    },
+    "supplier_sds": {
+        "edit": [
+            ("supplier.sds.document", "crud", False),
+            ("supplier.sds.import.wizard", "crud", False),
+        ],
+        "read": [
+            ("supplier.sds.document", "r", False),
+        ],
+    },
+    "delivery": {
+        "edit": [
+            ("delivery.package.wizard", "crud", False),
+        ],
+        "read": [
+            ("delivery.package.wizard", "crud", False),
+        ],
+    },
+}
+
+# menu xmlid -> (document types, predicate: any|edit|download)
+MENU_RULES = [
+    ("chemdoc_studio.menu_chemical_substance", ["msds"], "any"),
+    ("chemdoc_studio.menu_msds_document", ["msds"], "any"),
+    ("chemdoc_studio.menu_product_detail", ["msds", "coa", "tds"], "any"),
+    ("chemdoc_studio.menu_coa_document", ["coa"], "any"),
+    ("chemdoc_studio.menu_chemical_oel", ["msds"], "edit"),
+    ("chemdoc_studio.menu_chemical_exposure", ["msds"], "edit"),
+    ("chemdoc_studio.menu_chemical_transport", ["msds"], "edit"),
+    ("chemdoc_studio.menu_ghs_label_template", ["ghs_label"], "any"),
+    ("chemdoc_studio.menu_ghs_label_print_log", ["ghs_label"], "any"),
+    ("chemdoc_studio.menu_tds_document", ["tds"], "any"),
+    ("chemdoc_studio.menu_delivery_package", ["delivery"], "download"),
+    ("chemdoc_studio.menu_supplier_sds", ["supplier_sds"], "any"),
+    ("chemdoc_studio.menu_supplier_sds_import", ["supplier_sds"], "edit"),
+    ("chemdoc_studio.menu_msds_formula_line", ["msds"], "edit"),
+]
+
+REPORT_RULES = [
+    ("chemdoc_studio.action_report_msds", "msds"),
+    ("chemdoc_studio.action_report_coa", "coa"),
+    ("chemdoc_studio.action_report_tds", "tds"),
+    ("chemdoc_studio.action_report_ghs_label", "ghs_label"),
+]
+
+
+class ChemdocAccessRole(models.Model):
+    _name = "chemdoc.access.role"
+    _description = "ChemDoc 权限角色"
+    _order = "name, id"
+
+    name = fields.Char("角色名称", required=True)
+    group_id = fields.Many2one(
+        "res.groups", "权限组", required=True, ondelete="cascade",
+        readonly=True, copy=False)
+    user_ids = fields.Many2many(
+        "res.users", string="用户",
+        compute="_compute_user_ids", inverse="_inverse_user_ids")
+    is_system = fields.Boolean("系统默认角色", default=False, copy=False)
+    access_msds = fields.Selection(
+        ACCESS_SELECTION, string="MSDS", default=ACCESS_NONE,
+        required=True)
+    access_coa = fields.Selection(
+        ACCESS_SELECTION, string="COA", default=ACCESS_NONE,
+        required=True)
+    access_tds = fields.Selection(
+        ACCESS_SELECTION, string="TDS", default=ACCESS_NONE,
+        required=True)
+    access_ghs_label = fields.Selection(
+        ACCESS_SELECTION, string="GHS 标签", default=ACCESS_NONE,
+        required=True)
+    access_supplier_sds = fields.Selection(
+        ACCESS_SELECTION, string="供应商 SDS", default=ACCESS_NONE,
+        required=True)
+    access_delivery = fields.Selection(
+        ACCESS_SELECTION, string="交付包", default=ACCESS_NONE,
+        required=True)
+
+    @api.depends("group_id.user_ids")
+    def _compute_user_ids(self):
+        for role in self:
+            role.user_ids = role.group_id.user_ids
+
+    def _inverse_user_ids(self):
+        for role in self:
+            role.group_id.sudo().write({
+                "user_ids": [(6, 0, role.user_ids.ids)]})
+
+    def _effective_levels(self):
+        levels = {}
+        for doc_type, field_name in DOC_FIELDS.items():
+            level = getattr(self, field_name) or ACCESS_NONE
+            # The delivery package is itself a download; read-only without
+            # download has no useful access to it.
+            if doc_type == "delivery" and level == ACCESS_READ_NO_DOWNLOAD:
+                level = ACCESS_NONE
+            levels[doc_type] = level
+        return levels
+
+    def _sync_all(self):
+        env = self.sudo().env
+        admin_group = env.ref("chemdoc_studio.group_msds_admin")
+        marker_user = env.ref("chemdoc_studio.group_chemdoc_user")
+        marker_editor = env.ref("chemdoc_studio.group_chemdoc_editor")
+        marker_downloader = env.ref("chemdoc_studio.group_chemdoc_downloader")
+        base_user = env.ref("base.group_user")
+        roles = env["chemdoc.access.role"].sudo().search([])
+
+        # Remove previously generated ACL rows; static admin rows stay.
+        old_rows = env["ir.access"].sudo().search([
+            ("name", "=like", "ChemDoc Role: %")])
+        if old_rows:
+            old_rows.unlink()
+
+        per_type = {dt: set() for dt, _label in DOC_TYPES}
+        any_groups = set()
+        for role in roles:
+            group = role.group_id.sudo()
+            levels = role._effective_levels()
+            implied = [base_user.id, marker_user.id]
+            if any(v == ACCESS_EDIT_DOWNLOAD for v in levels.values()):
+                implied.append(marker_editor.id)
+            if any(v in (ACCESS_READ_DOWNLOAD, ACCESS_EDIT_DOWNLOAD)
+                   for v in levels.values()):
+                implied.append(marker_downloader.id)
+            group.write({"implied_ids": [(6, 0, implied)]})
+            for doc_type, level in levels.items():
+                if level == ACCESS_NONE:
+                    continue
+                per_type[doc_type].add(group.id)
+                any_groups.add(group.id)
+                kind = ("edit" if level == ACCESS_EDIT_DOWNLOAD
+                        else "read")
+                for model_name, operation, domain in MODEL_RULES[doc_type][kind]:
+                    model = env["ir.model"].sudo()._get(model_name)
+                    if not model:
+                        continue
+                    env["ir.access"].sudo().create({
+                        "name": "ChemDoc Role: %s [%s/%s]"
+                                % (group.id, doc_type, model_name),
+                        "model_id": model.id,
+                        "group_id": group.id,
+                        "operation": operation,
+                        "domain": domain or False,
+                    })
+
+        # Root menu: visible when the role has any access at all.
+        root = env.ref("chemdoc_studio.menu_chemdoc_root").sudo()
+        root.write({"group_ids": [(6, 0, [admin_group.id] + sorted(any_groups))]})
+
+        for xmlid, doc_types, predicate in MENU_RULES:
+            menu = env.ref(xmlid).sudo()
+            ids = set()
+            for role in roles:
+                levels = role._effective_levels()
+                matched = False
+                for doc_type in doc_types:
+                    level = levels.get(doc_type, ACCESS_NONE)
+                    if predicate == "any" and level != ACCESS_NONE:
+                        matched = True
+                    elif predicate == "edit" and level == ACCESS_EDIT_DOWNLOAD:
+                        matched = True
+                    elif predicate == "download" and level in (
+                            ACCESS_READ_DOWNLOAD, ACCESS_EDIT_DOWNLOAD):
+                        matched = True
+                if matched:
+                    ids.add(role.group_id.id)
+            menu.write({"group_ids": [(6, 0, [admin_group.id] + sorted(ids))]})
+
+        for xmlid, doc_type in REPORT_RULES:
+            report = env.ref(xmlid).sudo()
+            ids = [admin_group.id]
+            for role in roles:
+                level = role._effective_levels().get(doc_type, ACCESS_NONE)
+                if level in (ACCESS_READ_DOWNLOAD, ACCESS_EDIT_DOWNLOAD):
+                    ids.append(role.group_id.id)
+            report.write({"group_ids": [(6, 0, sorted(set(ids)))]})
+
+    @api.model
+    def action_ensure_default_roles(self):
+        return self._ensure_default_roles()
+
+    @api.model
+    def _ensure_default_roles(self):
+        """Create default role records for the built-in Technician/Sales
+        groups (idempotent), then synchronise ACLs/menus/reports."""
+        Role = self.sudo().env["chemdoc.access.role"].sudo()
+        # Clean legacy static ACL rows for technician/sales from <= 20.0.0.8.0;
+        # admin rows keep their static full access.
+        legacy = self.env["ir.model.data"].sudo().search([
+            ("module", "=", "chemdoc_studio"),
+            ("model", "=", "ir.access"),
+        ])
+        for xid in legacy:
+            if xid.name.endswith("_admin"):
+                continue
+            access = self.env["ir.access"].sudo().browse(xid.res_id)
+            if access.exists():
+                access.unlink()
+            xid.unlink()
+        tech_group = self.env.ref("chemdoc_studio.group_msds_technician")
+        sales_group = self.env.ref("chemdoc_studio.group_msds_sales")
+        edit_all = {
+            "access_msds": ACCESS_EDIT_DOWNLOAD,
+            "access_coa": ACCESS_EDIT_DOWNLOAD,
+            "access_tds": ACCESS_EDIT_DOWNLOAD,
+            "access_ghs_label": ACCESS_EDIT_DOWNLOAD,
+            "access_supplier_sds": ACCESS_EDIT_DOWNLOAD,
+            "access_delivery": ACCESS_EDIT_DOWNLOAD,
+        }
+        if not Role.search([("group_id", "=", tech_group.id)]):
+            Role.create(dict(
+                name="ChemDoc 技术员", group_id=tech_group.id,
+                is_system=True, **edit_all))
+        if not Role.search([("group_id", "=", sales_group.id)]):
+            Role.create({
+                "name": "ChemDoc 销售（只读）",
+                "group_id": sales_group.id,
+                "is_system": True,
+                "access_msds": ACCESS_READ_DOWNLOAD,
+                "access_coa": ACCESS_READ_DOWNLOAD,
+                "access_tds": ACCESS_READ_DOWNLOAD,
+                "access_ghs_label": ACCESS_READ_DOWNLOAD,
+                "access_supplier_sds": ACCESS_NONE,
+                "access_delivery": ACCESS_READ_DOWNLOAD,
+            })
+        Role._sync_all()
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        Group = self.env["res.groups"].sudo()
+        privilege = self.env.ref("chemdoc_studio.res_groups_privilege_chemdoc")
+        for vals in vals_list:
+            if not vals.get("group_id"):
+                name = vals.get("name") or "ChemDoc 角色"
+                group = Group.create({
+                    "name": name,
+                    "privilege_id": privilege.id,
+                })
+                vals["group_id"] = group.id
+        roles = super().create(vals_list)
+        roles._sync_all()
+        return roles
+
+    def write(self, vals):
+        if "name" in vals:
+            for role in self:
+                role.group_id.sudo().write({"name": vals["name"]})
+        res = super().write(vals)
+        if set(vals) & ({"name", "group_id"} | set(DOC_FIELDS.values())):
+            self._sync_all()
+        return res
+
+    def unlink(self):
+        if any(self.mapped("is_system")):
+            raise UserError("系统默认角色不能删除，可以修改其文档权限。")
+        groups = self.mapped("group_id").sudo()
+        res = super().unlink()
+        self._sync_all()
+        groups.unlink()
+        return res

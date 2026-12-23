@@ -4,6 +4,7 @@ from odoo import fields, models
 from odoo.exceptions import UserError
 
 from ..services import delivery as delivery_logic
+from ..services import access
 
 
 class DeliveryPackageWizard(models.TransientModel):
@@ -48,16 +49,17 @@ class DeliveryPackageWizard(models.TransientModel):
                      "version": getattr(r, "version", None),
                      "sort_key": str(getattr(r, key, "") or "")}
                     for r in records]
-        coas = product.coa_ids
+        prod = product.sudo()
+        coas = prod.coa_ids
         if self.lot_id:
             lot_coas = coas.filtered(lambda c: c.lot_id == self.lot_id)
             if lot_coas:
                 coas = lot_coas
         return {
-            "msds": rows(product.msds_ids.filtered(
+            "msds": rows(prod.msds_ids.filtered(
                 lambda d: d.lang == self.lang), "version"),
             "coa": rows(coas, "test_date"),
-            "tds": rows(product.tds_ids.filtered(
+            "tds": rows(prod.tds_ids.filtered(
                 lambda d: d.lang == self.lang), "version"),
         }
 
@@ -69,9 +71,19 @@ class DeliveryPackageWizard(models.TransientModel):
 
     def action_build(self):
         self.ensure_one()
+        access.check_download(self.env, "delivery")
         include = self._include_set()
         if not include:
             raise UserError("Select at least one document type.")
+        blocked = []
+        for dtype in sorted(include):
+            access_dtype = "ghs_label" if dtype == "label" else dtype
+            if not access.user_can_download(self.env, access_dtype):
+                blocked.append(access_dtype)
+        if blocked:
+            raise UserError(
+                "当前账号角色没有以下文档的下载权限，无法生成交付包：%s"
+                % ", ".join(sorted(blocked)))
         products = [{"name": p.name, "record": p,
                      "docs": self._product_docs(p)}
                     for p in self.product_ids]

@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="ChemDoc" name="chemdoc" groups="chemdoc_studio.group_msds_technician">
+                <page string="ChemDoc" name="chemdoc" groups="chemdoc_studio.group_chemdoc_editor">
                     <group string="CAS Matching">
                         <field name="cas_match_query"/>
                         <field name="substance_id"/>
@@ -34,10 +34,10 @@
                             class="btn-primary"/>
                     <button name="action_generate_msds" type="object"
                             string="Generate MSDS (中文）" class="btn-primary"
-                            groups="chemdoc_studio.group_msds_technician"/>
+                            groups="chemdoc_studio.group_chemdoc_editor"/>
                     <button name="action_generate_msds_en" type="object"
                             string="Generate MSDS (EN)" class="btn-primary"
-                            groups="chemdoc_studio.group_msds_technician"/>
+                            groups="chemdoc_studio.group_chemdoc_editor"/>
                     <group string="Measured Data (overrides derived classification)">
                         <field name="measured_flash_point_c"/>
                         <field name="measured_boiling_point_c"/>
@@ -53,7 +53,7 @@
                     </group>
                     <button name="action_generate_tds" type="object"
                             string="Generate TDS" class="btn-secondary"
-                            groups="chemdoc_studio.group_msds_technician"/>
+                            groups="chemdoc_studio.group_chemdoc_editor"/>
                     <field name="tds_ids" readonly="1">
                         <list><field name="name"/><field name="version"/>
                         <field name="state" widget="badge"/></list>

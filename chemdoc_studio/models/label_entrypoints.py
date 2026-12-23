@@ -1,7 +1,10 @@
 from odoo import models
 
+from ..services import access
+
 
 def _open_wizard(env, products, source, lot=None):
+    access.check_download(env, "ghs_label")
     template = env["ghs.label.template"].default_for_product(
         products[:1] if products else env["product.template"])
     return {

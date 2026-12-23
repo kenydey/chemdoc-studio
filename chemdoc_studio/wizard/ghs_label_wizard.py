@@ -3,6 +3,7 @@ from odoo.exceptions import UserError
 
 from ..models.ghs_label import label_data_for
 from ..services import ghs_label as label_service
+from ..services import access
 
 
 class GhsLabelPrintWizard(models.TransientModel):
@@ -62,6 +63,7 @@ class GhsLabelPrintWizard(models.TransientModel):
 
     def action_print(self):
         self.ensure_one()
+        access.check_download(self.env, "ghs_label")
         _pages, pairs = self._build_pages()  # validates before logging
         Log = self.env["ghs.label.print.log"].sudo()
         for product, doc in pairs:

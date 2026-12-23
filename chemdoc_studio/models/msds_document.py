@@ -8,6 +8,7 @@ from ..services import (consistency, enrichment, external_sources,
                         msds_sections,
                         review_reminder,
                         msds_workflow, pubchem)
+from ..services import access
 from ..services.classification import assess_mixture
 
 
@@ -156,6 +157,7 @@ class MsdsDocument(models.Model):
     @api.model
     def generate_for_product(self, product, lang="zh_CN"):
         """Run GB 30000 engine on the formula, build 16 sections, draft."""
+        access.check_edit(self.env, "msds")
         if not product.formula_line_ids:
             raise UserError("Product has no formula lines; cannot generate "
                             "an MSDS.")
@@ -269,10 +271,7 @@ class MsdsDocument(models.Model):
 
     # -- workflow ----------------------------------------------------------
     def _check_technician(self):
-        if not self.env.user.has_group(
-                "chemdoc_studio.group_msds_technician"):
-            raise UserError("Only ChemDoc technicians/administrators may "
-                            "generate, review or publish MSDS documents.")
+        access.check_edit(self.env, "msds")
 
     def _transition(self, action):
         self._check_technician()
@@ -408,6 +407,7 @@ class MsdsDocument(models.Model):
 
     def action_print_msds(self):
         self.ensure_one()
+        access.check_download(self.env, "msds")
         return self.env.ref(
             "chemdoc_studio.action_report_msds").report_action(self)
 

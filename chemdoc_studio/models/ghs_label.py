@@ -132,7 +132,9 @@ class GhsLabelPrintLog(models.Model):
 def published_msds_for(env, product, template):
     """The published MSDS a label may be sourced from, or raise."""
     lang = label_service.msds_lang_for_template(template._as_dict())
-    doc = env["msds.document"].search([
+    # Label content is governed by GHS-label permission; read the source
+    # MSDS with sudo so a role with label access but no MSDS access can print.
+    doc = env["msds.document"].sudo().search([
         ("product_tmpl_id", "=", product.id), ("lang", "=", lang),
         ("state", "=", "published")], limit=1)
     if not doc:
@@ -159,11 +161,13 @@ def label_data_for(env, product, template, lot=None, copies=1,
                 components.append({"name_zh": row[0], "name_en": "",
                                    "cas": row[1], "percent": row[2]})
     company = env.company
+    product_sudo = product.sudo()
     data = label_service.build_label_data(
-        {"name": product.name, "cas_number": product.cas_number or "",
+        {"name": product_sudo.name,
+         "cas_number": product_sudo.cas_number or "",
          "net_content": net_content,
          "qr_content": "product:%s;msds:v%s;lot:%s" % (
-             product.default_code or product.id, doc.version,
+             product_sudo.default_code or product_sudo.id, doc.version,
              lot.name if lot else "")},
         {"state": doc.state, "version": doc.version, "lang": doc.lang,
          "classification": classification, "components": components},

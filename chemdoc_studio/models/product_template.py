@@ -2,6 +2,7 @@ from odoo import api, fields, models
 from odoo.exceptions import AccessError, UserError
 
 from ..services import formula_sync
+from ..services import access
 
 
 class ProductTemplate(models.Model):
@@ -63,35 +64,42 @@ class ProductTemplate(models.Model):
 
     @api.depends("coa_ids.state", "coa_ids.verdict")
     def _compute_coa_status(self):
+        can_coa = access.user_access_level(self.env, "coa") != access.ACCESS_NONE
+        can_edit = access.user_can_edit(self.env, "coa")
+        Coa = self.env["coa.document"].sudo()
         for product in self:
-            published = product.coa_ids.filtered(
-                lambda d: d.state == "published")
+            if not can_coa:
+                product.coa_status = "none"
+                continue
+            docs = Coa.search([("product_tmpl_id", "=", product.id)])
+            published = docs.filtered(lambda d: d.state == "published")
             if published:
                 latest = published.sorted(
                     key=lambda d: (d.test_date or fields.Date.today(),
                                    d.id), reverse=True)[0]
                 product.coa_status = ("fail" if latest.verdict == "fail"
                                       else "published")
-            elif product.coa_ids and self.env.user.has_group(
-                    "chemdoc_studio.group_msds_technician"):
-                # Sales must not learn that a draft COA exists (batch 4).
+            elif docs and can_edit:
                 product.coa_status = "draft"
             else:
                 product.coa_status = "none"
 
     @api.depends("msds_ids.state", "msds_ids.version")
     def _compute_msds_current_version(self):
+        can_msds = access.user_access_level(self.env, "msds") != access.ACCESS_NONE
+        Msds = self.env["msds.document"].sudo()
         for product in self:
-            published = product.msds_ids.filtered(
-                lambda d: d.state == "published")
+            if not can_msds:
+                product.msds_current_version = 0
+                continue
+            docs = Msds.search([
+                ("product_tmpl_id", "=", product.id),
+                ("state", "=", "published")])
             product.msds_current_version = max(
-                published.mapped("version"), default=0)
+                docs.mapped("version"), default=0)
 
     def _chemdoc_check_technician(self):
-        if not self.env.user.has_group(
-                "chemdoc_studio.group_msds_technician"):
-            raise AccessError(
-                "ChemDoc formula/MSDS actions are technician-only.")
+        access.check_edit(self.env, "msds")
 
     def action_open_msds(self):
         self.ensure_one()
@@ -116,7 +124,7 @@ class ProductTemplate(models.Model):
 
     def action_generate_tds(self):
         self.ensure_one()
-        self._chemdoc_check_technician()
+        access.check_edit(self.env, "tds")
         doc = self.env["tds.document"].generate_for_product(self)
         return {"type": "ir.actions.act_window", "name": "TDS",
                 "res_model": "tds.document", "res_id": doc.id,
@@ -256,6 +264,23 @@ class ProductTemplate(models.Model):
         return products
 
     def write(self, vals):
+        msds_keys = {
+            "formula_line_ids", "formula_base_qty", "substance_id",
+            "cas_match_query", "measured_flash_point_c",
+            "measured_boiling_point_c", "measured_ph",
+            "measured_viscosity_mm2_s", "measured_relative_density",
+            "measured_appearance", "measured_odor", "measured_solubility",
+            "measured_physical_state", "measured_test_date",
+            "measured_test_method",
+        }
+        if (msds_keys & set(vals)
+                and not self.env.context.get("chemdoc_syncing")
+                and not self.env.context.get("chemdoc_skip_formula_check")
+                and not access.user_can_edit(self.env, "msds")):
+            raise AccessError("当前账号角色没有编辑 MSDS/配方的权限。")
+        if ("coa_template_line_ids" in vals
+                and not access.user_can_edit(self.env, "coa")):
+            raise AccessError("当前账号角色没有编辑 COA 的权限。")
         res = super().write(vals)
         if "formula_line_ids" in vals and not self.env.context.get(
                 "chemdoc_syncing") and not self.env.context.get(

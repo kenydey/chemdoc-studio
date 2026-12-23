@@ -17,12 +17,12 @@
             <form>
                 <header>
                     <button name="action_submit_review" type="object" string="Submit for Review"
-                            invisible="state != 'draft'" groups="chemdoc_studio.group_msds_technician"/>
+                            invisible="state != 'draft'" groups="chemdoc_studio.group_chemdoc_editor"/>
                     <button name="action_reject" type="object" string="Reject"
-                            invisible="state != 'review'" groups="chemdoc_studio.group_msds_technician"/>
+                            invisible="state != 'review'" groups="chemdoc_studio.group_chemdoc_editor"/>
                     <button name="action_publish" type="object" string="Publish" class="btn-primary"
-                            invisible="state != 'review'" groups="chemdoc_studio.group_msds_technician"/>
-                    <button name="action_print_tds" type="object" string="Print / PDF"/>
+                            invisible="state != 'review'" groups="chemdoc_studio.group_chemdoc_editor"/>
+                    <button name="action_print_tds" type="object" string="Print / PDF" groups="chemdoc_studio.group_chemdoc_downloader"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,review,published,superseded"/>
                 </header>

@@ -1,47 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"/>
     <menuitem id="menu_chemical_substance" name="Chemical Substances"
-              parent="menu_chemdoc_root" action="action_chemical_substance"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+              parent="menu_chemdoc_root" action="action_chemical_substance"/>
     <menuitem id="menu_msds_document" name="MSDS Documents"
-              parent="menu_chemdoc_root" action="action_msds_document"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+              parent="menu_chemdoc_root" action="action_msds_document"/>
     <menuitem id="menu_product_detail" name="Product Documents"
-              parent="menu_chemdoc_root" action="action_product_detail"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales" sequence="5"/>
+              parent="menu_chemdoc_root" action="action_product_detail" sequence="5"/>
     <menuitem id="menu_coa_document" name="COA Documents"
-              parent="menu_chemdoc_root" action="action_coa_document"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+              parent="menu_chemdoc_root" action="action_coa_document"/>
     <menuitem id="menu_chemical_oel" name="Exposure Limits (OEL)"
-              parent="menu_chemdoc_root" action="action_chemical_oel"
-              groups="chemdoc_studio.group_msds_technician"/>
+              parent="menu_chemdoc_root" action="action_chemical_oel"/>
     <menuitem id="menu_chemical_exposure" name="DNEL / PNEC"
-              parent="menu_chemdoc_root" action="action_chemical_exposure"
-              groups="chemdoc_studio.group_msds_technician"/>
+              parent="menu_chemdoc_root" action="action_chemical_exposure"/>
     <menuitem id="menu_chemical_transport" name="Transport Entries"
-              parent="menu_chemdoc_root" action="action_chemical_transport"
-              groups="chemdoc_studio.group_msds_technician"/>
+              parent="menu_chemdoc_root" action="action_chemical_transport"/>
     <menuitem id="menu_ghs_label_template" name="GHS Label Templates"
-              parent="menu_chemdoc_root" action="action_ghs_label_template"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+              parent="menu_chemdoc_root" action="action_ghs_label_template"/>
     <menuitem id="menu_ghs_label_print_log" name="Label Print Log"
-              parent="menu_chemdoc_root" action="action_ghs_label_print_log"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+              parent="menu_chemdoc_root" action="action_ghs_label_print_log"/>
     <menuitem id="menu_tds_document" name="TDS Documents"
-              parent="menu_chemdoc_root" action="action_tds_document"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+              parent="menu_chemdoc_root" action="action_tds_document"/>
     <menuitem id="menu_delivery_package" name="Delivery Package"
-              parent="menu_chemdoc_root" action="action_delivery_package_wizard"
-              groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+              parent="menu_chemdoc_root" action="action_delivery_package_wizard"/>
     <menuitem id="menu_supplier_sds" name="Supplier SDS"
-              parent="menu_chemdoc_root" action="action_supplier_sds"
-              groups="chemdoc_studio.group_msds_technician"/>
+              parent="menu_chemdoc_root" action="action_supplier_sds"/>
     <menuitem id="menu_supplier_sds_import" name="Import Supplier SDS"
-              parent="menu_chemdoc_root" action="action_supplier_sds_import_wizard"
-              groups="chemdoc_studio.group_msds_technician"/>
+              parent="menu_chemdoc_root" action="action_supplier_sds_import_wizard"/>
     <menuitem id="menu_msds_formula_line" name="Formulas"
-              parent="menu_chemdoc_root" action="action_msds_formula_line"
-              groups="chemdoc_studio.group_msds_technician"/>
+              parent="menu_chemdoc_root" action="action_msds_formula_line"/>
 </odoo>

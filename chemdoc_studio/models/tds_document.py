@@ -2,6 +2,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ..services import msds_workflow
+from ..services import access
 from ..services import tds as tds_logic
 
 CONTENT_FIELDS = ("description", "application", "usage", "storage",
@@ -91,10 +92,7 @@ class TdsDocument(models.Model):
                  "method": l.method or ""} for l in self.spec_line_ids]
 
     def _check_technician(self):
-        if not self.env.user.has_group(
-                "chemdoc_studio.group_msds_technician"):
-            raise UserError("Only ChemDoc technicians/administrators may "
-                            "generate, review or publish TDS documents.")
+        access.check_edit(self.env, "tds")
 
     def _transition(self, action):
         self._check_technician()
@@ -135,6 +133,7 @@ class TdsDocument(models.Model):
 
     def action_print_tds(self):
         self.ensure_one()
+        access.check_download(self.env, "tds")
         return self.env.ref(
             "chemdoc_studio.action_report_tds").report_action(self)
 
