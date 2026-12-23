@@ -1,0 +1,204 @@
+# -*- coding: utf-8 -*-
+"""English rendering of the 16 MSDS sections (batch 3, plan sec. 7).
+
+The Chinese builder (msds_sections) stays the single source of section
+structure; this layer translates titles, row labels and the fixed
+advisory texts, swaps H/P lines for the bundled English statements and
+component names for English names where available. Dynamic data with
+no English source (classification texts, retrieval rows, pending
+items) is kept verbatim and marked, never silently machine-guessed.
+"""
+from . import hp_statements
+
+SECTION_TITLES_EN = [
+    "Identification", "Hazard Identification",
+    "Composition / Information on Ingredients", "First-Aid Measures",
+    "Fire-Fighting Measures", "Accidental Release Measures",
+    "Handling and Storage", "Exposure Controls / Personal Protection",
+    "Physical and Chemical Properties", "Stability and Reactivity",
+    "Toxicological Information", "Ecological Information",
+    "Disposal Considerations", "Transport Information",
+    "Regulatory Information", "Other Information",
+]
+
+TEXT_EN = {
+    "产品名称": "Product Name", "CAS 号": "CAS Number",
+    "混合物，无单一 CAS 号": "Mixture; no single CAS number",
+    "推荐用途": "Recommended Use", "企业名称": "Company Name",
+    "企业地址": "Company Address", "联系电话": "Telephone",
+    "应急咨询电话": "Emergency Telephone",
+    "GHS 危险性类别": "GHS Hazard Classes", "信号词": "Signal Word",
+    "象形图": "Pictograms", "危险性说明": "Hazard Statements",
+    "防范说明": "Precautionary Statements", "其他危害": "Other Hazards",
+    "未分类（依据现有成分数据）":
+        "Not classified (based on available ingredient data)",
+    "成分名称": "Ingredient", "含量 %": "Content %", "功能": "Function",
+    "吸入": "Inhalation", "皮肤接触": "Skin Contact",
+    "眼睛接触": "Eye Contact", "食入": "Ingestion",
+    "最重要的症状和健康影响":
+        "Most Important Symptoms and Health Effects",
+    "对保护施救者的忠告": "Advice for First-Aiders",
+    "将患者转移到空气新鲜处，保持呼吸道通畅；如呼吸困难，给予吸氧并就医。":
+        "Move the person to fresh air and keep at rest in a position "
+        "comfortable for breathing; if breathing is difficult, give "
+        "oxygen and seek medical advice.",
+    "脱去污染衣物，用大量流动清水冲洗；如有刺激或灼伤，就医。":
+        "Remove contaminated clothing and rinse skin with plenty of "
+        "running water; seek medical advice if irritation or burns occur.",
+    "用流动清水或生理盐水冲洗至少 15 分钟，就医。":
+        "Rinse cautiously with running water or saline for at least "
+        "15 minutes; seek medical advice.",
+    "饮足量温水催吐（腐蚀性物质禁止催吐），就医。":
+        "Drink plenty of warm water and induce vomiting (never for "
+        "corrosive substances); seek medical advice.",
+    "施救者应佩戴适当的个人防护装备，避免直接接触。":
+        "First-aiders should wear appropriate personal protective "
+        "equipment and avoid direct contact.",
+    "灭火剂": "Extinguishing Media", "特别危险性": "Specific Hazards",
+    "灭火注意事项及防护措施": "Fire-Fighting Precautions",
+    "根据周围火情选择灭火剂。":
+        "Select extinguishing media suitable for the surrounding fire.",
+    "根据周围火情选择灭火剂；易燃液体可用泡沫、干粉、二氧化碳灭火。":
+        "Select extinguishing media suitable for the surrounding fire; "
+        "for flammable liquids use foam, dry powder or carbon dioxide.",
+    "消防人员须佩戴防毒面具和全身消防服，在上风向灭火；喷水冷却容器。":
+        "Fire-fighters must wear breathing apparatus and full protective "
+        "clothing, fight the fire upwind, and cool containers with water spray.",
+    "作业人员防护措施": "Personal Precautions",
+    "环境保护措施": "Environmental Precautions",
+    "泄漏化学品的收容、清除方法": "Containment and Clean-Up",
+    "疏散无关人员，佩戴个人防护装备，避免吸入蒸气/粉尘。":
+        "Evacuate unnecessary personnel, wear personal protective "
+        "equipment and avoid breathing vapours/dust.",
+    "防止泄漏物进入下水道、地表水和地下水。":
+        "Prevent spilled material from entering drains, surface water "
+        "and groundwater.",
+    "小量泄漏用砂土或其他不燃材料吸附；大量泄漏构筑围堤，用泵转移至专用容器。":
+        "Small spills: absorb with sand or other non-combustible material. "
+        "Large spills: build a dike and pump into dedicated containers.",
+    "操作注意事项": "Handling Precautions",
+    "储存注意事项": "Storage Precautions",
+    "密闭操作，加强通风；操作人员佩戴防护用品；远离火种、热源。":
+        "Keep containers tightly closed, ensure good ventilation, wear "
+        "protective equipment and keep away from ignition sources and heat.",
+    "储存于阴凉、通风库房，远离火种、热源，与不相容物质分开存放。":
+        "Store in a cool, well-ventilated place, away from ignition "
+        "sources and heat, separated from incompatible materials.",
+    "职业接触限值": "Occupational Exposure Limits",
+    "工程控制": "Engineering Controls",
+    "呼吸系统防护": "Respiratory Protection",
+    "眼睛防护": "Eye Protection", "身体防护": "Body Protection",
+    "手防护": "Hand Protection",
+    "生产过程密闭，加强通风；提供安全淋浴和洗眼设备。":
+        "Enclosed process with good ventilation; provide safety shower "
+        "and eyewash facilities.",
+    "可能接触蒸气/粉尘时佩戴过滤式防毒面具。":
+        "Wear a filtering respirator where vapours/dust may be present.",
+    "佩戴化学安全防护眼镜。": "Wear chemical safety goggles.",
+    "穿防化工作服，佩戴防护手套。":
+        "Wear chemical-resistant clothing and protective gloves.",
+    "佩戴耐化学品手套。": "Wear chemical-resistant gloves.",
+    "外观与性状": "Appearance", "气味": "Odour", "pH 值": "pH",
+    "熔点/凝固点": "Melting / Freezing Point", "沸点": "Boiling Point",
+    "闪点": "Flash Point", "相对密度": "Relative Density",
+    "溶解性": "Solubility",
+    "稳定性": "Stability", "危险反应": "Hazardous Reactions",
+    "应避免的条件": "Conditions to Avoid",
+    "禁配物": "Incompatible Materials",
+    "危险的分解产物": "Hazardous Decomposition Products",
+    "正常储存条件下稳定。": "Stable under normal storage conditions.",
+    "避免接触火种、热源及不相容物质。":
+        "Avoid ignition sources, heat and incompatible materials.",
+    "急性毒性": "Acute Toxicity",
+    "皮肤刺激或腐蚀": "Skin Irritation / Corrosion",
+    "眼睛刺激或腐蚀": "Eye Irritation / Corrosion",
+    "致癌性": "Carcinogenicity",
+    "生态毒性": "Ecotoxicity",
+    "持久性和降解性": "Persistence and Degradability",
+    "潜在的生物累积性": "Bioaccumulative Potential",
+    "土壤中的迁移性": "Mobility in Soil",
+    "废弃处置方法": "Disposal Methods",
+    "废弃注意事项": "Disposal Precautions",
+    "按照地方/区域/国家/国际规章处置内装物/容器；废弃物交有资质单位处理。":
+        "Dispose of contents/container in accordance with local, regional, "
+        "national and international regulations; hand waste to a "
+        "licensed contractor.",
+    "处置前参阅国家和地方有关法规。":
+        "Consult national and local regulations before disposal.",
+    "联合国危险货物编号（UN 号）": "UN Number",
+    "联合国运输名称": "UN Proper Shipping Name",
+    "运输危险性类别": "Transport Hazard Class",
+    "包装类别": "Packing Group", "海洋污染物": "Marine Pollutant",
+    "运输注意事项": "Transport Precautions",
+    "法规信息": "Regulatory Information",
+    "GB/T 16483 化学品安全技术说明书 内容和项目顺序；"
+    "GB 30000 化学品分类和标签规范；GB 15258 化学品安全标签编写规定。":
+        "GB/T 16483 (SDS content and order); GB 30000 (classification "
+        "and labelling); GB 15258 (safety label preparation).",
+    "分类依据": "Classification Basis",
+    "数据缺口/待确认项": "Data Gaps / Pending Items",
+    "免责声明": "Disclaimer",
+    "本说明书由 ChemDoc Studio 依据配方与成分数据自动生成，"
+    "经人工审核发布；急救/消防/泄漏等通用建议性文字应结合现场"
+    "实际情况。使用者应核实其适用性。":
+        "This SDS was generated by ChemDoc Studio from formula and "
+        "ingredient data and published after manual review; generic "
+        "advisory wording (first aid / fire-fighting / spills) must be "
+        "applied to the actual situation. Users should verify its "
+        "applicability.",
+    "无数据": "No data", "待确认": "To be confirmed", "无": "None",
+    "危险": "Danger", "警告": "Warning",
+    "待确认（随包 OEL 数据集无记录，见待确认项）":
+        "To be confirmed (no record in bundled OEL dataset; see pending items)",
+    "待确认（随包 DNEL/PNEC 数据集无记录，见待确认项）":
+        "To be confirmed (no record in bundled DNEL/PNEC dataset; "
+        "see pending items)",
+    "待确认（见待确认项）": "To be confirmed (see pending items)",
+}
+
+
+def _translate_value(value):
+    if not isinstance(value, str):
+        return value
+    if value in TEXT_EN:
+        return TEXT_EN[value]
+    # classification-basis sentence carries a rules version
+    if value.startswith("GB 30000 混合物分类引擎（规则版本 ") \
+            and value.endswith("），成分数据见第 3 部分。"):
+        version = value[len("GB 30000 混合物分类引擎（规则版本 "):
+                        -len("），成分数据见第 3 部分。")]
+        return ("GB 30000 mixture classification engine (rules version %s); "
+                "ingredient data in Section 3." % version)
+    return value
+
+
+def translate_sections(sections, components=None, assessment=None):
+    """Return English sections from the Chinese builder output."""
+    label = (assessment or {}).get("label") or {}
+    h_en = "\n".join(hp_statements.expand_codes(
+        label.get("h_codes"), lang="en_US")) or "None"
+    p_en = "\n".join(hp_statements.expand_codes(
+        label.get("p_codes"), lang="en_US")) or "None"
+    out = []
+    for section in sections:
+        number = section["number"]
+        rows = []
+        for idx, row in enumerate(section["rows"]):
+            new_row = [_translate_value(cell) for cell in row]
+            if number == 2 and len(row) == 2:
+                if row[0] == "GHS 危险性类别" and label.get("classifications"):
+                    new_row[1] = "; ".join(label["classifications"])
+                elif row[0] == "危险性说明":
+                    new_row[1] = h_en
+                elif row[0] == "防范说明":
+                    new_row[1] = p_en
+            if number == 3 and idx > 0 and components \
+                    and idx - 1 < len(components):
+                name_en = components[idx - 1].get("name_en")
+                if name_en:
+                    new_row[0] = name_en
+            rows.append(new_row)
+        out.append({"number": number,
+                    "title": SECTION_TITLES_EN[number - 1],
+                    "rows": rows})
+    return out

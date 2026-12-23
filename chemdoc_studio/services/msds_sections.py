@@ -9,7 +9,7 @@ converts records. Data honesty rules:
 - batch 2.5 auto-retrieval (services.enrichment) fills sections
   8/11/12/14 from bundled datasets; gaps stay 待确认 + pending items.
 """
-from . import hp_statements
+from . import hp_statements, msds_i18n
 
 SECTION_TITLES = [
     "化学品及企业标识", "危险性概述", "成分/组成信息", "急救措施",
@@ -26,7 +26,7 @@ def _rows(*pairs):
     return [[k, v if v not in (None, "") else NO_DATA] for k, v in pairs]
 
 
-def build_sections(product, components, assessment):
+def build_sections(product, components, assessment, lang="zh_CN"):
     """Return [{'number': 1, 'title': ..., 'rows': [[k, v], ...]}, ...].
 
     product: {name, cas_number, company_name, company_address,
@@ -208,5 +208,8 @@ def build_sections(product, components, assessment):
     ]
     sections.append(_rows(*other))
 
-    return [{"number": i + 1, "title": SECTION_TITLES[i], "rows": rows}
-            for i, rows in enumerate(sections)]
+    built = [{"number": i + 1, "title": SECTION_TITLES[i], "rows": rows}
+             for i, rows in enumerate(sections)]
+    if lang == "en_US":
+        return msds_i18n.translate_sections(built, components, assessment)
+    return built
