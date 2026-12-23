@@ -40,3 +40,6 @@ access_tds_spec_line_tech,tds.spec.line technician,model_tds_spec_line,group_msd
 access_tds_spec_line_sales,tds.spec.line sales,model_tds_spec_line,group_msds_sales,1,0,0,0
 access_tds_document_admin,tds.document admin,model_tds_document,group_msds_admin,1,1,1,1
 access_tds_spec_line_admin,tds.spec.line admin,model_tds_spec_line,group_msds_admin,1,1,1,1
+access_delivery_package_wizard_tech,delivery.package.wizard technician,model_delivery_package_wizard,group_msds_technician,1,1,1,1
+access_delivery_package_wizard_sales,delivery.package.wizard sales,model_delivery_package_wizard,group_msds_sales,1,1,1,1
+access_delivery_package_wizard_admin,delivery.package.wizard admin,model_delivery_package_wizard,group_msds_admin,1,1,1,1

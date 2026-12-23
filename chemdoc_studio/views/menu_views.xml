@@ -32,4 +32,7 @@
     <menuitem id="menu_tds_document" name="TDS Documents"
               parent="menu_chemdoc_root" action="action_tds_document"
               groups="group_msds_technician,group_msds_sales"/>
+    <menuitem id="menu_delivery_package" name="Delivery Package"
+              parent="menu_chemdoc_root" action="action_delivery_package_wizard"
+              groups="group_msds_technician,group_msds_sales"/>
 </odoo>

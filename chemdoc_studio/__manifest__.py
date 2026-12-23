@@ -30,6 +30,7 @@
         "wizard/cas_match_wizard_views.xml",
         "views/ghs_label_views.xml",
         "wizard/ghs_label_wizard_views.xml",
+        "wizard/delivery_package_wizard_views.xml",
         "views/menu_views.xml",
     ],
     "images": ["static/description/icon.png"],

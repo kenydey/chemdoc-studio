@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_delivery_package_wizard_form" model="ir.ui.view">
+        <field name="name">delivery.package.wizard.form</field>
+        <field name="model">delivery.package.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Delivery Package">
+                <group>
+                    <field name="product_ids" widget="many2many_tags"/>
+                    <field name="lang"/><field name="lot_id"/>
+                    <group string="Include">
+                        <field name="include_msds"/><field name="include_coa"/>
+                        <field name="include_tds"/><field name="include_label"/>
+                    </group>
+                    <field name="require_complete"/>
+                    <field name="missing_text" readonly="1"
+                           invisible="not missing_text"/>
+                    <field name="package_file" filename="package_filename"
+                           readonly="1" invisible="not package_file"/>
+                    <field name="package_filename" invisible="1"/>
+                </group>
+                <footer>
+                    <button name="action_build" type="object"
+                            string="Build Package (zip)" class="btn-primary"/>
+                    <button string="Close" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_delivery_package_wizard" model="ir.actions.act_window">
+        <field name="name">Delivery Package</field>
+        <field name="res_model">delivery.package.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>
