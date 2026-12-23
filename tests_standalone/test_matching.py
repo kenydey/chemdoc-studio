@@ -44,3 +44,32 @@ class TestMatching(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main(verbosity=2)
+
+
+class FuzzyFallbackTest(unittest.TestCase):
+    ROWS = [
+        {"cas": "64-17-5", "name_zh": "乙醇", "name_en": "ethanol",
+         "aliases": "酒精", "hazard_category": "易燃液体"},
+        {"cas": "67-56-1", "name_zh": "甲醇", "name_en": "methanol",
+         "aliases": "", "hazard_category": ""},
+        {"cas": "108-88-3", "name_zh": "甲苯", "name_en": "toluene",
+         "aliases": "", "hazard_category": ""},
+    ]
+
+    def test_typo_final_char_surfaces_candidate(self):
+        ranked = matching.rank_fuzzy("乙享", self.ROWS)
+        self.assertTrue(ranked)
+        self.assertEqual(ranked[0][1]["cas"], "64-17-5")
+
+    def test_english_typo(self):
+        ranked = matching.rank_fuzzy("ethanoll", self.ROWS)
+        self.assertEqual(ranked[0][1]["cas"], "64-17-5")
+
+    def test_fuzzy_never_auto_fills(self):
+        ranked = matching.rank_fuzzy("乙享", self.ROWS)
+        kind, row = matching.classify_match(ranked[:1])
+        self.assertEqual(kind, "ambiguous")
+        self.assertIsNone(row)
+
+    def test_unrelated_no_fuzzy_hit(self):
+        self.assertEqual(matching.rank_fuzzy("zzzzqq", self.ROWS), [])

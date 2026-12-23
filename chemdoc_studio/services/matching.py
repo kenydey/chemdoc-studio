@@ -3,6 +3,7 @@
 Used by the Odoo models and unit-tested standalone.
 Scoring: exact name > alias exact > prefix > substring; CAS exact wins.
 """
+import difflib
 import re
 
 CAS_RE = re.compile(r"^\d{2,7}-\d{2}-\d$")
@@ -60,6 +61,45 @@ def classify_match(scored):
     if not scored:
         return ("none", None)
     top = scored[0][0]
+    if top <= FUZZY_MAX_SCORE:
+        return ("ambiguous", None)  # fuzzy hit: human must confirm
     if len(scored) == 1 or top - scored[1][0] >= 100:
         return ("unique", scored[0][1])
     return ("ambiguous", None)
+
+
+# -- batch 4: fuzzy fallback (zero-hit only, never auto-fills) ----------
+# Pinyin needs a transliteration table for 131k rows; not bundled (see
+# docs/PERMISSIONS_AND_MATCHING.md). Edit-distance + shared-character
+# fallback covers typos like a wrong final character without new deps.
+FUZZY_MAX_SCORE = 300  # below every exact/prefix/substring tier (>=450)
+
+
+def fuzzy_score(query, row):
+    """Typo-tolerant score in (0, FUZZY_MAX_SCORE]; 0 = not similar."""
+    q = normalize(query)
+    if not q or is_cas(query):
+        return 0
+    best = 0.0
+    names = [normalize(row.get("name_zh")), normalize(row.get("name_en"))]
+    names += [normalize(a) for a in
+              re.split(r"[;；\n]", row.get("aliases") or "") if a.strip()]
+    for name in names:
+        if not name:
+            continue
+        ratio = difflib.SequenceMatcher(None, q, name).ratio()
+        # shared-character overlap rescues short CJK names where one
+        # wrong character halves the difflib ratio (2-char name: 0.5)
+        shared = len(set(q) & set(name)) / max(len(set(q)), 1)
+        best = max(best, ratio, shared * 0.8 if len(q) <= 4 else 0)
+    if best < 0.5:
+        return 0
+    return int(FUZZY_MAX_SCORE * best)
+
+
+def rank_fuzzy(query, rows, limit=20):
+    scored = [(fuzzy_score(query, r), r) for r in rows]
+    scored = [(s, r) for s, r in scored if s > 0]
+    scored.sort(key=lambda x: (-x[0], len(x[1].get("name_zh") or ""),
+                               x[1].get("cas") or ""))
+    return scored[:limit]

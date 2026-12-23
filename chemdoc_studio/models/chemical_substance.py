@@ -48,5 +48,23 @@ class ChemicalSubstance(models.Model):
                 for r in records}
         scored = [(matching.score_candidate(query, rows[r.id]), r) for r in records]
         scored = [(s, r) for s, r in scored if s > 0]
-        scored.sort(key=lambda x: -x[0])
-        return scored[:limit]
+        if scored:
+            scored.sort(key=lambda x: -x[0])
+            return scored[:limit]
+        # Batch 4 fuzzy fallback: typo-tolerant candidates for the
+        # wizard only; fuzzy scores never auto-fill (classify_match).
+        head = query[:1]
+        records = self.search(
+            ["|", "|", ("name_zh", "ilike", head),
+             ("name_en", "ilike", head), ("aliases", "ilike", head)],
+            limit=2000)
+        rows = {r.id: {"cas": r.cas, "name_zh": r.name_zh,
+                       "name_en": r.name_en, "aliases": r.aliases,
+                       "hazard_category": r.hazard_category}
+                for r in records}
+        fuzzy = [(matching.fuzzy_score(query, rows[r.id]), r)
+                 for r in records]
+        fuzzy = [(s, r) for s, r in fuzzy if s > 0]
+        fuzzy.sort(key=lambda x: (-x[0],
+                                  len(x[1].name_zh or ""), x[1].cas or ""))
+        return fuzzy[:limit]
