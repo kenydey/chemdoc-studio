@@ -93,10 +93,7 @@ mrp/product/stock/mail，双版同一 addon）。
 
 > ⚠️ 重要：以下兼容修复在 Cheng 的测试环境完成并通过测试，
 > 但截至 2026-12-23 晚 git pull，远端 master 仍为 `af30909`，
-> **修复尚未 push 入仓**。本仓代码仍为 Odoo 17/18 接口写法
-> （`res.groups.category_id`、`ir.model.access.csv`、`ir.rule`、
-> 报表 `report_file`、`get_param()` 等），直接装 Odoo 20 会失败。
-> 修复 push 后须重新核实权限并更新本节。
+> **修复已入仓**（2026-12-24 合并 origin/master：dfdc828 兼容修复 + b4e7556 中文界面/自动检索，merge 80cf8aa）。
 
 Cheng 报告的 7 类兼容修复：①用户组改 `res.groups.privilege`
 + `privilege_id`，管理员加入 ChemDoc Administrator 组、补
@@ -127,3 +124,16 @@ access 行；MSDS/COA/TDS 及行级 published 限制、标签留痕
 修复①的差异须在修复入仓后对照确认；ir.access domain 形态
 下 6 条 rule 的等价性（尤其行级 `document_id.state` 与留痕
 `create_uid`）须逐条核对，不能只看 MSDS 一条。
+
+
+权限复核（2026-12-24，基于合并后代码）：7 类修复全部入仓核实——
+privilege 体系（technician/sales 直接 implied base.group_user，
+admin implied technician 故传递含 group_user，root/admin 已加入
+Administrator 组）；ir.access.csv 新格式 48 行；record_rules.xml
+已删，6 条限制等价迁移为 Sales domain 行（MSDS/COA/TDS
+state='published'、COA 行/TDS 规格行 document_id.state、
+标签留痕 create_uid=user.id）；报表无 report_file；锚点
+mrp.mrp_bom_line_view_form、批次按钮挂 //sheet；菜单顺序调整；
+get_str()/Binary base64/.content 均已替换。Sales 对配方/OEL/
+DNEL/运输/检索缓存/CAS 向导/供应商 SDS/COA 模板仍无 access 行；
+设置页与探针仅管理员。standalone 回归 28/28。
