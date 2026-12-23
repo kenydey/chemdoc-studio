@@ -12,8 +12,7 @@
     "depends": ["mrp", "product", "stock", "mail"],
     "data": [
         "security/security_groups.xml",
-        "security/ir.model.access.csv",
-        "security/record_rules.xml",
+        "security/ir.access.csv",
         "report/msds_report.xml",
         "report/coa_report.xml",
         "report/tds_report.xml",

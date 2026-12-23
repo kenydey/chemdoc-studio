@@ -3,7 +3,7 @@
     <record id="view_mrp_bom_line_form_chemdoc" model="ir.ui.view">
         <field name="name">mrp.bom.line.form.chemdoc</field>
         <field name="model">mrp.bom.line</field>
-        <field name="inherit_id" ref="mrp.mrp_bom_line_form_view"/>
+        <field name="inherit_id" ref="mrp.mrp_bom_line_view_form"/>
         <field name="arch" type="xml">
             <xpath expr="//group" position="inside">
                 <field name="cas_match_query"/>

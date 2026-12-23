@@ -25,18 +25,18 @@
                     <button name="action_submit_review" type="object"
                             string="Submit for Review" class="btn-primary"
                             invisible="state != 'draft'"
-                            groups="group_msds_technician"/>
+                            groups="chemdoc_studio.group_msds_technician"/>
                     <button name="action_publish" type="object"
                             string="Approve &amp; Publish" class="btn-primary"
                             invisible="state != 'review'"
-                            groups="group_msds_technician"/>
+                            groups="chemdoc_studio.group_msds_technician"/>
                     <button name="action_reject" type="object"
                             string="Reject to Draft"
                             invisible="state != 'review'"
-                            groups="group_msds_technician"/>
+                            groups="chemdoc_studio.group_msds_technician"/>
                     <button name="action_check_consistency" type="object"
                             string="Consistency Check"
-                            groups="group_msds_technician"/>
+                            groups="chemdoc_studio.group_msds_technician"/>
                     <button name="action_print_msds" type="object"
                             string="Print / PDF"/>
                     <field name="state" widget="statusbar"

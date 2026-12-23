@@ -39,11 +39,11 @@ class CasMatchWizard(models.TransientModel):
     def action_search_pubchem(self):
         self.ensure_one()
         params = self.env["ir.config_parameter"].sudo()
-        if params.get_param("chemdoc_studio.api.pubchem.enabled", "True") != "True":
+        if params.get_str("chemdoc_studio.api.pubchem.enabled", "True") != "True":
             raise UserError("PubChem fallback is disabled in ChemDoc Studio settings.")
-        base_url = params.get_param("chemdoc_studio.api.pubchem.base_url",
+        base_url = params.get_str("chemdoc_studio.api.pubchem.base_url",
                                     pubchem.DEFAULT_BASE_URL)
-        timeout = int(params.get_param("chemdoc_studio.api.pubchem.timeout", "10"))
+        timeout = int(params.get_str("chemdoc_studio.api.pubchem.timeout", "10"))
         try:
             results = pubchem.search_by_name(self.query, base_url, timeout)
         except Exception as exc:  # noqa: BLE001

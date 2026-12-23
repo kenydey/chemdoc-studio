@@ -5,7 +5,6 @@
         <field name="model">coa.document</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">chemdoc_studio.report_coa_document</field>
-        <field name="report_file">chemdoc_studio.report_coa_document</field>
         <field name="paperformat_id" ref="paperformat_msds_a4"/>
         <field name="binding_model_id" ref="model_coa_document"/>
         <field name="binding_type">report</field>

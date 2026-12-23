@@ -71,7 +71,7 @@ class MsdsDocument(models.Model):
         ICP = self.env["ir.config_parameter"].sudo()
 
         def get(name, default=""):
-            return ICP.get_param("chemdoc_studio.api." + name, default)
+            return ICP.get_str("chemdoc_studio.api." + name, default)
 
         def as_bool(value, default):
             if value in ("", None):
@@ -336,7 +336,7 @@ class MsdsDocument(models.Model):
         return True
 
     def _review_years(self):
-        raw = self.env["ir.config_parameter"].sudo().get_param(
+        raw = self.env["ir.config_parameter"].sudo().get_str(
             "chemdoc_studio.review_years",
             review_reminder.DEFAULT_REVIEW_YEARS)
         try:
