@@ -3,7 +3,8 @@ import json
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from ..services import (enrichment, external_sources, msds_sections,
+from ..services import (consistency, enrichment, external_sources,
+                        hp_statements, msds_sections,
                         msds_workflow, pubchem)
 from ..services.classification import assess_mixture
 
@@ -42,6 +43,10 @@ class MsdsDocument(models.Model):
     formula_fingerprint = fields.Char(readonly=True, copy=False)
     fingerprint = fields.Char("Sign-off Fingerprint", readonly=True,
                               copy=False)
+    consistency_text = fields.Text(
+        "Consistency Check", readonly=True,
+        help="Batch 5 pre-publish validation result; errors block "
+             "publishing.")
     generated_by = fields.Many2one("res.users", readonly=True)
     approved_by = fields.Many2one("res.users", readonly=True)
     approved_date = fields.Datetime(readonly=True)
@@ -281,6 +286,36 @@ class MsdsDocument(models.Model):
                 self.product_tmpl_id.formula_fingerprint:
             raise UserError("Cannot publish: formula changed since this "
                             "MSDS was generated; regenerate a new version.")
+        errors, _warnings = self._run_consistency_check()
+        if errors:
+            raise UserError("Cannot publish: consistency check failed: "
+                            + " ".join(errors))
+
+    def _run_consistency_check(self):
+        self.ensure_one()
+        try:
+            assessment = json.loads(self.classification_json or "{}")
+        except ValueError:
+            assessment = {}
+        known = set()
+        for code in ((assessment.get("label") or {}).get("h_codes") or []) \
+                + ((assessment.get("label") or {}).get("p_codes") or []):
+            for part in str(code).split("+"):
+                if hp_statements.statement_text(part, self.lang):
+                    known.add(part)
+        return consistency.check_consistency(
+            assessment, self.get_sections(), known_hp=known)
+
+    def action_check_consistency(self):
+        self._check_technician()
+        for doc in self:
+            errors, warnings = doc._run_consistency_check()
+            lines = (["ERROR: " + e for e in errors]
+                     + ["WARNING: " + w for w in warnings]
+                     or ["Consistency check passed."])
+            doc.with_context(chemdoc_workflow=True).write(
+                {"consistency_text": "\n".join(lines)})
+        return True
 
     def action_submit_review(self):
         return self._transition("submit_review")

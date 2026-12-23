@@ -34,6 +34,9 @@
                             string="Reject to Draft"
                             invisible="state != 'review'"
                             groups="group_msds_technician"/>
+                    <button name="action_check_consistency" type="object"
+                            string="Consistency Check"
+                            groups="group_msds_technician"/>
                     <button name="action_print_msds" type="object"
                             string="Print / PDF"/>
                     <field name="state" widget="statusbar"
@@ -54,6 +57,7 @@
                         </group>
                     </group>
                     <group string="Pending Items （待确认）">
+                        <field name="consistency_text" readonly="1"/>
                         <field name="unresolved_text" readonly="1"
                                nolabel="1"/>
                     </group>
