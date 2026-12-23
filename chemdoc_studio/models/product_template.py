@@ -1,4 +1,7 @@
 from odoo import api, fields, models
+from odoo.exceptions import UserError
+
+from ..services import formula_sync
 
 
 class ProductTemplate(models.Model):
@@ -7,6 +10,28 @@ class ProductTemplate(models.Model):
     substance_id = fields.Many2one("chemical.substance", "Chemical Substance")
     cas_number = fields.Char("CAS Number", related="substance_id.cas", store=True)
     cas_match_query = fields.Char("CAS Match (name or CAS)")
+
+    # -- formula (batch 1): master data, BOM is the production view -------
+    formula_line_ids = fields.One2many(
+        "msds.formula.line", "product_tmpl_id", "Formula Lines")
+    formula_base_qty = fields.Float(
+        "Formula Base Qty (kg)", default=formula_sync.DEFAULT_BASE_QTY,
+        help="BOM component qty = percent x base qty / 100.")
+    formula_total = fields.Float(
+        "Formula Total %", compute="_compute_formula_total", digits=(16, 4))
+    formula_fingerprint = fields.Char("Formula Fingerprint", readonly=True,
+                                      copy=False)
+    msds_status = fields.Selection(
+        [("none", "No MSDS"), ("current", "Current"),
+         ("needs_update", "Needs Update")],
+        string="MSDS Status", default="none", copy=False,
+        help="Set to Needs Update automatically when the formula changes "
+             "after an MSDS was published (document model lands in batch 2).")
+
+    @api.depends("formula_line_ids.percent")
+    def _compute_formula_total(self):
+        for product in self:
+            product.formula_total = sum(product.formula_line_ids.mapped("percent"))
 
     def action_cas_match(self):
         self.ensure_one()
@@ -20,3 +45,101 @@ class ProductTemplate(models.Model):
                         "default_target_model": "product.template",
                         "default_target_id": self.id},
         }
+
+    # -- validation + formula -> BOM sync ---------------------------------
+    def _chemdoc_validate_total(self):
+        for product in self:
+            if not product.formula_line_ids:
+                continue
+            ok, total, diff = formula_sync.validate_total(
+                product.formula_line_ids.mapped("percent"))
+            if not ok:
+                raise UserError(
+                    "Formula percent total is %.4f%% (diff %+.4f%%); it must "
+                    "be 100%% within +/-%.1f%%." % (total, diff,
+                                                    formula_sync.TOTAL_TOLERANCE))
+
+    def _chemdoc_update_fingerprint(self):
+        for product in self:
+            fingerprint = formula_sync.formula_fingerprint(
+                [(line.raw_product_id.id or line.cas_number or line.id,
+                  line.percent) for line in product.formula_line_ids])
+            if fingerprint != product.formula_fingerprint:
+                vals = {"formula_fingerprint": fingerprint}
+                if product.msds_status == "current":
+                    vals["msds_status"] = "needs_update"
+                product.with_context(chemdoc_syncing=True).write(vals)
+
+    def _chemdoc_sync_to_bom(self):
+        """Generate/update the mrp.bom production view from the formula."""
+        Bom = self.env["mrp.bom"].with_context(chemdoc_syncing=True)
+        for product in self:
+            lines = product.formula_line_ids
+            if not lines:
+                continue
+            bom = Bom.search([("product_tmpl_id", "=", product.id),
+                              ("type", "=", "normal")], limit=1)
+            if not bom:
+                bom = Bom.create({
+                    "product_tmpl_id": product.id,
+                    "product_qty": product.formula_base_qty,
+                    "type": "normal",
+                })
+            elif bom.product_qty != product.formula_base_qty:
+                bom.write({"product_qty": product.formula_base_qty})
+            formula = [{"key": line.raw_product_id.id, "percent": line.percent}
+                       for line in lines if line.raw_product_id]
+            # substance-only placeholders cannot be BOM components yet
+            placeholders = len(lines) - len(formula)
+            bom_lines = [{"key": bl.product_id.product_tmpl_id.id,
+                          "qty": bl.product_qty, "id": bl.id}
+                         for bl in bom.bom_line_ids]
+            plan = formula_sync.plan_formula_to_bom(
+                formula, bom_lines, product.formula_base_qty)
+            BomLine = self.env["mrp.bom.line"].with_context(chemdoc_syncing=True)
+            for item in plan["create"]:
+                raw = self.env["product.template"].browse(item["key"])
+                variant = raw.product_variant_ids[:1]
+                if not variant:
+                    continue
+                BomLine.create({
+                    "bom_id": bom.id, "product_id": variant.id,
+                    "product_qty": item["qty"], "percent": item["percent"],
+                    "substance_id": raw.substance_id.id or False,
+                })
+            for item in plan["update"]:
+                BomLine.browse(item["id"]).write(
+                    {"product_qty": item["qty"], "percent": item["percent"]})
+            if plan["delete"]:
+                BomLine.browse(plan["delete"]).unlink()
+            if placeholders:
+                product.message_post(body=(
+                    "ChemDoc: %d formula line(s) have no raw material product "
+                    "yet and were not synced to the BOM." % placeholders))
+
+    def _chemdoc_validate_and_sync(self):
+        self._chemdoc_validate_total()
+        self._chemdoc_update_fingerprint()
+        self._chemdoc_sync_to_bom()
+
+    def action_sync_formula_to_bom(self):
+        self._chemdoc_validate_and_sync()
+        return {"type": "ir.actions.client", "tag": "display_notification",
+                "params": {"type": "success",
+                           "message": "Formula synced to BOM."}}
+
+    @api.model_create_multi
+    def create(self, vals_list):
+        products = super().create(vals_list)
+        if not self.env.context.get("chemdoc_skip_formula_check"):
+            touched = products.filtered(lambda p: p.formula_line_ids)
+            touched._chemdoc_validate_and_sync()
+        return products
+
+    def write(self, vals):
+        res = super().write(vals)
+        if "formula_line_ids" in vals and not self.env.context.get(
+                "chemdoc_syncing") and not self.env.context.get(
+                "chemdoc_skip_formula_check"):
+            self._chemdoc_validate_and_sync()
+        return res
