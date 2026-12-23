@@ -88,3 +88,42 @@ mrp/product/stock/mail，双版同一 addon）。
 - Remaining optional enhancements (not in batch 5): OWL drag-and-drop
   label designer (+8-12 d), pinyin matching index (1-2 d), Word
   export (2 d, phase 2), dataset version/hash manifest (0.5 d).
+
+## Odoo 20 实机验证（2026-12-23，Cheng 测试库 odoo_test）
+
+> ⚠️ 重要：以下兼容修复在 Cheng 的测试环境完成并通过测试，
+> 但截至 2026-12-23 晚 git pull，远端 master 仍为 `af30909`，
+> **修复尚未 push 入仓**。本仓代码仍为 Odoo 17/18 接口写法
+> （`res.groups.category_id`、`ir.model.access.csv`、`ir.rule`、
+> 报表 `report_file`、`get_param()` 等），直接装 Odoo 20 会失败。
+> 修复 push 后须重新核实权限并更新本节。
+
+Cheng 报告的 7 类兼容修复：①用户组改 `res.groups.privilege`
++ `privilege_id`，管理员加入 ChemDoc Administrator 组、补
+`base.group_user` 隐含；②ACL 改 `security/ir.access.csv`
+新列格式（operation/domain），Sales 只看已发布合并进 domain 行；
+③移除 `ir.rule`，限制改由 ir.access domain 实现；④报表删
+`report_file`；⑤视图锚点 `mrp.mrp_bom_line_view_form`、批次
+表单按钮改挂 `//sheet`；⑥菜单加载顺序调整；⑦API 变化
+`get_str()`、Binary base64/BinaryBytes、上传读取 `.content`。
+
+测试结果（模块 20.0.0.8.0）：自带单元测试 28/28 通过；安装约
+33 秒；物质 131,587 / OEL 2,576 / DNEL·PNEC 14,074 / 运输
+11,558 条导入成功；主要视图可编译；配方合计拦截、BOM 自动
+生成、改配方 MSDS 失效正常；中英 MSDS 16 节、实测闪点分类
+Flam. Liq. 2/H225/GHS02/危险、审核发布与旧版取代正常；COA
+模板带入/自动判定/发布锁定/PDF、TDS 全流程、GHS 标签 4 模板
+打印留痕 PDF、交付包 zip、供应商 SDS 导入解析回填均正常；
+Sales 只见已发布 MSDS，访问 OEL/配方被拒绝。
+
+权限静态复核（2026-12-23，基于入仓代码 af30909）：三组矩阵
+与 `docs/PERMISSIONS_AND_MATCHING.md` 一致——Sales 对配方行/
+COA 模板/OEL/DNEL/运输/检索缓存/CAS 向导/供应商 SDS 无
+access 行；MSDS/COA/TDS 及行级 published 限制、标签留痕
+本人限制由 6 条 record rule 实现；设置页与探针仅管理员
+（视图 groups + 方法层 `_chemdoc_check_admin`），生成/发布等
+动作有方法层 technician 校验。注意：入仓代码三组均未 implied
+`base.group_user`、admin 仅 implied technician——与 Cheng
+修复①的差异须在修复入仓后对照确认；ir.access domain 形态
+下 6 条 rule 的等价性（尤其行级 `document_id.state` 与留痕
+`create_uid`）须逐条核对，不能只看 MSDS 一条。
