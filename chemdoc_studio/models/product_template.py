@@ -40,6 +40,22 @@ class ProductTemplate(models.Model):
         [("none", "No COA"), ("draft", "Draft Only"),
          ("published", "Published"), ("fail", "Latest Published: Fail")],
         compute="_compute_coa_status", string="COA Status")
+    # -- measured data (batch 5): overrides derived classification ----
+    measured_flash_point_c = fields.Float("Measured Flash Point (C)")
+    measured_boiling_point_c = fields.Float(
+        "Measured Initial Boiling Point (C)")
+    measured_ph = fields.Float("Measured pH")
+    measured_viscosity_mm2_s = fields.Float(
+        "Measured Kinematic Viscosity (mm2/s)")
+    measured_relative_density = fields.Float("Measured Relative Density")
+    measured_appearance = fields.Char("Appearance")
+    measured_odor = fields.Char("Odor")
+    measured_solubility = fields.Char("Solubility")
+    measured_physical_state = fields.Selection(
+        [("liquid", "Liquid"), ("solid", "Solid"), ("gas", "Gas")],
+        "Physical State")
+    measured_test_date = fields.Date("Measured Data Test Date")
+    measured_test_method = fields.Char("Measured Data Test Method")
     tds_ids = fields.One2many("tds.document", "product_tmpl_id",
                               "TDS Documents")
     msds_current_version = fields.Integer(

@@ -4,7 +4,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ..services import (consistency, enrichment, external_sources,
-                        hp_statements, msds_sections,
+                        hp_statements, measured_data,
+                        msds_sections,
                         review_reminder,
                         msds_workflow, pubchem)
 from ..services.classification import assess_mixture
@@ -188,7 +189,15 @@ class MsdsDocument(models.Model):
                 "percent": line.percent,
                 "function": line.function or "",
             })
-        assessment = assess_mixture(ingredients, per_data)
+        measured = {f: getattr(product, f, None)
+                    for f in measured_data.FIELD_MAP}
+        errors = measured_data.validate_measured(measured)
+        if errors:
+            raise UserError(" ".join(errors))
+        assessment = assess_mixture(
+            ingredients, per_data,
+            mixture_properties=measured_data.mixture_properties(measured)
+            or None)
         assessment_dict = assessment.to_dict()
         enriched = enrichment.enrich_components(components,
                                                 assessment_dict)

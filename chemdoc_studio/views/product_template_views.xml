@@ -38,6 +38,19 @@
                     <button name="action_generate_msds_en" type="object"
                             string="Generate MSDS (EN)" class="btn-primary"
                             groups="chemdoc_studio.group_msds_technician"/>
+                    <group string="Measured Data (overrides derived classification)">
+                        <field name="measured_flash_point_c"/>
+                        <field name="measured_boiling_point_c"/>
+                        <field name="measured_ph"/>
+                        <field name="measured_viscosity_mm2_s"/>
+                        <field name="measured_relative_density"/>
+                        <field name="measured_appearance"/>
+                        <field name="measured_odor"/>
+                        <field name="measured_solubility"/>
+                        <field name="measured_physical_state"/>
+                        <field name="measured_test_date"/>
+                        <field name="measured_test_method"/>
+                    </group>
                     <button name="action_generate_tds" type="object"
                             string="Generate TDS" class="btn-secondary"
                             groups="chemdoc_studio.group_msds_technician"/>
