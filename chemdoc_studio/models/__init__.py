@@ -9,3 +9,4 @@ from . import coa_document
 from . import res_company
 from . import ghs_label
 from . import label_entrypoints
+from . import tds_document

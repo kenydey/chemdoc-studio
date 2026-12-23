@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_tds_document_list" model="ir.ui.view">
+        <field name="name">tds.document.list</field>
+        <field name="model">tds.document</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="product_tmpl_id"/>
+                <field name="version"/><field name="lang"/>
+                <field name="state" widget="badge"/>
+                <field name="approved_date"/></list>
+        </field>
+    </record>
+    <record id="view_tds_document_form" model="ir.ui.view">
+        <field name="name">tds.document.form</field>
+        <field name="model">tds.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit_review" type="object" string="Submit for Review"
+                            invisible="state != 'draft'" groups="group_msds_technician"/>
+                    <button name="action_reject" type="object" string="Reject"
+                            invisible="state != 'review'" groups="group_msds_technician"/>
+                    <button name="action_publish" type="object" string="Publish" class="btn-primary"
+                            invisible="state != 'review'" groups="group_msds_technician"/>
+                    <button name="action_print_tds" type="object" string="Print / PDF"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,review,published,superseded"/>
+                </header>
+                <sheet>
+                    <group><group>
+                        <field name="product_tmpl_id" readonly="state in ('published','superseded')"/>
+                        <field name="version" readonly="1"/><field name="lang"/>
+                    </group><group>
+                        <field name="shelf_life"/><field name="approved_by" readonly="1"/>
+                        <field name="approved_date" readonly="1"/>
+                        <field name="fingerprint" readonly="1"/>
+                    </group></group>
+                    <notebook>
+                        <page string="Content">
+                            <group><field name="description"/><field name="application"/>
+                            <field name="usage"/><field name="storage"/><field name="packaging"/></group>
+                        </page>
+                        <page string="Specifications">
+                            <field name="spec_line_ids"><list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="item_name"/><field name="spec_range"/>
+                                <field name="unit"/><field name="method"/>
+                            </list></field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_tds_document" model="ir.actions.act_window">
+        <field name="name">TDS Documents</field>
+        <field name="res_model">tds.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>

@@ -34,3 +34,9 @@ access_coa_line_admin,coa.line admin,model_coa_line,group_msds_admin,1,1,1,1
 access_ghs_label_template_admin,ghs.label.template admin,model_ghs_label_template,group_msds_admin,1,1,1,1
 access_ghs_label_print_log_admin,ghs.label.print.log admin,model_ghs_label_print_log,group_msds_admin,1,1,1,1
 access_ghs_label_print_wizard_admin,ghs.label.print.wizard admin,model_ghs_label_print_wizard,group_msds_admin,1,1,1,1
+access_tds_document_tech,tds.document technician,model_tds_document,group_msds_technician,1,1,1,1
+access_tds_document_sales,tds.document sales,model_tds_document,group_msds_sales,1,0,0,0
+access_tds_spec_line_tech,tds.spec.line technician,model_tds_spec_line,group_msds_technician,1,1,1,1
+access_tds_spec_line_sales,tds.spec.line sales,model_tds_spec_line,group_msds_sales,1,0,0,0
+access_tds_document_admin,tds.document admin,model_tds_document,group_msds_admin,1,1,1,1
+access_tds_spec_line_admin,tds.spec.line admin,model_tds_spec_line,group_msds_admin,1,1,1,1

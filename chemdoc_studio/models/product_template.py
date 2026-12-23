@@ -40,6 +40,8 @@ class ProductTemplate(models.Model):
         [("none", "No COA"), ("draft", "Draft Only"),
          ("published", "Published"), ("fail", "Latest Published: Fail")],
         compute="_compute_coa_status", string="COA Status")
+    tds_ids = fields.One2many("tds.document", "product_tmpl_id",
+                              "TDS Documents")
     msds_current_version = fields.Integer(
         "Current MSDS Version", compute="_compute_msds_current_version")
 
@@ -88,6 +90,21 @@ class ProductTemplate(models.Model):
                 "res_model": "coa.document", "view_mode": "list,form",
                 "domain": [("product_tmpl_id", "=", self.id)],
                 "context": {"default_product_tmpl_id": self.id}}
+
+    def action_open_tds(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_window", "name": "TDS",
+                "res_model": "tds.document", "view_mode": "list,form",
+                "domain": [("product_tmpl_id", "=", self.id)],
+                "context": {"default_product_tmpl_id": self.id}}
+
+    def action_generate_tds(self):
+        self.ensure_one()
+        self._chemdoc_check_technician()
+        doc = self.env["tds.document"].generate_for_product(self)
+        return {"type": "ir.actions.act_window", "name": "TDS",
+                "res_model": "tds.document", "res_id": doc.id,
+                "view_mode": "form", "target": "current"}
 
     def action_generate_msds_en(self):
         self.ensure_one()

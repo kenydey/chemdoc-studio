@@ -43,4 +43,25 @@
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>
     </record>
+    <!-- Batch 5: Sales sees published TDS (+ its spec lines) only. -->
+    <record id="rule_tds_document_sales_published" model="ir.rule">
+        <field name="name">TDS: Sales sees published only</field>
+        <field name="model_id" ref="model_tds_document"/>
+        <field name="groups" eval="[(4, ref('group_msds_sales'))]"/>
+        <field name="domain_force">[('state', '=', 'published')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <record id="rule_tds_spec_line_sales_published" model="ir.rule">
+        <field name="name">TDS spec line: Sales sees published only</field>
+        <field name="model_id" ref="model_tds_spec_line"/>
+        <field name="groups" eval="[(4, ref('group_msds_sales'))]"/>
+        <field name="domain_force">[('document_id.state', '=', 'published')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>
