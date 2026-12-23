@@ -35,4 +35,10 @@
     <menuitem id="menu_delivery_package" name="Delivery Package"
               parent="menu_chemdoc_root" action="action_delivery_package_wizard"
               groups="group_msds_technician,group_msds_sales"/>
+    <menuitem id="menu_supplier_sds" name="Supplier SDS"
+              parent="menu_chemdoc_root" action="action_supplier_sds"
+              groups="group_msds_technician"/>
+    <menuitem id="menu_supplier_sds_import" name="Import Supplier SDS"
+              parent="menu_chemdoc_root" action="action_supplier_sds_import_wizard"
+              groups="group_msds_technician"/>
 </odoo>

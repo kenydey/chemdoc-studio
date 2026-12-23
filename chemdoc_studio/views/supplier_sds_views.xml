@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_supplier_sds_list" model="ir.ui.view">
+        <field name="name">supplier.sds.document.list</field>
+        <field name="model">supplier.sds.document</field>
+        <field name="arch" type="xml">
+            <list><field name="name"/><field name="product_tmpl_id"/>
+                <field name="supplier_name"/><field name="cas_numbers"/>
+                <field name="confidence"/><field name="needs_review"/>
+                <field name="state" widget="badge"/></list>
+        </field>
+    </record>
+    <record id="view_supplier_sds_form" model="ir.ui.view">
+        <field name="name">supplier.sds.document.form</field>
+        <field name="model">supplier.sds.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_confirm" type="object" string="Confirm &amp; Backfill"
+                            class="btn-primary" invisible="state != 'draft'"
+                            groups="group_msds_technician"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,confirmed"/>
+                </header>
+                <sheet><group><group>
+                    <field name="product_tmpl_id"/><field name="supplier_id"/>
+                    <field name="product_name"/><field name="supplier_name"/>
+                </group><group>
+                    <field name="confidence"/><field name="needs_review"/>
+                    <field name="cas_numbers"/><field name="h_codes"/>
+                    <field name="p_codes"/><field name="signal_word"/>
+                    <field name="revision_date_text"/>
+                    <field name="source_filename"/>
+                </group></group>
+                <notebook><page string="Parsed Sections">
+                    <field name="sections_json"/>
+                </page></notebook></sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+    <record id="action_supplier_sds" model="ir.actions.act_window">
+        <field name="name">Supplier SDS</field>
+        <field name="res_model">supplier.sds.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="view_supplier_sds_import_wizard_form" model="ir.ui.view">
+        <field name="name">supplier.sds.import.wizard.form</field>
+        <field name="model">supplier.sds.import.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Import Supplier SDS"><group>
+                <field name="product_tmpl_id"/><field name="supplier_id"/>
+                <field name="upload_file" filename="upload_filename"/>
+                <field name="upload_filename" invisible="1"/>
+                <field name="pasted_text"/>
+            </group><footer>
+                <button name="action_import" type="object" string="Parse &amp; Import"
+                        class="btn-primary"/>
+                <button string="Cancel" special="cancel"/>
+            </footer></form>
+        </field>
+    </record>
+    <record id="action_supplier_sds_import_wizard" model="ir.actions.act_window">
+        <field name="name">Import Supplier SDS</field>
+        <field name="res_model">supplier.sds.import.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

@@ -24,6 +24,7 @@
         "views/msds_document_views.xml",
         "views/coa_document_views.xml",
         "views/tds_document_views.xml",
+        "views/supplier_sds_views.xml",
         "views/retrieval_data_views.xml",
         "views/mrp_bom_views.xml",
         "views/res_config_settings_views.xml",
