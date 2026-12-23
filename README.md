@@ -81,3 +81,15 @@ formula/BOM-driven MSDS (SDS), COA and GHS label generation.
 - `ghs.label.print.log` traceability: product/template/MSDS version/
   lot/copies/operator/source. Template edit technician/admin, Sales
   may print published products.
+
+## Batch 4 (permissions audit + docs, manifest 20.0.0.7.0)
+- Permission matrix audited statically; fixes: COA line record rule,
+  Sales access to formula/COA template/OEL tables revoked, admin
+  full access rows, settings/product action group guards in code,
+  draft-COA status hidden from Sales, own-only label print log,
+  root menu groups. See docs/PERMISSIONS_AND_MATCHING.md.
+- Fuzzy matching fallback on zero hit (typo-tolerant candidates in
+  wizard, never auto-fills); pinyin index evaluated and deferred.
+- docs/DEPLOYMENT.md (install/upgrade/data update + batch 0-3.5
+  acceptance checklist), docs/APP_STORE_CHECKLIST.md (icon,
+  description page, name/trademark/data-rights checks pending).

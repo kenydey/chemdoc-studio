@@ -1,0 +1,70 @@
+# ChemDoc Studio 部署文档（批 4）
+
+适用 Odoo 20 Community/Enterprise 自托管（只依赖社区版模块
+mrp/product/stock/mail，双版同一 addon）。
+
+## 安装
+
+1. 服务器装中文字体（Noto Sans CJK）与 wkhtmltopdf（Odoo 官方
+   推荐版本），否则中文 PDF 缺字/版式错位。
+2. addon 目录 `chemdoc_studio/` 放 addons_path，重启，更新应用列表，
+   安装 ChemDoc Studio。`post_init_hook` 分批导入物质库 131,587 行
+   与检索数据集（OEL/DNEL-PNEC/运输），PG 上预计数分钟；
+   pg_trgm 扩展无权限时自动降级普通索引并在日志明示。
+3. Settings > Users 给用户分配 ChemDoc 三组之一
+   （Administrator / Technician / Sales）。
+4. Settings > ChemDoc Studio（仅管理员）配置外部 API：
+   PubChem 默认开；EPA CTX 填 key 后开启；ECHA/chemicals 按需；
+   逐源「Test Connection」验证。服务器不出网时关外部源，
+   本地库与生成链不受影响。
+5. 公司设置填 Logo、签章图、应急电话（MSDS/COA 报表抬头）。
+
+## 升级
+
+- 覆盖 addon 后 `-u chemdoc_studio`；迁移脚本幂等导入数据集，
+  人工修正行不被覆盖；物质库按 CAS upsert 不全量重导。
+- 升级前备份数据库与 filestore；已发布 MSDS/COA 内容锁定，
+  升级不改历史版本。
+
+## 数据更新流程
+
+1. 法规/物质数据更新：源数据在 MSDS-Generator 仓维护，
+   `tools/build_retrieval_data.py` 重建随包数据集（来源标注
+   内嵌 payload），bump manifest 版本后发新版 addon。
+2. 责任边界：数据集更新责任人由部署方指定；自动生成 MSDS
+   必须人工审核发布，待确认清单未处置不得发布。
+3. 外部检索缓存默认 180 天过期提示复核（设置页可配）。
+
+## 验收清单（批 0–3.5 未验证项汇总，目标实例逐项验）
+
+沙箱无 Odoo 实例，以下均未实机验证，首次部署必须逐项过：
+
+- [ ] 批 0：模块安装成功；物质库行数 131,587；BOM 行输
+      乙醇/ethanol/64-17-5 三方式命中回填；多义弹窗可选；
+      零命中 PubChem 回写；设置页测连通；Sales 不见设置页。
+      视图锚点 `product.product_template_only_form_view`、
+      `mrp.mrp_bom_line_form_view`、Settings app 区块语法；
+      131k 行导入时长；pg_trgm 权限降级路径。
+- [ ] 批 1：两入口改同一配方结果一致；合计≠100%±0.1 拦截；
+      改配方后已发布 MSDS 变「需更新」；x2many 保存交互；
+      BOM 同步 ORM 行为（变体选择）。
+- [ ] 批 2：金标配方分类与桌面版对照；生成→审核→发布→
+      改配方→新版全流程；中文 PDF 版式与分页；Sales
+      record rule 实际过滤；statusbar/按钮组可见性；chatter。
+- [ ] 批 2.5：升级迁移导入时长；金标 MSDS 第 2/8/11/12/14
+      部分填充对照；三源设置可配可测可回退（EPA 需真 key、
+      ECHA 页面结构、PubChem PUG View 出网）；chemicals
+      库未装降级。
+- [ ] 批 3：明细页状态列与点击打开；stock.lot 域过滤；
+      批次 COA 追溯；中英双版 PDF；签章图渲染；Sales COA 过滤。
+- [ ] 批 3.5：大小两套模板打印；象形图/信号词/H-P 与已发布
+      MSDS 一致；批次标签带批号；无已发布版拦截；
+      wkhtmltopdf 小标签 50x30 清晰度；视图锚点
+      `stock.view_production_lot_form`、
+      `stock.view_stock_move_line_operation_tree`；QR 路由；
+      paperformat_id 注入是否被 Odoo 20 接受。
+- [ ] 批 4：三组账号逐项验 `docs/PERMISSIONS_AND_MATCHING.md`
+      矩阵（尤其 Sales：只见 published、设置/key 不可见、
+      配方不可见、留痕只见自己）；错字「乙享」向导出现
+      乙醇候选且不自动回填。
+- [ ] Enterprise 安装冒烟（Community 为主验环境）。
