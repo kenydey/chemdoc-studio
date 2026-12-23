@@ -24,9 +24,10 @@ class SupplierSdsImportWizard(models.TransientModel):
             raise UserError("Only ChemDoc technicians/administrators may "
                             "import supplier SDS documents.")
         if self.upload_file:
-            text = extract_text(
-                self.upload_filename,
-                base64.b64decode(self.upload_file))
+            raw = self.upload_file
+            raw_bytes = (raw.content if hasattr(raw, "content")
+                         else base64.b64decode(raw))
+            text = extract_text(self.upload_filename, raw_bytes)
         elif self.pasted_text:
             text = self.pasted_text
         else:

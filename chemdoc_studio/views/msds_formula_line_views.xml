@@ -38,7 +38,5 @@
         <field name="res_model">msds.formula.line</field>
         <field name="view_mode">list,form</field>
     </record>
-    <menuitem id="menu_msds_formula_line" name="Formulas"
-              parent="menu_chemdoc_root" action="action_msds_formula_line"
-              groups="group_msds_technician"/>
+
 </odoo>

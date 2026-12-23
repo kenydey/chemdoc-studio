@@ -47,7 +47,6 @@
         <field name="model">ghs.label.print.wizard</field>
         <field name="report_type">qweb-pdf</field>
         <field name="report_name">chemdoc_studio.report_ghs_label</field>
-        <field name="report_file">chemdoc_studio.report_ghs_label</field>
         <field name="paperformat_id" ref="paperformat_label_100x150"/>
     </record>
 

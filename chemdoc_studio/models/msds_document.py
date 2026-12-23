@@ -71,7 +71,7 @@ class MsdsDocument(models.Model):
         ICP = self.env["ir.config_parameter"].sudo()
 
         def get(name, default=""):
-            return ICP.get_param("chemdoc_studio.api." + name, default)
+            return ICP.get_str("chemdoc_studio.api." + name, default)
 
         def as_bool(value, default):
             if value in ("", None):
@@ -167,6 +167,7 @@ class MsdsDocument(models.Model):
                          or line.substance_id)
             name_zh = (substance.name_zh if substance else "") or \
                 (line.raw_product_id.name if line.raw_product_id else "")
+            cas = line.cas_number or ""
             ingredients.append({
                 "chinese_name": name_zh,
                 "english_name": substance.name_en if substance else "",
@@ -179,6 +180,21 @@ class MsdsDocument(models.Model):
                     raw = json.loads(substance.ghs_json)
                 except ValueError:
                     raw = {}
+            if substance and cas and not raw:
+                try:
+                    retrieved, attempts = self._retrieve_component_ghs(
+                        substance, cas)
+                except Exception:  # noqa: BLE001 - external source must not block
+                    retrieved, attempts = {}, []
+                interesting = [a for a in (attempts or [])
+                               if a.get("status") not in ("disabled", "no_key")]
+                if interesting:
+                    retrieval_attempts.append(
+                        "%s: %s" % (cas, ", ".join(
+                            "%s=%s" % (a.get("source"), a.get("status"))
+                            for a in interesting)))
+                if retrieved:
+                    raw = dict(retrieved)
             if not raw and substance and substance.hazard_category:
                 raw = {"ghs_classification": [substance.hazard_category]}
             per_data.append({"raw": raw})
@@ -336,7 +352,7 @@ class MsdsDocument(models.Model):
         return True
 
     def _review_years(self):
-        raw = self.env["ir.config_parameter"].sudo().get_param(
+        raw = self.env["ir.config_parameter"].sudo().get_str(
             "chemdoc_studio.review_years",
             review_reminder.DEFAULT_REVIEW_YEARS)
         try:

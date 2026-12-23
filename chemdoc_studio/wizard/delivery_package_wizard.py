@@ -96,7 +96,7 @@ class DeliveryPackageWizard(models.TransientModel):
             entries, missing).encode("utf-8")
         self.write({
             "package_file": base64.b64encode(
-                delivery_logic.build_zip(files)),
+                delivery_logic.build_zip(files)).decode("ascii"),
             "package_filename": "chemdoc_delivery_package.zip",
             "missing_text": "\n".join(missing) or False,
         })

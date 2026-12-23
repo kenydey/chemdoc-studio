@@ -1314,7 +1314,7 @@ def _make_label(assessment: MixtureAssessment) -> None:
     texts = []
     for h in assessment.hazards:
         try:
-            from src.ghs_classification_zh import translate_ghs_classification
+            from .zh import translate_ghs_classification
             txt = translate_ghs_classification(h.hazard_class) or h.hazard_class
         except Exception:
             txt = h.hazard_class
