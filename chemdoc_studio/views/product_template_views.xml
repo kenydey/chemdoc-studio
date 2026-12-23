@@ -6,7 +6,7 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="ChemDoc" name="chemdoc">
+                <page string="ChemDoc" name="chemdoc" groups="chemdoc_studio.group_msds_technician">
                     <group string="CAS Matching">
                         <field name="cas_match_query"/>
                         <field name="substance_id"/>

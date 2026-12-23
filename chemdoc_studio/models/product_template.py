@@ -1,5 +1,5 @@
 from odoo import api, fields, models
-from odoo.exceptions import UserError
+from odoo.exceptions import AccessError, UserError
 
 from ..services import formula_sync
 
@@ -54,7 +54,9 @@ class ProductTemplate(models.Model):
                                    d.id), reverse=True)[0]
                 product.coa_status = ("fail" if latest.verdict == "fail"
                                       else "published")
-            elif product.coa_ids:
+            elif product.coa_ids and self.env.user.has_group(
+                    "chemdoc_studio.group_msds_technician"):
+                # Sales must not learn that a draft COA exists (batch 4).
                 product.coa_status = "draft"
             else:
                 product.coa_status = "none"
@@ -66,6 +68,12 @@ class ProductTemplate(models.Model):
                 lambda d: d.state == "published")
             product.msds_current_version = max(
                 published.mapped("version"), default=0)
+
+    def _chemdoc_check_technician(self):
+        if not self.env.user.has_group(
+                "chemdoc_studio.group_msds_technician"):
+            raise AccessError(
+                "ChemDoc formula/MSDS actions are technician-only.")
 
     def action_open_msds(self):
         self.ensure_one()
@@ -83,6 +91,7 @@ class ProductTemplate(models.Model):
 
     def action_generate_msds_en(self):
         self.ensure_one()
+        self._chemdoc_check_technician()
         doc = self.env["msds.document"].generate_for_product(
             self, lang="en_US")
         return {"type": "ir.actions.act_window", "name": "MSDS (EN)",
@@ -91,6 +100,7 @@ class ProductTemplate(models.Model):
 
     def action_generate_msds(self):
         self.ensure_one()
+        self._chemdoc_check_technician()
         doc = self.env["msds.document"].generate_for_product(self)
         return {"type": "ir.actions.act_window", "name": "MSDS",
                 "res_model": "msds.document", "res_id": doc.id,
@@ -103,6 +113,7 @@ class ProductTemplate(models.Model):
 
     def action_cas_match(self):
         self.ensure_one()
+        self._chemdoc_check_technician()
         return {
             "type": "ir.actions.act_window",
             "name": "CAS Match",

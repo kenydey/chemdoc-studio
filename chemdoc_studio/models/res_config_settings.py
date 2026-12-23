@@ -1,4 +1,5 @@
 from odoo import fields, models
+from odoo.exceptions import AccessError
 
 from ..services import external_sources, pubchem
 
@@ -74,14 +75,22 @@ class ResConfigSettings(models.TransientModel):
         config_parameter="chemdoc_studio.cache_days")
 
     # -- connectivity probes (plan 16.5) -----------------------------------
+    def _chemdoc_check_admin(self):
+        if not self.env.user.has_group(
+                "chemdoc_studio.group_msds_admin"):
+            raise AccessError(
+                "ChemDoc Studio settings are administrator-only.")
+
     def action_test_pubchem(self):
         self.ensure_one()
+        self._chemdoc_check_admin()
         return _notify("PubChem", pubchem.probe(
             self.chemdoc_pubchem_base_url or pubchem.DEFAULT_BASE_URL,
             self.chemdoc_pubchem_timeout or 10))
 
     def action_test_epa_ctx(self):
         self.ensure_one()
+        self._chemdoc_check_admin()
         return _notify("EPA CTX", external_sources.epa_probe(
             self.chemdoc_epa_ctx_base_url
             or external_sources.EPA_DEFAULT_BASE_URL,
@@ -90,6 +99,7 @@ class ResConfigSettings(models.TransientModel):
 
     def action_test_echa(self):
         self.ensure_one()
+        self._chemdoc_check_admin()
         return _notify("ECHA CLP", external_sources.echa_probe(
             self.chemdoc_echa_base_url
             or external_sources.ECHA_DEFAULT_BASE_URL,
@@ -97,10 +107,12 @@ class ResConfigSettings(models.TransientModel):
 
     def action_test_chemicals(self):
         self.ensure_one()
+        self._chemdoc_check_admin()
         return _notify("chemicals", external_sources.chemicals_probe())
 
     def action_test_all_sources(self):
         self.ensure_one()
+        self._chemdoc_check_admin()
         results = [
             ("PubChem", pubchem.probe(
                 self.chemdoc_pubchem_base_url or pubchem.DEFAULT_BASE_URL,

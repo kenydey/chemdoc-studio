@@ -40,5 +40,5 @@
     </record>
     <menuitem id="menu_msds_formula_line" name="Formulas"
               parent="menu_chemdoc_root" action="action_msds_formula_line"
-              groups="group_msds_technician,group_msds_sales"/>
+              groups="group_msds_technician"/>
 </odoo>

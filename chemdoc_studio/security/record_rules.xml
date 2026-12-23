@@ -21,4 +21,26 @@
         <field name="perm_create" eval="False"/>
         <field name="perm_unlink" eval="False"/>
     </record>
+    <!-- Batch 4 audit: COA lines follow parent document visibility. -->
+    <record id="rule_coa_line_sales_published" model="ir.rule">
+        <field name="name">COA line: Sales sees published COA lines only</field>
+        <field name="model_id" ref="model_coa_line"/>
+        <field name="groups" eval="[(4, ref('group_msds_sales'))]"/>
+        <field name="domain_force">[('document_id.state', '=', 'published')]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
+    <!-- Batch 4 audit: Sales sees own label print log only. -->
+    <record id="rule_ghs_label_print_log_sales_own" model="ir.rule">
+        <field name="name">Label print log: Sales sees own only</field>
+        <field name="model_id" ref="model_ghs_label_print_log"/>
+        <field name="groups" eval="[(4, ref('group_msds_sales'))]"/>
+        <field name="domain_force">[('create_uid', '=', user.id)]</field>
+        <field name="perm_read" eval="True"/>
+        <field name="perm_write" eval="False"/>
+        <field name="perm_create" eval="False"/>
+        <field name="perm_unlink" eval="False"/>
+    </record>
 </odoo>

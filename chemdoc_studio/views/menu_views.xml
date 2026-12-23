@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"/>
+    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"
+              groups="group_msds_technician,group_msds_sales"/>
     <menuitem id="menu_chemical_substance" name="Chemical Substances"
               parent="menu_chemdoc_root" action="action_chemical_substance"
               groups="group_msds_technician,group_msds_sales"/>
