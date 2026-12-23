@@ -48,12 +48,16 @@ ADMIN_GROUP_XMLID = "chemdoc_studio.group_msds_admin"
 
 
 def _is_admin(env, user):
-    if env.su or user.id == 1:
+    if user.id == 1:
         return True
     try:
-        return user.has_group(ADMIN_GROUP_XMLID)
+        if user.has_group(ADMIN_GROUP_XMLID):
+            return True
     except Exception:  # noqa: BLE001
-        return False
+        pass
+    # Internal superuser operations (e.g. sudo cron) are allowed only when
+    # evaluating the superuser itself, never when checking another user.
+    return bool(env.su and env.user.id == user.id)
 
 
 def user_access_level(env, doc_type, user=None):
