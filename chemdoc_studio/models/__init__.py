@@ -7,3 +7,5 @@ from . import msds_document
 from . import res_config_settings
 from . import coa_document
 from . import res_company
+from . import ghs_label
+from . import label_entrypoints
