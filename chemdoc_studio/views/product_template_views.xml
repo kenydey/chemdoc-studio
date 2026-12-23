@@ -32,6 +32,17 @@
                     <button name="action_sync_formula_to_bom" type="object"
                             string="Validate &amp; Sync to BOM"
                             class="btn-primary"/>
+                    <button name="action_generate_msds" type="object"
+                            string="Generate MSDS" class="btn-primary"
+                            groups="chemdoc_studio.group_msds_technician"/>
+                    <field name="msds_ids" readonly="1">
+                        <list>
+                            <field name="name"/>
+                            <field name="version"/>
+                            <field name="state" widget="badge"/>
+                            <field name="approved_date"/>
+                        </list>
+                    </field>
                 </page>
             </xpath>
         </field>

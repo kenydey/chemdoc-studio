@@ -14,6 +14,12 @@ class ChemicalSubstance(models.Model):
     mf = fields.Char("Molecular Formula")
     aliases = fields.Text("Aliases")
     hazard_category = fields.Text("Hazard Category")
+    ghs_json = fields.Text(
+        "GHS Data (JSON)",
+        help="Component GHS data for the GB 30000 engine: "
+             "{ghs_classification: [...], h_codes: [...], "
+             "acute_endpoints: [...], m_factor: ...}. Filled manually "
+             "now; batch 2.5 auto-retrieval writes it.")
     source = fields.Selection(
         [("local", "Bundled Database"), ("pubchem", "PubChem"),
          ("manual", "Manual")], default="local", required=True)

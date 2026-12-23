@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="paperformat_msds_a4" model="report.paperformat">
+        <field name="name">ChemDoc MSDS A4</field>
+        <field name="format">A4</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">35</field>
+        <field name="margin_bottom">20</field>
+        <field name="margin_left">15</field>
+        <field name="margin_right">15</field>
+        <field name="header_spacing">30</field>
+        <field name="dpi">110</field>
+    </record>
+
+    <record id="action_report_msds" model="ir.actions.report">
+        <field name="name">MSDS （化学品安全技术说明书）</field>
+        <field name="model">msds.document</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">chemdoc_studio.report_msds_document</field>
+        <field name="report_file">chemdoc_studio.report_msds_document</field>
+        <field name="paperformat_id" ref="paperformat_msds_a4"/>
+        <field name="binding_model_id" ref="model_msds_document"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_msds_document">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="chemdoc_studio.report_msds_page"/>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_msds_page">
+        <t t-call="web.external_layout">
+            <div class="page" style="font-family: 'Noto Sans CJK SC', sans-serif; font-size: 12px;">
+                <h2 style="text-align:center;">化学品安全技术说明书</h2>
+                <p style="text-align:center;">
+                    <span t-esc="doc.product_tmpl_id.name"/>
+                    · 版本 v<span t-esc="doc.version"/>
+                    <t t-if="doc.state != 'published'">
+                        · <strong>草稿/未发布（<span t-esc="doc.state"/>）</strong>
+                    </t>
+                </p>
+                <t t-foreach="doc.get_sections()" t-as="section">
+                    <h4 style="background:#e8e8e8; padding:4px;">
+                        <span t-esc="section['number']"/>.
+                        <span t-esc="section['title']"/>
+                    </h4>
+                    <table class="table table-sm table-bordered">
+                        <t t-foreach="section['rows']" t-as="row">
+                            <tr>
+                                <t t-foreach="row" t-as="cell">
+                                    <td t-att-style="'width:28%; font-weight:bold;' if cell_index == 0 and len(row) == 2 else ''">
+                                        <span t-esc="cell"
+                                              style="white-space: pre-line;"/>
+                                    </td>
+                                </t>
+                            </tr>
+                        </t>
+                    </table>
+                </t>
+                <p style="margin-top:24px;">
+                    编制/审核签章：____________________
+                    日期：<span t-esc="doc.approved_date or ''"/>
+                </p>
+                <p style="font-size:10px; color:#666;">
+                    指纹（签核）: <span t-esc="doc.fingerprint or ''"/>
+                </p>
+            </div>
+        </t>
+    </template>
+</odoo>

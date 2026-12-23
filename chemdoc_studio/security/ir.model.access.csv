@@ -4,3 +4,5 @@ access_chemical_substance_sales,chemical.substance sales,model_chemical_substanc
 access_cas_match_wizard_tech,cas.match.wizard technician,model_cas_match_wizard,group_msds_technician,1,1,1,1
 access_msds_formula_line_tech,msds.formula.line technician,model_msds_formula_line,group_msds_technician,1,1,1,1
 access_msds_formula_line_sales,msds.formula.line sales,model_msds_formula_line,group_msds_sales,1,0,0,0
+access_msds_document_tech,msds.document technician,model_msds_document,group_msds_technician,1,1,1,1
+access_msds_document_sales,msds.document sales,model_msds_document,group_msds_sales,1,0,0,0

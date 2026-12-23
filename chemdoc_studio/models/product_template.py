@@ -28,6 +28,16 @@ class ProductTemplate(models.Model):
         help="Set to Needs Update automatically when the formula changes "
              "after an MSDS was published (document model lands in batch 2).")
 
+    msds_ids = fields.One2many("msds.document", "product_tmpl_id",
+                               "MSDS Documents")
+
+    def action_generate_msds(self):
+        self.ensure_one()
+        doc = self.env["msds.document"].generate_for_product(self)
+        return {"type": "ir.actions.act_window", "name": "MSDS",
+                "res_model": "msds.document", "res_id": doc.id,
+                "view_mode": "form", "target": "current"}
+
     @api.depends("formula_line_ids.percent")
     def _compute_formula_total(self):
         for product in self:
@@ -69,6 +79,13 @@ class ProductTemplate(models.Model):
                 if product.msds_status == "current":
                     vals["msds_status"] = "needs_update"
                 product.with_context(chemdoc_syncing=True).write(vals)
+                # plan sec. 6.4: formula change supersedes published MSDS
+                published = product.msds_ids.filtered(
+                    lambda d: d.state == "published"
+                    and d.formula_fingerprint != fingerprint)
+                if published:
+                    published.with_context(chemdoc_workflow=True).write(
+                        {"state": "superseded"})
 
     def _chemdoc_sync_to_bom(self):
         """Generate/update the mrp.bom production view from the formula."""

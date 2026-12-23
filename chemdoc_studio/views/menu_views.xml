@@ -4,4 +4,7 @@
     <menuitem id="menu_chemical_substance" name="Chemical Substances"
               parent="menu_chemdoc_root" action="action_chemical_substance"
               groups="group_msds_technician,group_msds_sales"/>
+    <menuitem id="menu_msds_document" name="MSDS Documents"
+              parent="menu_chemdoc_root" action="action_msds_document"
+              groups="group_msds_technician,group_msds_sales"/>
 </odoo>

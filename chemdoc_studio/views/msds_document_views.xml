@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_msds_document_list" model="ir.ui.view">
+        <field name="name">msds.document.list</field>
+        <field name="model">msds.document</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="version"/>
+                <field name="lang"/>
+                <field name="state" widget="badge"/>
+                <field name="approved_by"/>
+                <field name="approved_date"/>
+            </list>
+        </field>
+    </record>
+
+    <record id="view_msds_document_form" model="ir.ui.view">
+        <field name="name">msds.document.form</field>
+        <field name="model">msds.document</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_submit_review" type="object"
+                            string="Submit for Review" class="btn-primary"
+                            invisible="state != 'draft'"
+                            groups="group_msds_technician"/>
+                    <button name="action_publish" type="object"
+                            string="Approve &amp; Publish" class="btn-primary"
+                            invisible="state != 'review'"
+                            groups="group_msds_technician"/>
+                    <button name="action_reject" type="object"
+                            string="Reject to Draft"
+                            invisible="state != 'review'"
+                            groups="group_msds_technician"/>
+                    <button name="action_print_msds" type="object"
+                            string="Print / PDF"/>
+                    <field name="state" widget="statusbar"
+                           statusbar_visible="draft,review,published"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="product_tmpl_id" readonly="1"/>
+                            <field name="version" readonly="1"/>
+                            <field name="lang" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="generated_by" readonly="1"/>
+                            <field name="approved_by" readonly="1"/>
+                            <field name="approved_date" readonly="1"/>
+                            <field name="fingerprint" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="Pending Items （待确认）">
+                        <field name="unresolved_text" readonly="1"
+                               nolabel="1"/>
+                    </group>
+                </sheet>
+                <chatter/>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_msds_document" model="ir.actions.act_window">
+        <field name="name">MSDS Documents</field>
+        <field name="res_model">msds.document</field>
+        <field name="view_mode">list,form</field>
+    </record>
+</odoo>
