@@ -1,0 +1,4 @@
+from . import chemical_substance
+from . import product_template
+from . import mrp_bom_line
+from . import res_config_settings

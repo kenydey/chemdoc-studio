@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_config_settings_view_form_chemdoc" model="ir.ui.view">
+        <field name="name">res.config.settings.form.chemdoc</field>
+        <field name="model">res.config.settings</field>
+        <field name="inherit_id" ref="base.res_config_settings_view_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//form" position="inside">
+                <app string="ChemDoc Studio" name="chemdoc_studio"
+                     groups="chemdoc_studio.group_msds_admin">
+                    <block title="External Search APIs">
+                        <setting>
+                            <field name="chemdoc_pubchem_enabled"/>
+                            <div class="content-group">
+                                <div class="row"><label for="chemdoc_pubchem_base_url"/>
+                                    <field name="chemdoc_pubchem_base_url"/></div>
+                                <div class="row"><label for="chemdoc_pubchem_timeout"/>
+                                    <field name="chemdoc_pubchem_timeout"/></div>
+                                <button name="action_test_pubchem" type="object"
+                                        string="Test Connection" class="btn-secondary"/>
+                            </div>
+                        </setting>
+                        <setting>
+                            <field name="chemdoc_epa_ctx_enabled"/>
+                            <div class="content-group">
+                                <div class="row"><label for="chemdoc_epa_ctx_api_key"/>
+                                    <field name="chemdoc_epa_ctx_api_key" password="True"/></div>
+                            </div>
+                        </setting>
+                        <setting>
+                            <field name="chemdoc_cache_days"/>
+                        </setting>
+                    </block>
+                </app>
+            </xpath>
+        </field>
+    </record>
+</odoo>

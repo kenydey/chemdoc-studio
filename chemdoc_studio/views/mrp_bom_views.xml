@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_mrp_bom_line_form_chemdoc" model="ir.ui.view">
+        <field name="name">mrp.bom.line.form.chemdoc</field>
+        <field name="model">mrp.bom.line</field>
+        <field name="inherit_id" ref="mrp.mrp_bom_line_form_view"/>
+        <field name="arch" type="xml">
+            <xpath expr="//group" position="inside">
+                <field name="cas_match_query"/>
+                <field name="substance_id"/>
+                <field name="cas_number" readonly="1"/>
+                <field name="percent"/>
+                <button name="action_cas_match" type="object"
+                        string="Match CAS" class="btn-secondary"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
