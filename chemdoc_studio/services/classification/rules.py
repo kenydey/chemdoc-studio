@@ -853,7 +853,7 @@ def classification_text(entry_or_name: str) -> str:
     if not s:
         return ""
     try:
-        from src.ghs_classification_zh import translate_ghs_classification
+        from .zh import translate_ghs_classification
         text = translate_ghs_classification(s)
         if text:
             return text
