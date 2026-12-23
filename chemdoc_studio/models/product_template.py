@@ -150,11 +150,14 @@ class ProductTemplate(models.Model):
     @api.depends("formula_line_ids.percent")
     def _compute_formula_total(self):
         for product in self:
-            product.formula_total = sum(product.formula_line_ids.mapped("percent"))
+            product.formula_total = sum(
+                product.sudo().formula_line_ids.mapped("percent"))
 
     def action_cas_match(self):
         self.ensure_one()
-        self._chemdoc_check_technician()
+        if not (access.user_can_edit(self.env, "formula")
+                or access.user_can_edit(self.env, "raw_material")):
+            raise AccessError("当前账号角色没有编辑配方表或原材料资料的权限。")
         return {
             "type": "ir.actions.act_window",
             "name": "CAS Match",
@@ -188,18 +191,20 @@ class ProductTemplate(models.Model):
                 vals = {"formula_fingerprint": fingerprint}
                 if product.msds_status == "current":
                     vals["msds_status"] = "needs_update"
-                product.with_context(chemdoc_syncing=True).write(vals)
+                product.sudo().with_context(chemdoc_syncing=True).write(vals)
                 # plan sec. 6.4: formula change supersedes published MSDS
                 published = product.msds_ids.filtered(
                     lambda d: d.state == "published"
                     and d.formula_fingerprint != fingerprint)
                 if published:
-                    published.with_context(chemdoc_workflow=True).write(
+                    published.sudo().with_context(chemdoc_workflow=True).write(
                         {"state": "superseded"})
 
     def _chemdoc_sync_to_bom(self):
         """Generate/update the mrp.bom production view from the formula."""
-        Bom = self.env["mrp.bom"].with_context(chemdoc_syncing=True)
+        # Formula editors may synchronise the BOM without having generic
+        # BOM edit permission; BOM edit permission still governs direct edits.
+        Bom = self.env["mrp.bom"].sudo().with_context(chemdoc_syncing=True)
         for product in self:
             lines = product.formula_line_ids
             if not lines:
@@ -223,9 +228,9 @@ class ProductTemplate(models.Model):
                          for bl in bom.bom_line_ids]
             plan = formula_sync.plan_formula_to_bom(
                 formula, bom_lines, product.formula_base_qty)
-            BomLine = self.env["mrp.bom.line"].with_context(chemdoc_syncing=True)
+            BomLine = self.env["mrp.bom.line"].sudo().with_context(chemdoc_syncing=True)
             for item in plan["create"]:
-                raw = self.env["product.template"].browse(item["key"])
+                raw = self.env["product.template"].sudo().browse(item["key"])
                 variant = raw.product_variant_ids[:1]
                 if not variant:
                     continue
@@ -245,6 +250,8 @@ class ProductTemplate(models.Model):
                     "yet and were not synced to the BOM." % placeholders))
 
     def _chemdoc_validate_and_sync(self):
+        if not self.env.context.get("chemdoc_syncing"):
+            access.check_edit(self.env, "formula")
         self._chemdoc_validate_total()
         self._chemdoc_update_fingerprint()
         self._chemdoc_sync_to_bom()
@@ -264,20 +271,32 @@ class ProductTemplate(models.Model):
         return products
 
     def write(self, vals):
-        msds_keys = {
-            "formula_line_ids", "formula_base_qty", "substance_id",
-            "cas_match_query", "measured_flash_point_c",
-            "measured_boiling_point_c", "measured_ph",
-            "measured_viscosity_mm2_s", "measured_relative_density",
-            "measured_appearance", "measured_odor", "measured_solubility",
+        formula_keys = {
+            "formula_line_ids", "formula_base_qty",
+        }
+        material_keys = {"substance_id", "cas_match_query"}
+        measured_keys = {
+            "measured_flash_point_c", "measured_boiling_point_c",
+            "measured_ph", "measured_viscosity_mm2_s",
+            "measured_relative_density", "measured_appearance",
+            "measured_odor", "measured_solubility",
             "measured_physical_state", "measured_test_date",
             "measured_test_method",
         }
-        if (msds_keys & set(vals)
+        if (set(vals) & (formula_keys | material_keys | measured_keys)
                 and not self.env.context.get("chemdoc_syncing")
-                and not self.env.context.get("chemdoc_skip_formula_check")
-                and not access.user_can_edit(self.env, "msds")):
-            raise AccessError("当前账号角色没有编辑 MSDS/配方的权限。")
+                and not self.env.context.get("chemdoc_skip_formula_check")):
+            if (set(vals) & formula_keys
+                    and not access.user_can_edit(self.env, "formula")):
+                raise AccessError("当前账号角色没有编辑配方表的权限。")
+            if (set(vals) & material_keys
+                    and not (access.user_can_edit(self.env, "formula")
+                             or access.user_can_edit(self.env, "raw_material"))):
+                raise AccessError("当前账号角色没有编辑原材料资料的权限。")
+            if (set(vals) & measured_keys
+                    and not (access.user_can_edit(self.env, "formula")
+                             or access.user_can_edit(self.env, "msds"))):
+                raise AccessError("当前账号角色没有编辑配方表或 MSDS 的权限。")
         if ("coa_template_line_ids" in vals
                 and not access.user_can_edit(self.env, "coa")):
             raise AccessError("当前账号角色没有编辑 COA 的权限。")

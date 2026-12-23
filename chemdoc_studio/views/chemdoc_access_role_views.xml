@@ -7,7 +7,10 @@
             <list>
                 <field name="name"/>
                 <field name="user_ids" widget="many2many_tags"/>
+                <field name="access_formula"/>
+                <field name="access_bom"/>
                 <field name="access_msds"/>
+                <field name="access_raw_material"/>
                 <field name="access_coa"/>
                 <field name="access_tds"/>
                 <field name="access_ghs_label"/>
@@ -33,7 +36,10 @@
                     <separator string="文档访问权限"/>
                     <group>
                         <group string="文档类型与权限">
+                            <field name="access_formula"/>
+                            <field name="access_bom"/>
                             <field name="access_msds"/>
+                            <field name="access_raw_material"/>
                             <field name="access_coa"/>
                             <field name="access_tds"/>
                             <field name="access_ghs_label"/>
@@ -46,6 +52,7 @@
                                 <p>只读（不可下载）：可查看已发布文档，不能修改、打印或下载 PDF。</p>
                                 <p>只读（可下载）：可查看已发布文档，可打印/下载 PDF，不能修改。</p>
                                 <p>可编辑（可下载）：可新建、编辑、审批发布、打印/下载。</p>
+                                <p>配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（受 Odoo 原生 MRP 权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。</p>
                                 <p>一个用户可属于多个角色，按最高权限生效。交付包本身是打包下载，只读不可下载等同无访问。</p>
                             </div>
                         </group>

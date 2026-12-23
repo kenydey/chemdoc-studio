@@ -88,7 +88,7 @@
             <xpath expr="//page[@name='chemdoc']" position="inside">
                 <button name="action_print_ghs_label" type="object"
                         string="Print GHS Label" class="btn-primary"
-                        groups="chemdoc_studio.group_chemdoc_downloader"/>
+                        groups="chemdoc_studio.group_chemdoc_ghs_downloader"/>
             </xpath>
         </field>
     </record>
@@ -100,7 +100,7 @@
             <xpath expr="//sheet" position="inside">
                 <button name="action_print_ghs_label" type="object"
                         string="Print GHS Label" class="btn-primary"
-                        groups="chemdoc_studio.group_chemdoc_downloader"/>
+                        groups="chemdoc_studio.group_chemdoc_ghs_downloader"/>
             </xpath>
         </field>
     </record>
@@ -112,7 +112,7 @@
             <xpath expr="//list" position="inside">
                 <button name="action_print_ghs_label" type="object"
                         string="GHS Label" icon="fa-tag"
-                        groups="chemdoc_studio.group_chemdoc_downloader"/>
+                        groups="chemdoc_studio.group_chemdoc_ghs_downloader"/>
             </xpath>
         </field>
     </record>

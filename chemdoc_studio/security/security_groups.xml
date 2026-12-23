@@ -28,6 +28,102 @@
         <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
         <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
     </record>
+    <record id="group_chemdoc_formula_user" model="res.groups">
+        <field name="name">ChemDoc 配方表（自动）</field>
+        <field name="sequence">40</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_formula_editor" model="res.groups">
+        <field name="name">ChemDoc 配方表编辑（自动）</field>
+        <field name="sequence">41</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_rawmat_user" model="res.groups">
+        <field name="name">ChemDoc 原材料资料（自动）</field>
+        <field name="sequence">42</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_rawmat_editor" model="res.groups">
+        <field name="name">ChemDoc 原材料资料编辑（自动）</field>
+        <field name="sequence">43</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_msds_user" model="res.groups">
+        <field name="name">ChemDoc MSDS（自动）</field>
+        <field name="sequence">44</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_msds_editor" model="res.groups">
+        <field name="name">ChemDoc MSDS 编辑（自动）</field>
+        <field name="sequence">45</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_msds_downloader" model="res.groups">
+        <field name="name">ChemDoc MSDS 下载（自动）</field>
+        <field name="sequence">46</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_coa_user" model="res.groups">
+        <field name="name">ChemDoc COA（自动）</field>
+        <field name="sequence">47</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_coa_editor" model="res.groups">
+        <field name="name">ChemDoc COA 编辑（自动）</field>
+        <field name="sequence">48</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_coa_downloader" model="res.groups">
+        <field name="name">ChemDoc COA 下载（自动）</field>
+        <field name="sequence">49</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_tds_user" model="res.groups">
+        <field name="name">ChemDoc TDS（自动）</field>
+        <field name="sequence">50</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_tds_editor" model="res.groups">
+        <field name="name">ChemDoc TDS 编辑（自动）</field>
+        <field name="sequence">51</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_tds_downloader" model="res.groups">
+        <field name="name">ChemDoc TDS 下载（自动）</field>
+        <field name="sequence">52</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_ghs_downloader" model="res.groups">
+        <field name="name">ChemDoc GHS 标签下载（自动）</field>
+        <field name="sequence">53</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_bom_user" model="res.groups">
+        <field name="name">ChemDoc 材料清单（自动）</field>
+        <field name="sequence">54</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
+    <record id="group_chemdoc_bom_editor" model="res.groups">
+        <field name="name">ChemDoc 材料清单编辑（自动）</field>
+        <field name="sequence">55</field>
+        <field name="privilege_id" ref="res_groups_privilege_chemdoc_markers"/>
+        <field name="comment">由 ChemDoc 权限角色自动维护，请勿手动分配。</field>
+    </record>
     <record id="group_msds_technician" model="res.groups">
         <field name="name">ChemDoc Technician</field>
         <field name="sequence">10</field>

@@ -68,11 +68,12 @@ class TdsDocument(models.Model):
         """Draft TDS; spec lines prefilled from the COA template."""
         existing = self.search([("product_tmpl_id", "=", product.id),
                                 ("lang", "=", lang)])
+        product_sudo = product.sudo()
         specs = tds_logic.spec_lines_from_coa_template([{
             "sequence": l.sequence, "item_name": l.item_name,
             "spec_range": l.spec_range, "unit": l.unit,
             "method": l.method,
-        } for l in product.coa_template_line_ids])
+        } for l in product_sudo.coa_template_line_ids])
         return self.create({
             "product_tmpl_id": product.id,
             "version": msds_workflow.next_version(

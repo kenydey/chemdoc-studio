@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261201\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 16:56+0000\n"
-"PO-Revision-Date: 2026-12-23 16:56+0000\n"
+"POT-Creation-Date: 2026-12-23 17:10+0000\n"
+"PO-Revision-Date: 2026-12-23 17:10+0000\n"
 "Last-Translator: Hermes Agent\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -284,9 +284,44 @@ msgid "ChemDoc Administrator"
 msgstr "ChemDoc 管理员"
 
 #. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_coa_downloader
+msgid "ChemDoc COA 下载（自动）"
+msgstr "ChemDoc COA 下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_coa_editor
+msgid "ChemDoc COA 编辑（自动）"
+msgstr "ChemDoc COA 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_coa_user
+msgid "ChemDoc COA（自动）"
+msgstr "ChemDoc COA（自动）"
+
+#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_res_company__chemdoc_emergency_phone
 msgid "ChemDoc Emergency Phone"
 msgstr "ChemDoc 应急电话"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_ghs_downloader
+msgid "ChemDoc GHS 标签下载（自动）"
+msgstr "ChemDoc GHS 标签下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_msds_downloader
+msgid "ChemDoc MSDS 下载（自动）"
+msgstr "ChemDoc MSDS 下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_msds_editor
+msgid "ChemDoc MSDS 编辑（自动）"
+msgstr "ChemDoc MSDS 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_msds_user
+msgid "ChemDoc MSDS（自动）"
+msgstr "ChemDoc MSDS（自动）"
 
 #. module: chemdoc_studio
 #: model:res.groups,name:chemdoc_studio.group_msds_sales
@@ -322,6 +357,21 @@ msgstr ""
 "备用检索；由配方驱动生成 16 节 MSDS、COA、TDS、GHS 标签、交付包、供应商 SDS 导入、一致性检查与到期复审提醒。"
 
 #. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_tds_downloader
+msgid "ChemDoc TDS 下载（自动）"
+msgstr "ChemDoc TDS 下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_tds_editor
+msgid "ChemDoc TDS 编辑（自动）"
+msgstr "ChemDoc TDS 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_tds_user
+msgid "ChemDoc TDS（自动）"
+msgstr "ChemDoc TDS（自动）"
+
+#. module: chemdoc_studio
 #: model:res.groups,name:chemdoc_studio.group_msds_technician
 msgid "ChemDoc Technician"
 msgstr "ChemDoc 技术员"
@@ -337,9 +387,29 @@ msgid "ChemDoc 内部标记（自动维护）"
 msgstr "ChemDoc 内部标记（自动维护）"
 
 #. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_rawmat_editor
+msgid "ChemDoc 原材料资料编辑（自动）"
+msgstr "ChemDoc 原材料资料编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_rawmat_user
+msgid "ChemDoc 原材料资料（自动）"
+msgstr "ChemDoc 原材料资料（自动）"
+
+#. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_chemdoc_access_role
 msgid "ChemDoc 权限角色"
 msgstr "ChemDoc 权限角色"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_bom_editor
+msgid "ChemDoc 材料清单编辑（自动）"
+msgstr "ChemDoc 材料清单编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_bom_user
+msgid "ChemDoc 材料清单（自动）"
+msgstr "ChemDoc 材料清单（自动）"
 
 #. module: chemdoc_studio
 #: model:res.groups,name:chemdoc_studio.group_chemdoc_user
@@ -350,6 +420,16 @@ msgstr "ChemDoc 用户（自动）"
 #: model:res.groups,name:chemdoc_studio.group_chemdoc_editor
 msgid "ChemDoc 编辑（自动）"
 msgstr "ChemDoc 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_formula_editor
+msgid "ChemDoc 配方表编辑（自动）"
+msgstr "ChemDoc 配方表编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_formula_user
+msgid "ChemDoc 配方表（自动）"
+msgstr "ChemDoc 配方表（自动）"
 
 #. module: chemdoc_studio
 #: model:ir.actions.server,name:chemdoc_studio.cron_msds_review_reminder_ir_actions_server
@@ -1174,6 +1254,7 @@ msgstr "批次/序列号"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_msds
 #: model:ir.model.fields,field_description:chemdoc_studio.field_delivery_package_wizard__include_msds
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_detail_list
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_template_form_chemdoc
 msgid "MSDS"
 msgstr "MSDS"
 
@@ -2242,10 +2323,18 @@ msgid "单位 Unit"
 msgstr "单位"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_raw_material
+msgid "原材料资料"
+msgstr "原材料资料"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__read_no_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__read_no_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__read_no_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__read_no_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__read_no_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__read_no_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__read_no_download
 msgid "只读（不可下载）"
@@ -2257,10 +2346,13 @@ msgid "只读（不可下载）：可查看已发布文档，不能修改、打�
 msgstr "只读（不可下载）：可查看已发布文档，不能修改、打印或下载 PDF。"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__read_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__read_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__read_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__read_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__read_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__read_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__read_download
 msgid "只读（可下载）"
@@ -2272,10 +2364,13 @@ msgid "只读（可下载）：可查看已发布文档，可打印/下载 PDF�
 msgstr "只读（可下载）：可查看已发布文档，可打印/下载 PDF，不能修改。"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__edit_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__edit_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__edit_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__edit_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__edit_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__edit_download
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__edit_download
 msgid "可编辑（可下载）"
@@ -2354,10 +2449,13 @@ msgid "方法 Method"
 msgstr "方法"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__none
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__none
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__none
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__none
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__none
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__none
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__none
 msgid "无访问"
@@ -2383,6 +2481,18 @@ msgstr "权限组"
 #: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_access_role
 msgid "权限设置"
 msgstr "权限设置"
+
+#. module: chemdoc_studio
+#: model:ir.actions.act_window,name:chemdoc_studio.action_chemdoc_material_list
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_bom
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_material_list
+msgid "材料清单"
+msgstr "材料清单"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_material_list
+msgid "材料清单（BOM）"
+msgstr "材料清单（BOM）"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
@@ -2425,8 +2535,24 @@ msgid "用户"
 msgstr "用户"
 
 #. module: chemdoc_studio
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_bom_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_bom_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_coa_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_coa_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_coa_user
 #: model:res.groups,comment:chemdoc_studio.group_chemdoc_downloader
 #: model:res.groups,comment:chemdoc_studio.group_chemdoc_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_formula_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_formula_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_ghs_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_msds_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_msds_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_msds_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_rawmat_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_rawmat_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_tds_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_tds_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_tds_user
 #: model:res.groups,comment:chemdoc_studio.group_chemdoc_user
 msgid "由 ChemDoc 权限角色自动维护，请勿手动分配。"
 msgstr "由 ChemDoc 权限角色自动维护，请勿手动分配。"
@@ -2465,6 +2591,25 @@ msgstr "设置 ChemDoc 文档访问角色"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
 msgid "说明"
 msgstr "说明"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_formula
+msgid "配方表"
+msgstr "配方表"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_material_list
+msgid "配方表同步生成的生产用料清单。访问权限由 ChemDoc 权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
+msgstr "配方表同步生成的生产用料清单。访问权限由 ChemDoc 权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid ""
+"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（受 Odoo 原生 MRP "
+"权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
+msgstr ""
+"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（受 Odoo 原生 MRP "
+"权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page

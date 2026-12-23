@@ -15,20 +15,48 @@ from ..services.access import (
 # Document-type -> model ACL templates.
 # Each entry: (model technical name, operation subset, optional ir.access domain)
 MODEL_RULES = {
+    "formula": {
+        "edit": [
+            ("msds.formula.line", "crud", False),
+            ("cas.match.wizard", "crud", False),
+            ("chemical.substance", "r", False),
+        ],
+        "read": [
+            ("msds.formula.line", "r", False),
+            ("chemical.substance", "r", False),
+        ],
+    },
+    "bom": {
+        "edit": [
+            ("mrp.bom", "crud", False),
+            ("mrp.bom.line", "crud", False),
+        ],
+        "read": [
+            ("mrp.bom", "r", False),
+            ("mrp.bom.line", "r", False),
+        ],
+    },
     "msds": {
         "edit": [
             ("msds.document", "crud", False),
-            ("msds.formula.line", "crud", False),
-            ("cas.match.wizard", "crud", False),
-            ("chemical.substance", "cru", False),
-            ("chemical.oel", "cru", False),
-            ("chemical.exposure", "cru", False),
-            ("chemical.transport", "cru", False),
-            ("chemical.retrieval.cache", "crud", False),
         ],
         "read": [
             ("msds.document", "r", "[('state', '=', 'published')]"),
+        ],
+    },
+    "raw_material": {
+        "edit": [
+            ("chemical.substance", "crud", False),
+            ("chemical.oel", "crud", False),
+            ("chemical.exposure", "crud", False),
+            ("chemical.transport", "crud", False),
+            ("chemical.retrieval.cache", "crud", False),
+        ],
+        "read": [
             ("chemical.substance", "r", False),
+            ("chemical.oel", "r", False),
+            ("chemical.exposure", "r", False),
+            ("chemical.transport", "r", False),
         ],
     },
     "coa": {
@@ -83,22 +111,39 @@ MODEL_RULES = {
     },
 }
 
+DOC_MARKER_RULES = {
+    "formula": ("group_chemdoc_formula_user", "group_chemdoc_formula_editor", None),
+    "bom": ("group_chemdoc_bom_user", "group_chemdoc_bom_editor", None),
+    "msds": ("group_chemdoc_msds_user", "group_chemdoc_msds_editor",
+             "group_chemdoc_msds_downloader"),
+    "raw_material": ("group_chemdoc_rawmat_user", "group_chemdoc_rawmat_editor", None),
+    "coa": ("group_chemdoc_coa_user", "group_chemdoc_coa_editor",
+            "group_chemdoc_coa_downloader"),
+    "tds": ("group_chemdoc_tds_user", "group_chemdoc_tds_editor",
+            "group_chemdoc_tds_downloader"),
+    "ghs_label": (None, None, "group_chemdoc_ghs_downloader"),
+    "supplier_sds": (None, None, None),
+    "delivery": (None, None, None),
+}
+
 # menu xmlid -> (document types, predicate: any|edit|download)
 MENU_RULES = [
-    ("chemdoc_studio.menu_chemical_substance", ["msds"], "any"),
+    ("chemdoc_studio.menu_chemical_substance", ["formula", "raw_material"], "any"),
     ("chemdoc_studio.menu_msds_document", ["msds"], "any"),
-    ("chemdoc_studio.menu_product_detail", ["msds", "coa", "tds"], "any"),
+    ("chemdoc_studio.menu_chemdoc_material_list", ["bom"], "any"),
+    ("chemdoc_studio.menu_product_detail",
+     ["formula", "bom", "msds", "raw_material", "coa", "tds"], "any"),
     ("chemdoc_studio.menu_coa_document", ["coa"], "any"),
-    ("chemdoc_studio.menu_chemical_oel", ["msds"], "edit"),
-    ("chemdoc_studio.menu_chemical_exposure", ["msds"], "edit"),
-    ("chemdoc_studio.menu_chemical_transport", ["msds"], "edit"),
+    ("chemdoc_studio.menu_chemical_oel", ["raw_material"], "any"),
+    ("chemdoc_studio.menu_chemical_exposure", ["raw_material"], "any"),
+    ("chemdoc_studio.menu_chemical_transport", ["raw_material"], "any"),
     ("chemdoc_studio.menu_ghs_label_template", ["ghs_label"], "any"),
     ("chemdoc_studio.menu_ghs_label_print_log", ["ghs_label"], "any"),
     ("chemdoc_studio.menu_tds_document", ["tds"], "any"),
     ("chemdoc_studio.menu_delivery_package", ["delivery"], "download"),
     ("chemdoc_studio.menu_supplier_sds", ["supplier_sds"], "any"),
     ("chemdoc_studio.menu_supplier_sds_import", ["supplier_sds"], "edit"),
-    ("chemdoc_studio.menu_msds_formula_line", ["msds"], "edit"),
+    ("chemdoc_studio.menu_msds_formula_line", ["formula"], "any"),
 ]
 
 REPORT_RULES = [
@@ -122,8 +167,17 @@ class ChemdocAccessRole(models.Model):
         "res.users", string="用户",
         compute="_compute_user_ids", inverse="_inverse_user_ids")
     is_system = fields.Boolean("系统默认角色", default=False, copy=False)
+    access_formula = fields.Selection(
+        ACCESS_SELECTION, string="配方表", default=ACCESS_NONE,
+        required=True)
+    access_bom = fields.Selection(
+        ACCESS_SELECTION, string="材料清单", default=ACCESS_NONE,
+        required=True)
     access_msds = fields.Selection(
         ACCESS_SELECTION, string="MSDS", default=ACCESS_NONE,
+        required=True)
+    access_raw_material = fields.Selection(
+        ACCESS_SELECTION, string="原材料资料", default=ACCESS_NONE,
         required=True)
     access_coa = fields.Selection(
         ACCESS_SELECTION, string="COA", default=ACCESS_NONE,
@@ -182,13 +236,23 @@ class ChemdocAccessRole(models.Model):
         for role in roles:
             group = role.group_id.sudo()
             levels = role._effective_levels()
-            implied = [base_user.id, marker_user.id]
+            implied = {base_user.id, marker_user.id}
             if any(v == ACCESS_EDIT_DOWNLOAD for v in levels.values()):
-                implied.append(marker_editor.id)
+                implied.add(marker_editor.id)
             if any(v in (ACCESS_READ_DOWNLOAD, ACCESS_EDIT_DOWNLOAD)
                    for v in levels.values()):
-                implied.append(marker_downloader.id)
-            group.write({"implied_ids": [(6, 0, implied)]})
+                implied.add(marker_downloader.id)
+            for doc_type, markers in DOC_MARKER_RULES.items():
+                level = levels.get(doc_type, ACCESS_NONE)
+                m_user, m_editor, m_downloader = markers
+                if m_user and level != ACCESS_NONE:
+                    implied.add(env.ref("chemdoc_studio." + m_user).id)
+                if m_editor and level == ACCESS_EDIT_DOWNLOAD:
+                    implied.add(env.ref("chemdoc_studio." + m_editor).id)
+                if m_downloader and level in (
+                        ACCESS_READ_DOWNLOAD, ACCESS_EDIT_DOWNLOAD):
+                    implied.add(env.ref("chemdoc_studio." + m_downloader).id)
+            group.write({"implied_ids": [(6, 0, sorted(implied))]})
             for doc_type, level in levels.items():
                 if level == ACCESS_NONE:
                     continue
@@ -266,7 +330,10 @@ class ChemdocAccessRole(models.Model):
         tech_group = self.env.ref("chemdoc_studio.group_msds_technician")
         sales_group = self.env.ref("chemdoc_studio.group_msds_sales")
         edit_all = {
+            "access_formula": ACCESS_EDIT_DOWNLOAD,
+            "access_bom": ACCESS_EDIT_DOWNLOAD,
             "access_msds": ACCESS_EDIT_DOWNLOAD,
+            "access_raw_material": ACCESS_EDIT_DOWNLOAD,
             "access_coa": ACCESS_EDIT_DOWNLOAD,
             "access_tds": ACCESS_EDIT_DOWNLOAD,
             "access_ghs_label": ACCESS_EDIT_DOWNLOAD,
@@ -282,7 +349,10 @@ class ChemdocAccessRole(models.Model):
                 "name": "ChemDoc 销售（只读）",
                 "group_id": sales_group.id,
                 "is_system": True,
+                "access_formula": ACCESS_READ_DOWNLOAD,
+                "access_bom": ACCESS_READ_DOWNLOAD,
                 "access_msds": ACCESS_READ_DOWNLOAD,
+                "access_raw_material": ACCESS_READ_DOWNLOAD,
                 "access_coa": ACCESS_READ_DOWNLOAD,
                 "access_tds": ACCESS_READ_DOWNLOAD,
                 "access_ghs_label": ACCESS_READ_DOWNLOAD,

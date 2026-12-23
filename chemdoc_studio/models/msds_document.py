@@ -158,13 +158,14 @@ class MsdsDocument(models.Model):
     def generate_for_product(self, product, lang="zh_CN"):
         """Run GB 30000 engine on the formula, build 16 sections, draft."""
         access.check_edit(self.env, "msds")
-        if not product.formula_line_ids:
+        product_sudo = product.sudo()
+        if not product_sudo.formula_line_ids:
             raise UserError("Product has no formula lines; cannot generate "
                             "an MSDS.")
-        product._chemdoc_validate_total()
+        product_sudo._chemdoc_validate_total()
         ingredients, per_data, components = [], [], []
         retrieval_attempts = []
-        for line in product.formula_line_ids:
+        for line in product_sudo.formula_line_ids:
             substance = (line.raw_product_id.substance_id
                          or line.substance_id)
             name_zh = (substance.name_zh if substance else "") or \
@@ -207,7 +208,7 @@ class MsdsDocument(models.Model):
                 "percent": line.percent,
                 "function": line.function or "",
             })
-        measured = {f: getattr(product, f, None)
+        measured = {f: getattr(product_sudo, f, None)
                     for f in measured_data.FIELD_MAP}
         errors = measured_data.validate_measured(measured)
         if errors:
@@ -239,7 +240,7 @@ class MsdsDocument(models.Model):
             pending.append("外部检索记录：" + "；".join(retrieval_attempts))
         if not assessment.input_valid:
             pending.append("分类输入无效（成分合计/百分比问题），发布前必须修正。")
-        placeholders = product.formula_line_ids.filtered(
+        placeholders = product_sudo.formula_line_ids.filtered(
             lambda l: not l.raw_product_id)
         if placeholders:
             pending.append(
@@ -255,9 +256,9 @@ class MsdsDocument(models.Model):
             "classification_json": json.dumps(assessment_dict,
                                               ensure_ascii=False),
             "unresolved_text": "\n".join(pending),
-            "formula_fingerprint": product.formula_fingerprint,
+            "formula_fingerprint": product_sudo.formula_fingerprint,
             "fingerprint": msds_workflow.document_fingerprint(
-                sections, assessment_dict, product.formula_fingerprint),
+                sections, assessment_dict, product_sudo.formula_fingerprint),
             "generated_by": self.env.user.id,
         })
         return doc
@@ -294,15 +295,17 @@ class MsdsDocument(models.Model):
                     ("product_tmpl_id", "=", doc.product_tmpl_id.id),
                     ("lang", "=", doc.lang),
                     ("state", "=", "published"), ("id", "!=", doc.id)])
-                previous.write({"state": "superseded"})
-                doc.product_tmpl_id.with_context(
+                previous.sudo().with_context(chemdoc_workflow=True).write(
+                    {"state": "superseded"})
+                doc.product_tmpl_id.sudo().with_context(
                     chemdoc_syncing=True).write({"msds_status": "current"})
             doc.with_context(chemdoc_workflow=True).write(vals)
         return True
 
     def _check_publishable(self):
         self.ensure_one()
-        placeholders = self.product_tmpl_id.formula_line_ids.filtered(
+        product_sudo = self.product_tmpl_id.sudo()
+        placeholders = product_sudo.formula_line_ids.filtered(
             lambda l: not l.raw_product_id)
         if placeholders:
             raise UserError(
@@ -316,7 +319,7 @@ class MsdsDocument(models.Model):
             raise UserError("Cannot publish: classification input is "
                             "invalid; fix the formula and regenerate.")
         if self.formula_fingerprint != \
-                self.product_tmpl_id.formula_fingerprint:
+                product_sudo.formula_fingerprint:
             raise UserError("Cannot publish: formula changed since this "
                             "MSDS was generated; regenerate a new version.")
         errors, _warnings = self._run_consistency_check()

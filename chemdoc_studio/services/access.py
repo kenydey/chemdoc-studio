@@ -29,7 +29,10 @@ ACCESS_RANK = {
 }
 
 DOC_TYPES = [
+    ("formula", "配方表"),
+    ("bom", "材料清单"),
     ("msds", "MSDS"),
+    ("raw_material", "原材料资料"),
     ("coa", "COA"),
     ("tds", "TDS"),
     ("ghs_label", "GHS 标签"),
@@ -37,7 +40,10 @@ DOC_TYPES = [
     ("delivery", "交付包"),
 ]
 DOC_FIELDS = {
+    "formula": "access_formula",
+    "bom": "access_bom",
     "msds": "access_msds",
+    "raw_material": "access_raw_material",
     "coa": "access_coa",
     "tds": "access_tds",
     "ghs_label": "access_ghs_label",
