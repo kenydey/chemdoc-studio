@@ -63,3 +63,21 @@ formula/BOM-driven MSDS (SDS), COA and GHS label generation.
   per-language version sequence and supersede; company seal image +
   emergency phone on `res.company`, logo via external layout.
 - Sales record rule extended to published COA only.
+
+## Batch 3.5 (GHS labels, manifest 20.0.0.6.0)
+- `ghs.label.template`: size presets/custom mm, layout
+  (standard/small/transport), language (zh/en/bilingual), font size,
+  element switches (pictograms/signal word/H/P/components/supplier/
+  QR/logo/lot/production date/net content), default flag, product
+  category scope, paperformat. Seeded: standard 100x150 zh (default),
+  small 50x30, bilingual 100x150, transport 100x150.
+- Label content comes ONLY from a published MSDS (hard rule, plan
+  13.1): no published MSDS in the template language = print refused,
+  bulk batches name every blocking product. Pictograms from bundled
+  PNG assets; QR via native `/report/barcode/QR/`.
+- Print entries: product form button, product list bulk action
+  (Actions > Print GHS Labels), stock lot form (lot number on label),
+  stock move line button; wizard picks template/products/lot/copies.
+- `ghs.label.print.log` traceability: product/template/MSDS version/
+  lot/copies/operator/source. Template edit technician/admin, Sales
+  may print published products.

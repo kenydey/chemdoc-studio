@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ghs_label_print_wizard_form" model="ir.ui.view">
+        <field name="name">ghs.label.print.wizard.form</field>
+        <field name="model">ghs.label.print.wizard</field>
+        <field name="arch" type="xml">
+            <form string="Print GHS Labels">
+                <group>
+                    <field name="template_id"/>
+                    <field name="product_ids" widget="many2many_tags"/>
+                    <field name="lot_id"/>
+                    <field name="copies"/>
+                    <field name="net_content"/>
+                    <field name="production_date"/>
+                    <field name="source" invisible="1"/>
+                </group>
+                <p>Labels are printed only from a published MSDS
+                   (label/SDS consistency).</p>
+                <footer>
+                    <button name="action_print" type="object"
+                            string="Print" class="btn-primary"/>
+                    <button string="Cancel" class="btn-secondary"
+                            special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <!-- Bulk entry from the product detail list (plan 13.1): select
+         products, then Actions > Print GHS Labels. -->
+    <record id="action_print_ghs_labels_bulk" model="ir.actions.server">
+        <field name="name">Print GHS Labels</field>
+        <field name="model_id" ref="product.model_product_template"/>
+        <field name="binding_model_id" ref="product.model_product_template"/>
+        <field name="state">code</field>
+        <field name="code">action = records.action_print_ghs_label()</field>
+    </record>
+</odoo>

@@ -1,0 +1,172 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Label paper formats for the seeded presets (plan 13.1).
+         Custom sizes: create a paperformat and set it on the template. -->
+    <record id="paperformat_label_100x150" model="report.paperformat">
+        <field name="name">ChemDoc Label 100x150</field>
+        <field name="format">custom</field>
+        <field name="page_width">100</field>
+        <field name="page_height">150</field>
+        <field name="orientation">Portrait</field>
+        <field name="margin_top">3</field>
+        <field name="margin_bottom">3</field>
+        <field name="margin_left">3</field>
+        <field name="margin_right">3</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">200</field>
+    </record>
+    <record id="paperformat_label_80x50" model="report.paperformat">
+        <field name="name">ChemDoc Label 80x50</field>
+        <field name="format">custom</field>
+        <field name="page_width">80</field>
+        <field name="page_height">50</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">2</field>
+        <field name="margin_bottom">2</field>
+        <field name="margin_left">2</field>
+        <field name="margin_right">2</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">200</field>
+    </record>
+    <record id="paperformat_label_50x30" model="report.paperformat">
+        <field name="name">ChemDoc Label 50x30</field>
+        <field name="format">custom</field>
+        <field name="page_width">50</field>
+        <field name="page_height">30</field>
+        <field name="orientation">Landscape</field>
+        <field name="margin_top">1</field>
+        <field name="margin_bottom">1</field>
+        <field name="margin_left">1</field>
+        <field name="margin_right">1</field>
+        <field name="header_spacing">0</field>
+        <field name="dpi">200</field>
+    </record>
+
+    <record id="action_report_ghs_label" model="ir.actions.report">
+        <field name="name">GHS Label</field>
+        <field name="model">ghs.label.print.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">chemdoc_studio.report_ghs_label</field>
+        <field name="report_file">chemdoc_studio.report_ghs_label</field>
+        <field name="paperformat_id" ref="paperformat_label_100x150"/>
+    </record>
+
+    <template id="report_ghs_label">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-foreach="wizard.get_label_pages()" t-as="label">
+                    <t t-call="chemdoc_studio.report_ghs_label_page"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_ghs_label_page">
+        <div class="page"
+             t-att-style="'font-family: Noto Sans CJK SC, sans-serif; border: 1.5px solid #000; padding: 4mm; page-break-after: always; font-size: '
+                          + ('9px' if label['font_size'] == 'small' else '13px' if label['font_size'] == 'large' else '11px')">
+            <div style="display: flex; justify-content: space-between;">
+                <h3 style="margin: 0;"><span t-esc="label['product_name']"/></h3>
+                <t t-if="label.get('logo')">
+                    <img t-att-src="image_data_uri(label['logo'])"
+                         style="max-height: 12mm;"/>
+                </t>
+            </div>
+            <t t-if="label['cas_number']">
+                <div>CAS: <span t-esc="label['cas_number']"/></div>
+            </t>
+            <t t-if="label['pictograms']">
+                <div>
+                    <t t-foreach="label['pictograms']" t-as="pic">
+                        <img t-att-src="'/chemdoc_studio/static/src/img/pictograms/%s.png' % pic"
+                             t-att-alt="pic" style="height: 16mm; margin-right: 2mm;"/>
+                    </t>
+                </div>
+            </t>
+            <t t-if="label['signal_word']">
+                <div style="font-weight: bold; font-size: 1.4em;">
+                    <t t-if="label['lang'] == 'en_US'">
+                        <span t-esc="label['signal_word_en']"/>
+                    </t>
+                    <t t-elif="label['lang'] == 'bilingual'">
+                        <span t-esc="label['signal_word']"/> /
+                        <span t-esc="label['signal_word_en']"/>
+                    </t>
+                    <t t-else=""><span t-esc="label['signal_word']"/></t>
+                </div>
+            </t>
+            <t t-if="label['layout'] == 'transport' and label['transport']">
+                <div>
+                    <t t-foreach="label['transport'].items()" t-as="kv">
+                        <div><span t-esc="kv[0]"/>: <span t-esc="kv[1]"/></div>
+                    </t>
+                </div>
+            </t>
+            <t t-if="label['h_statements']">
+                <div>
+                    <t t-foreach="label['h_statements']" t-as="line">
+                        <div><span t-esc="line"/></div>
+                    </t>
+                    <t t-if="label['lang'] == 'bilingual'">
+                        <t t-foreach="label['h_statements_en']" t-as="line">
+                            <div><span t-esc="line"/></div>
+                        </t>
+                    </t>
+                </div>
+            </t>
+            <t t-if="label['p_statements']">
+                <div>
+                    <t t-foreach="label['p_statements']" t-as="line">
+                        <div><span t-esc="line"/></div>
+                    </t>
+                    <t t-if="label['lang'] == 'bilingual'">
+                        <t t-foreach="label['p_statements_en']" t-as="line">
+                            <div><span t-esc="line"/></div>
+                        </t>
+                    </t>
+                </div>
+            </t>
+            <t t-if="label['statements_truncated']">
+                <div>防范说明见 SDS 全文 / See SDS for full precautionary statements.</div>
+            </t>
+            <t t-if="label['components']">
+                <table class="table table-sm table-bordered">
+                    <tr><th>成分</th><th>CAS</th><th>%</th></tr>
+                    <t t-foreach="label['components']" t-as="comp">
+                        <tr>
+                            <td><span t-esc="comp['name']"/></td>
+                            <td><span t-esc="comp['cas']"/></td>
+                            <td><span t-esc="comp['percent']"/></td>
+                        </tr>
+                    </t>
+                </table>
+            </t>
+            <t t-if="label['lot_number']">
+                <div>批号 Lot: <span t-esc="label['lot_number']"/></div>
+            </t>
+            <t t-if="label['production_date']">
+                <div>生产日期: <span t-esc="label['production_date']"/></div>
+            </t>
+            <t t-if="label['net_content']">
+                <div>净含量: <span t-esc="label['net_content']"/></div>
+            </t>
+            <t t-if="label['supplier']">
+                <div>
+                    <span t-esc="label['supplier'].get('name', '')"/>
+                    <span t-esc="label['supplier'].get('address', '')"/>
+                    <span t-esc="label['supplier'].get('phone', '')"/>
+                    <t t-if="label['supplier'].get('emergency_phone')">
+                        应急电话: <span t-esc="label['supplier']['emergency_phone']"/>
+                    </t>
+                </div>
+            </t>
+            <t t-if="label['qr_content']">
+                <img t-att-src="'/report/barcode/QR/%s' % label['qr_content']"
+                     style="height: 18mm;"/>
+            </t>
+            <div style="color: #555;">
+                MSDS v<span t-esc="label['msds_version']"/>
+            </div>
+        </div>
+    </template>
+</odoo>

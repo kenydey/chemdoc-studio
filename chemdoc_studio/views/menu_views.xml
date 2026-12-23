@@ -22,4 +22,10 @@
     <menuitem id="menu_chemical_transport" name="Transport Entries"
               parent="menu_chemdoc_root" action="action_chemical_transport"
               groups="group_msds_technician"/>
+    <menuitem id="menu_ghs_label_template" name="GHS Label Templates"
+              parent="menu_chemdoc_root" action="action_ghs_label_template"
+              groups="group_msds_technician,group_msds_sales"/>
+    <menuitem id="menu_ghs_label_print_log" name="Label Print Log"
+              parent="menu_chemdoc_root" action="action_ghs_label_print_log"
+              groups="group_msds_technician,group_msds_sales"/>
 </odoo>

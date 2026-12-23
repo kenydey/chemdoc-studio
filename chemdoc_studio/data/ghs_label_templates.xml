@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="label_template_standard_100x150" model="ghs.label.template">
+        <field name="name">Standard 100x150 (中文）</field>
+        <field name="size_preset">100x150</field>
+        <field name="layout">standard</field>
+        <field name="lang">zh_CN</field>
+        <field name="is_default" eval="True"/>
+        <field name="paperformat_id" ref="paperformat_label_100x150"/>
+    </record>
+    <record id="label_template_small_50x30" model="ghs.label.template">
+        <field name="name">Small 50x30 (中文）</field>
+        <field name="size_preset">50x30</field>
+        <field name="layout">small</field>
+        <field name="lang">zh_CN</field>
+        <field name="font_size">small</field>
+        <field name="show_components" eval="False"/>
+        <field name="paperformat_id" ref="paperformat_label_50x30"/>
+    </record>
+    <record id="label_template_bilingual_100x150" model="ghs.label.template">
+        <field name="name">Standard 100x150 (Bilingual)</field>
+        <field name="size_preset">100x150</field>
+        <field name="layout">standard</field>
+        <field name="lang">bilingual</field>
+        <field name="paperformat_id" ref="paperformat_label_100x150"/>
+    </record>
+    <record id="label_template_transport_100x150" model="ghs.label.template">
+        <field name="name">Transport 100x150 (中文）</field>
+        <field name="size_preset">100x150</field>
+        <field name="layout">transport</field>
+        <field name="lang">zh_CN</field>
+        <field name="paperformat_id" ref="paperformat_label_100x150"/>
+    </record>
+</odoo>

@@ -1,0 +1,119 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_ghs_label_template_list" model="ir.ui.view">
+        <field name="name">ghs.label.template.list</field>
+        <field name="model">ghs.label.template</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="size_preset"/>
+                <field name="layout"/>
+                <field name="lang"/>
+                <field name="is_default" widget="boolean_toggle"/>
+                <field name="categ_id"/>
+                <field name="active" widget="boolean_toggle"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ghs_label_template_form" model="ir.ui.view">
+        <field name="name">ghs.label.template.form</field>
+        <field name="model">ghs.label.template</field>
+        <field name="arch" type="xml">
+            <form>
+                <sheet>
+                    <group>
+                        <field name="name"/>
+                        <field name="size_preset"/>
+                        <field name="width_mm"/>
+                        <field name="height_mm"/>
+                        <field name="layout"/>
+                        <field name="lang"/>
+                        <field name="font_size"/>
+                        <field name="is_default"/>
+                        <field name="categ_id"/>
+                        <field name="paperformat_id"/>
+                        <field name="active"/>
+                    </group>
+                    <group string="Label Elements">
+                        <field name="show_pictograms"/>
+                        <field name="show_signal_word"/>
+                        <field name="show_h_statements"/>
+                        <field name="show_p_statements"/>
+                        <field name="show_components"/>
+                        <field name="show_supplier"/>
+                        <field name="show_qr_code"/>
+                        <field name="show_logo"/>
+                        <field name="show_lot_number"/>
+                        <field name="show_production_date"/>
+                        <field name="show_net_content"/>
+                    </group>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_ghs_label_template" model="ir.actions.act_window">
+        <field name="name">GHS Label Templates</field>
+        <field name="res_model">ghs.label.template</field>
+        <field name="view_mode">list,form</field>
+    </record>
+
+    <record id="view_ghs_label_print_log_list" model="ir.ui.view">
+        <field name="name">ghs.label.print.log.list</field>
+        <field name="model">ghs.label.print.log</field>
+        <field name="arch" type="xml">
+            <list create="false" edit="false" delete="false">
+                <field name="create_date"/>
+                <field name="product_tmpl_id"/>
+                <field name="template_id"/>
+                <field name="msds_version"/>
+                <field name="lot_name"/>
+                <field name="copies"/>
+                <field name="printed_by"/>
+                <field name="source"/>
+            </list>
+        </field>
+    </record>
+    <record id="action_ghs_label_print_log" model="ir.actions.act_window">
+        <field name="name">Label Print Log</field>
+        <field name="res_model">ghs.label.print.log</field>
+        <field name="view_mode">list</field>
+    </record>
+
+    <!-- Print entry points (plan 13.1) -->
+    <record id="view_product_template_form_chemdoc_label" model="ir.ui.view">
+        <field name="name">product.template.form.chemdoc.label</field>
+        <field name="model">product.template</field>
+        <field name="inherit_id" ref="view_product_template_form_chemdoc"/>
+        <field name="arch" type="xml">
+            <xpath expr="//page[@name='chemdoc']" position="inside">
+                <button name="action_print_ghs_label" type="object"
+                        string="Print GHS Label" class="btn-primary"
+                        groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_stock_lot_form_chemdoc_label" model="ir.ui.view">
+        <field name="name">stock.lot.form.chemdoc.label</field>
+        <field name="model">stock.lot</field>
+        <field name="inherit_id" ref="stock.view_production_lot_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header" position="inside">
+                <button name="action_print_ghs_label" type="object"
+                        string="Print GHS Label" class="btn-primary"
+                        groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+            </xpath>
+        </field>
+    </record>
+    <record id="view_stock_move_line_form_chemdoc_label" model="ir.ui.view">
+        <field name="name">stock.move.line.form.chemdoc.label</field>
+        <field name="model">stock.move.line</field>
+        <field name="inherit_id" ref="stock.view_stock_move_line_operation_tree"/>
+        <field name="arch" type="xml">
+            <xpath expr="//list" position="inside">
+                <button name="action_print_ghs_label" type="object"
+                        string="GHS Label" icon="fa-tag"
+                        groups="chemdoc_studio.group_msds_technician,chemdoc_studio.group_msds_sales"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>
