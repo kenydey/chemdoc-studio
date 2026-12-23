@@ -68,3 +68,23 @@ mrp/product/stock/mail，双版同一 addon）。
       配方不可见、留痕只见自己）；错字「乙享」向导出现
       乙醇候选且不自动回填。
 - [ ] Enterprise 安装冒烟（Community 为主验环境）。
+
+## Batch 5 (20.0.0.8.0) additions
+
+- TDS documents (version/review/publish, Sales published-only),
+  delivery-package wizard (published MSDS/COA/TDS/label zip +
+  MANIFEST.txt listing missing items), supplier SDS import
+  (text-layer PDF via server `pypdf` package or pasted text; no OCR;
+  confirm backfills empty substance GHS data only), SDS consistency
+  check as a pre-publish gate, MSDS review-due reminder (Settings:
+  review interval years, default 5; daily cron creates activities),
+  measured product data (flash point/pH/viscosity/... on the product
+  ChemDoc page) feeding the classification engine.
+- Acceptance additions: TDS publish gate; package zip contents match
+  MANIFEST and contain no drafts (test as Sales); supplier SDS zh/en
+  sample parse + confirm backfill; inconsistent MSDS blocked at
+  publish; cron activity created once for a due MSDS; measured flash
+  point changes Flam. Liq. category on regeneration.
+- Remaining optional enhancements (not in batch 5): OWL drag-and-drop
+  label designer (+8-12 d), pinyin matching index (1-2 d), Word
+  export (2 d, phase 2), dataset version/hash manifest (0.5 d).
