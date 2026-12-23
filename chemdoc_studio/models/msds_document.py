@@ -32,7 +32,7 @@ class MsdsDocument(models.Model):
         default="draft", required=True, tracking=True)
     lang = fields.Selection([("zh_CN", "Chinese"), ("en_US", "English")],
                             default="zh_CN", required=True,
-                            help="English template lands in batch 3.")
+                            help="Chinese and English templates (batch 3).")
     sections_json = fields.Text("Sections (JSON)", readonly=True)
     classification_json = fields.Text("Classification (JSON)", readonly=True)
     unresolved_text = fields.Text(
@@ -143,7 +143,7 @@ class MsdsDocument(models.Model):
 
     # -- generation --------------------------------------------------------
     @api.model
-    def generate_for_product(self, product):
+    def generate_for_product(self, product, lang="zh_CN"):
         """Run GB 30000 engine on the formula, build 16 sections, draft."""
         if not product.formula_line_ids:
             raise UserError("Product has no formula lines; cannot generate "
@@ -190,10 +190,11 @@ class MsdsDocument(models.Model):
              "company_name": company.name,
              "company_address": company.partner_id.contact_address or "",
              "company_phone": company.phone or "",
-             "emergency_phone": "",
+             "emergency_phone": company.chemdoc_emergency_phone or "",
              "recommended_use": ""},
-            components, assessment_dict)
-        existing = self.search([("product_tmpl_id", "=", product.id)])
+            components, assessment_dict, lang=lang)
+        existing = self.search([("product_tmpl_id", "=", product.id),
+                                ("lang", "=", lang)])
         pending = (list(assessment.unresolved)
                    + list(assessment.warnings)
                    + list(enriched.get("pending_items") or []))
@@ -212,6 +213,7 @@ class MsdsDocument(models.Model):
             "version": msds_workflow.next_version(
                 existing.mapped("version")),
             "state": "draft",
+            "lang": lang,
             "sections_json": json.dumps(sections, ensure_ascii=False),
             "classification_json": json.dumps(assessment_dict,
                                               ensure_ascii=False),
@@ -252,6 +254,7 @@ class MsdsDocument(models.Model):
                 # newer published version supersedes the previous one
                 previous = self.search([
                     ("product_tmpl_id", "=", doc.product_tmpl_id.id),
+                    ("lang", "=", doc.lang),
                     ("state", "=", "published"), ("id", "!=", doc.id)])
                 previous.write({"state": "superseded"})
                 doc.product_tmpl_id.with_context(

@@ -5,3 +5,5 @@ from . import msds_formula_line
 from . import retrieval_data
 from . import msds_document
 from . import res_config_settings
+from . import coa_document
+from . import res_company

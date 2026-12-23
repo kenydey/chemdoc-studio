@@ -31,6 +31,64 @@ class ProductTemplate(models.Model):
     msds_ids = fields.One2many("msds.document", "product_tmpl_id",
                                "MSDS Documents")
 
+    # -- COA + product detail page (batch 3, plan sec. 8) -----------------
+    coa_template_line_ids = fields.One2many(
+        "coa.template.line", "product_tmpl_id", "COA Template")
+    coa_ids = fields.One2many("coa.document", "product_tmpl_id",
+                              "COA Documents")
+    coa_status = fields.Selection(
+        [("none", "No COA"), ("draft", "Draft Only"),
+         ("published", "Published"), ("fail", "Latest Published: Fail")],
+        compute="_compute_coa_status", string="COA Status")
+    msds_current_version = fields.Integer(
+        "Current MSDS Version", compute="_compute_msds_current_version")
+
+    @api.depends("coa_ids.state", "coa_ids.verdict")
+    def _compute_coa_status(self):
+        for product in self:
+            published = product.coa_ids.filtered(
+                lambda d: d.state == "published")
+            if published:
+                latest = published.sorted(
+                    key=lambda d: (d.test_date or fields.Date.today(),
+                                   d.id), reverse=True)[0]
+                product.coa_status = ("fail" if latest.verdict == "fail"
+                                      else "published")
+            elif product.coa_ids:
+                product.coa_status = "draft"
+            else:
+                product.coa_status = "none"
+
+    @api.depends("msds_ids.state", "msds_ids.version")
+    def _compute_msds_current_version(self):
+        for product in self:
+            published = product.msds_ids.filtered(
+                lambda d: d.state == "published")
+            product.msds_current_version = max(
+                published.mapped("version"), default=0)
+
+    def action_open_msds(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_window", "name": "MSDS",
+                "res_model": "msds.document", "view_mode": "list,form",
+                "domain": [("product_tmpl_id", "=", self.id)],
+                "context": {"default_product_tmpl_id": self.id}}
+
+    def action_open_coa(self):
+        self.ensure_one()
+        return {"type": "ir.actions.act_window", "name": "COA",
+                "res_model": "coa.document", "view_mode": "list,form",
+                "domain": [("product_tmpl_id", "=", self.id)],
+                "context": {"default_product_tmpl_id": self.id}}
+
+    def action_generate_msds_en(self):
+        self.ensure_one()
+        doc = self.env["msds.document"].generate_for_product(
+            self, lang="en_US")
+        return {"type": "ir.actions.act_window", "name": "MSDS (EN)",
+                "res_model": "msds.document", "res_id": doc.id,
+                "view_mode": "form", "target": "current"}
+
     def action_generate_msds(self):
         self.ensure_one()
         doc = self.env["msds.document"].generate_for_product(self)
