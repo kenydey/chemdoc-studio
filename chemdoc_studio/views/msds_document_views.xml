@@ -37,6 +37,10 @@
                     <button name="action_check_consistency" type="object"
                             string="Consistency Check"
                             groups="chemdoc_studio.group_chemdoc_msds_editor"/>
+                    <button name="action_open_review_center" type="object"
+                            string="审核中心 / 签核"
+                            class="btn-primary"
+                            groups="chemdoc_studio.group_chemdoc_msds_editor"/>
                     <button name="action_print_msds" type="object"
                             string="Print / PDF" groups="chemdoc_studio.group_chemdoc_msds_downloader"/>
                     <field name="state" widget="statusbar"
@@ -55,6 +59,7 @@
                             <field name="approved_by" readonly="1"/>
                             <field name="approved_date" readonly="1"/>
                             <field name="fingerprint" readonly="1"/>
+                            <field name="formula_version_id" readonly="1"/>
                         </group>
                     </group>
                     <group string="Auto Retrieval / 自动检索审核">
@@ -62,6 +67,12 @@
                         <field name="retrieval_reviewed_by" readonly="1"/>
                         <field name="retrieval_reviewed_at" readonly="1"/>
                         <field name="retrieval_summary_json" readonly="1"/>
+                    </group>
+                    <group string="审核中心与结构化签核">
+                        <field name="review_signed_by" readonly="1"/>
+                        <field name="review_signed_at" readonly="1"/>
+                        <field name="review_fingerprint" readonly="1"/>
+                        <field name="review_note" readonly="1"/>
                     </group>
                     <group string="Pending Items （待确认）">
                         <field name="consistency_text" readonly="1"/>
@@ -78,5 +89,11 @@
         <field name="name">MSDS Documents</field>
         <field name="res_model">msds.document</field>
         <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_msds_review_center" model="ir.actions.act_window">
+        <field name="name">MSDS 审核中心</field>
+        <field name="res_model">msds.document</field>
+        <field name="view_mode">list,form</field>
+        <field name="domain">[('state', 'in', ['draft', 'review'])]</field>
     </record>
 </odoo>

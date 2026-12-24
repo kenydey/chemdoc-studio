@@ -8,7 +8,8 @@ from ..services import (auto_retrieval, consistency, enrichment,
                         hp_statements, measured_data,
                         msds_sections,
                         review_reminder,
-                        msds_workflow, pubchem, transport_engine)
+                        msds_workflow, pubchem, review_center,
+                        transport_engine)
 from ..services import access
 from ..services.classification import assess_mixture
 
@@ -61,6 +62,22 @@ class MsdsDocument(models.Model):
         help="Data gaps / 待确认 items from the classification engine; "
              "must be reviewed before publishing.")
     formula_fingerprint = fields.Char(readonly=True, copy=False)
+    formula_version_id = fields.Many2one(
+        "chemdoc.formula.version", "配方版本", readonly=True, copy=False,
+        ondelete="set null",
+        help="生成该 MSDS 时对应的配方版本快照。")
+    review_checklist_json = fields.Text(
+        "审核签核清单 (JSON)", readonly=True, copy=False)
+    review_ack_json = fields.Text(
+        "审核确认记录 (JSON)", readonly=True, copy=False)
+    review_note = fields.Text("审核备注", copy=False)
+    review_signed_by = fields.Many2one(
+        "res.users", "审核签核人", readonly=True, copy=False)
+    review_signed_at = fields.Datetime(
+        "审核签核时间", readonly=True, copy=False)
+    review_fingerprint = fields.Char(
+        "审核签核指纹", readonly=True, copy=False,
+        help="签核时绑定的文档指纹；内容或指纹变化后必须重新签核。")
     fingerprint = fields.Char("Sign-off Fingerprint", readonly=True,
                               copy=False)
     consistency_text = fields.Text(
@@ -366,6 +383,8 @@ class MsdsDocument(models.Model):
         existing = self.search([("product_tmpl_id", "=", product.id),
                                 ("lang", "=", lang)])
         reviewed = bool(options.get("reviewed"))
+        formula_version = self.env["chemdoc.formula.version"].sudo().ensure_snapshot(
+            product_sudo, source="msds_auto")
         vals = {
             "product_tmpl_id": product.id,
             "version": msds_workflow.next_version(
@@ -379,6 +398,7 @@ class MsdsDocument(models.Model):
                                               ensure_ascii=False),
             "unresolved_text": "\n".join(pending),
             "formula_fingerprint": product_sudo.formula_fingerprint,
+            "formula_version_id": formula_version.id if formula_version else False,
             "fingerprint": msds_workflow.document_fingerprint(
                 sections, assessment_dict, product_sudo.formula_fingerprint),
             "generated_by": self.env.user.id,
@@ -431,6 +451,126 @@ class MsdsDocument(models.Model):
             doc.with_context(chemdoc_workflow=True).write(vals)
         return True
 
+    # -- review center: structured sign-off + version comparison ----------
+    def _review_snapshot_data(self):
+        self.ensure_one()
+        product = self.product_tmpl_id.sudo()
+        try:
+            assessment = json.loads(self.classification_json or "{}")
+        except ValueError:
+            assessment = {}
+        if self.formula_version_id:
+            lines = self.formula_version_id.get_lines_snapshot()
+        else:
+            lines = [{
+                "raw_product_id": line.raw_product_id.id or False,
+                "substance_id": line.substance_id.id or False,
+                "substance_name_zh": line.substance_name_zh or "",
+                "substance_name_en": line.substance_name_en or "",
+                "cas_number": line.cas_number or "",
+                "percent": line.percent or 0.0,
+                "function": line.function or "",
+            } for line in product.formula_line_ids]
+        return {
+            "version": self.version,
+            "lang": self.lang,
+            "sections": self.get_sections(),
+            "assessment": assessment,
+            "formula_lines": lines,
+        }
+
+    def _review_checklist_data(self):
+        self.ensure_one()
+        product = self.product_tmpl_id.sudo()
+        try:
+            assessment = json.loads(self.classification_json or "{}")
+        except ValueError:
+            assessment = {}
+        try:
+            options = json.loads(self.retrieval_options_json or "{}") or {}
+        except ValueError:
+            options = {}
+        measured = {f: product[f] for f in measured_data.FIELD_MAP}
+        measured.update(options.get("measured_overrides") or {})
+        has_tests = measured_data.has_mixture_tests(measured)
+        evidence_missing = (measured_data.missing_evidence(measured)
+                            if has_tests else [])
+        errors, warnings = self._run_consistency_check()
+        pending = [line.strip() for line in (self.unresolved_text or "").splitlines()
+                   if line.strip()]
+        label = assessment.get("label") or {}
+        transport = assessment.get("transport") or {}
+        unlinked = len(product.formula_line_ids.filtered(
+            lambda l: not l.raw_product_id))
+        version_mismatch = bool(
+            self.formula_version_id
+            and self.formula_version_id.formula_fingerprint != self.formula_fingerprint)
+        summary_present = bool(self.retrieval_summary_json
+                               and self.retrieval_summary_json.strip()
+                               not in ("{}", "[]"))
+        return {
+            "formula_line_count": len(product.formula_line_ids),
+            "formula_unlinked_count": unlinked,
+            "formula_total": product.formula_total,
+            "formula_version": (self.formula_version_id.version
+                                if self.formula_version_id else None),
+            "formula_version_mismatch": version_mismatch,
+            "input_valid": assessment.get("input_valid"),
+            "consistency_errors": errors,
+            "consistency_warnings": warnings,
+            "pending_items": pending,
+            "retrieval_summary_present": summary_present,
+            "retrieval_reviewed": bool(self.retrieval_reviewed_by),
+            "transport": transport,
+            "has_mixture_tests": has_tests,
+            "evidence_missing": evidence_missing,
+            "h_codes": label.get("h_codes") or [],
+            "signal_word": label.get("signal_word") or "",
+            "pictograms": label.get("pictograms") or [],
+        }
+
+    def _check_review_signoff(self):
+        self.ensure_one()
+        if (not self.review_signed_at or not self.review_fingerprint
+                or self.review_fingerprint != self.fingerprint):
+            raise UserError(
+                "发布前请在「审核中心」完成结构化签核：当前文档尚未签核，"
+                "或文档指纹已变化，需要重新打开审核中心确认并签核。")
+        fresh = review_center.build_checklist(self._review_checklist_data())
+        errors = [i for i in fresh if i["status"] == "error"]
+        if errors:
+            raise UserError(
+                "审核中心存在阻断项，无法发布："
+                + "；".join(i["label"] + "：" + i["detail"] for i in errors[:3]))
+        try:
+            acks = json.loads(self.review_ack_json or "{}") or {}
+        except ValueError:
+            acks = {}
+        unacked = [i for i in fresh
+                   if i["status"] == "warn" and not acks.get(i["key"])]
+        if unacked:
+            raise UserError(
+                "审核中心仍有未确认的提示项："
+                + "；".join(i["label"] for i in unacked[:5])
+                + "。请在审核中心勾选确认后重新签核。")
+
+    def action_open_review_center(self):
+        self.ensure_one()
+        self._check_technician()
+        wizard = self.env["msds.review.center.wizard"].sudo().create({
+            "document_id": self.id,
+            "review_note": self.review_note or "",
+        })
+        wizard._populate()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "MSDS 审核中心 / 版本对比",
+            "res_model": "msds.review.center.wizard",
+            "res_id": wizard.id,
+            "view_mode": "form",
+            "target": "new",
+        }
+
     def _check_publishable(self):
         self.ensure_one()
         product_sudo = self.product_tmpl_id.sudo()
@@ -455,6 +595,7 @@ class MsdsDocument(models.Model):
         if errors:
             raise UserError("Cannot publish: consistency check failed: "
                             + " ".join(errors))
+        self._check_review_signoff()
 
     def _run_consistency_check(self):
         self.ensure_one()

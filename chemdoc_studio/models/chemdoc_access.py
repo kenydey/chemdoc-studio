@@ -19,10 +19,15 @@ MODEL_RULES = {
         "edit": [
             ("msds.formula.line", "crud", False),
             ("cas.match.wizard", "crud", False),
+            ("chemdoc.formula.version", "crud", False),
+            ("chemdoc.formula.version.line", "crud", False),
+            ("chemdoc.formula.version.wizard", "crud", False),
             ("chemical.substance", "r", False),
         ],
         "read": [
             ("msds.formula.line", "r", False),
+            ("chemdoc.formula.version", "r", False),
+            ("chemdoc.formula.version.line", "r", False),
             ("chemical.substance", "r", False),
         ],
     },
@@ -39,6 +44,9 @@ MODEL_RULES = {
     "msds": {
         "edit": [
             ("msds.document", "crud", False),
+            ("msds.review.center.wizard", "crud", False),
+            ("msds.review.check.line", "crud", False),
+            ("msds.review.diff.line", "crud", False),
         ],
         "read": [
             ("msds.document", "r", "[('state', '=', 'published')]"),
@@ -134,6 +142,8 @@ DOC_MARKER_RULES = {
 MENU_RULES = [
     ("chemdoc_studio.menu_chemdoc_products",
      ["formula", "bom", "msds", "raw_material", "coa", "tds", "ghs_label", "delivery"], "any"),
+    ("chemdoc_studio.menu_formula_version", ["formula"], "any"),
+    ("chemdoc_studio.menu_msds_review_center", ["msds"], "any"),
     ("chemdoc_studio.menu_chemdoc_raw_docs", ["supplier_sds"], "any"),
     ("chemdoc_studio.menu_chemdoc_base_data", ["formula", "raw_material"], "any"),
     ("chemdoc_studio.menu_chemical_substance", ["formula", "raw_material"], "any"),

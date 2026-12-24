@@ -22,6 +22,14 @@ class ProductTemplate(models.Model):
         "Formula Total %", compute="_compute_formula_total", digits=(16, 4))
     formula_fingerprint = fields.Char("Formula Fingerprint", readonly=True,
                                       copy=False)
+    formula_version_ids = fields.One2many(
+        "chemdoc.formula.version", "product_tmpl_id", "Formula Versions")
+    formula_version_count = fields.Integer(
+        "Formula Version Count",
+        compute="_compute_formula_version_count")
+    formula_latest_version_id = fields.Many2one(
+        "chemdoc.formula.version", "Latest Formula Version",
+        compute="_compute_formula_version_count")
     msds_status = fields.Selection(
         [("none", "No MSDS"), ("current", "Current"),
          ("needs_update", "Needs Update")],
@@ -92,6 +100,67 @@ class ProductTemplate(models.Model):
     measured_water_reactive_category = fields.Selection(
         [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
         string="混合物遇水反应试验")
+    measured_flammable_gas_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")], string="易燃气体类别")
+    measured_lower_flame_limit = fields.Float("爆炸下限 LFL (%)")
+    measured_upper_flame_limit = fields.Float("爆炸上限 UFL (%)")
+    measured_aerosol_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="气溶胶类别")
+    measured_gas_under_pressure = fields.Selection(
+        [("compressed", "压缩气体"), ("liquefied", "液化气体"),
+         ("dissolved", "溶解气体"), ("refrigerated", "冷冻液化气体")],
+        string="加压气体状态")
+    measured_explosive_division = fields.Selection(
+        [("unstable", "不稳定爆炸物"), ("1.1", "1.1"), ("1.2", "1.2"),
+         ("1.3", "1.3"), ("1.4", "1.4"), ("1.5", "1.5"), ("1.6", "1.6")],
+        string="爆炸物项别")
+    measured_explosive_compatibility_group = fields.Char(
+        "爆炸物配装组", help="A–G；可选。")
+    measured_desensitized_explosive_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3"), ("4", "类别 4")],
+        string="退敏爆炸物类别")
+    measured_self_reactive_category = fields.Selection(
+        [(x, "%s 型" % x) for x in ("A", "B", "C", "D", "E", "F", "G")],
+        string="自反应物质类别")
+    measured_organic_peroxide_category = fields.Selection(
+        [(x, "%s 型" % x) for x in ("A", "B", "C", "D", "E", "F", "G")],
+        string="有机过氧化物类别")
+    measured_pyrophoric_liquid = fields.Boolean("自燃液体")
+    measured_pyrophoric_solid = fields.Boolean("自燃固体")
+    measured_mixture_stot_se_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="混合物 STOT SE 类别")
+    measured_mixture_stot_re_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")], string="混合物 STOT RE 类别")
+    measured_mixture_skin_sens_category = fields.Selection(
+        [("1", "类别 1"), ("1A", "类别 1A"), ("1B", "类别 1B")],
+        string="混合物皮肤致敏类别")
+    measured_mixture_resp_sens_category = fields.Selection(
+        [("1", "类别 1"), ("1A", "类别 1A"), ("1B", "类别 1B")],
+        string="混合物呼吸致敏类别")
+    measured_mixture_carc_category = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("2", "类别 2")],
+        string="混合物致癌性类别")
+    measured_mixture_muta_category = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("2", "类别 2")],
+        string="混合物致突变性类别")
+    measured_mixture_repr_category = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("2", "类别 2")],
+        string="混合物生殖毒性类别")
+    measured_mixture_aspiration_category = fields.Selection(
+        [("1", "类别 1")], string="混合物吸入危害类别")
+    measured_mixture_ec50_acute = fields.Float(
+        "混合物急性水生 EC50 (mg/L)")
+    measured_mixture_noec_chronic = fields.Float(
+        "混合物慢性水生 NOEC (mg/L)")
+    # -- mixture test evidence metadata --------------------------------
+    measured_data_source = fields.Char("数据来源（试验报告/实验室）")
+    measured_test_report_no = fields.Char("试验报告编号")
+    measured_lab = fields.Char("实验室/检测机构")
+    measured_report_attachment = fields.Binary("试验报告附件", attachment=True)
+    measured_report_filename = fields.Char("试验报告文件名")
+    measured_notes = fields.Text("试验备注")
     tds_ids = fields.One2many("tds.document", "product_tmpl_id",
                               "TDS Documents")
     msds_current_version = fields.Integer(
@@ -118,6 +187,37 @@ class ProductTemplate(models.Model):
                 product.coa_status = "draft"
             else:
                 product.coa_status = "none"
+
+    def _compute_formula_version_count(self):
+        Version = self.env["chemdoc.formula.version"].sudo()
+        for product in self:
+            versions = Version.search(
+                [("product_tmpl_id", "=", product.id)],
+                order="version desc, id desc")
+            product.formula_version_count = len(versions)
+            product.formula_latest_version_id = versions[:1].id or False
+
+    def action_create_formula_version_wizard(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "保存配方版本",
+            "res_model": "chemdoc.formula.version.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_product_id": self.id},
+        }
+
+    def action_open_formula_versions(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "配方版本",
+            "res_model": "chemdoc.formula.version",
+            "view_mode": "list,form",
+            "domain": [("product_tmpl_id", "=", self.id)],
+            "context": {"default_product_tmpl_id": self.id},
+        }
 
     @api.depends("msds_ids.state", "msds_ids.version")
     def _compute_msds_current_version(self):
@@ -326,24 +426,8 @@ class ProductTemplate(models.Model):
             "formula_line_ids", "formula_base_qty",
         }
         material_keys = {"substance_id", "cas_match_query"}
-        measured_keys = {
-            "measured_flash_point_c", "measured_boiling_point_c",
-            "measured_ph", "measured_viscosity_mm2_s",
-            "measured_relative_density", "measured_appearance",
-            "measured_odor", "measured_solubility",
-            "measured_physical_state", "measured_test_date",
-            "measured_test_method",
-            "measured_mixture_skin_corr", "measured_mixture_skin_irrit",
-            "measured_mixture_eye_dam", "measured_mixture_eye_irrit",
-            "measured_mixture_ld50_oral", "measured_mixture_ld50_dermal",
-            "measured_mixture_lc50_inhalation",
-            "measured_mixture_inhalation_form",
-            "measured_oxidizing_category", "measured_oxidizing_form",
-            "measured_corrosive_to_metals",
-            "measured_flammable_solid_category",
-            "measured_self_heating_category",
-            "measured_water_reactive_category",
-        }
+        measured_keys = {name for name in self._fields
+                         if name.startswith("measured_")}
         if (set(vals) & (formula_keys | material_keys | measured_keys)
                 and not self.env.context.get("chemdoc_syncing")
                 and not self.env.context.get("chemdoc_skip_formula_check")):

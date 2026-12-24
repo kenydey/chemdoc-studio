@@ -14,3 +14,4 @@ from . import label_entrypoints
 from . import tds_document
 from . import supplier_sds
 from . import ir_actions_report
+from . import formula_version

@@ -94,6 +94,64 @@ class MsdsRetrievalWizard(models.TransientModel):
         [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
         string="混合物遇水反应试验")
 
+    measured_flammable_gas_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")], string="易燃气体类别")
+    measured_lower_flame_limit = fields.Float("爆炸下限 LFL (%)")
+    measured_upper_flame_limit = fields.Float("爆炸上限 UFL (%)")
+    measured_aerosol_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="气溶胶类别")
+    measured_gas_under_pressure = fields.Selection(
+        [("compressed", "压缩气体"), ("liquefied", "液化气体"),
+         ("dissolved", "溶解气体"), ("refrigerated", "冷冻液化气体")],
+        string="加压气体状态")
+    measured_explosive_division = fields.Selection(
+        [("unstable", "不稳定爆炸物"), ("1.1", "1.1"), ("1.2", "1.2"),
+         ("1.3", "1.3"), ("1.4", "1.4"), ("1.5", "1.5"), ("1.6", "1.6")],
+        string="爆炸物项别")
+    measured_explosive_compatibility_group = fields.Char("爆炸物配装组")
+    measured_desensitized_explosive_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3"), ("4", "类别 4")],
+        string="退敏爆炸物类别")
+    measured_self_reactive_category = fields.Selection(
+        [(x, "%s 型" % x) for x in ("A", "B", "C", "D", "E", "F", "G")],
+        string="自反应物质类别")
+    measured_organic_peroxide_category = fields.Selection(
+        [(x, "%s 型" % x) for x in ("A", "B", "C", "D", "E", "F", "G")],
+        string="有机过氧化物类别")
+    measured_pyrophoric_liquid = fields.Boolean("自燃液体")
+    measured_pyrophoric_solid = fields.Boolean("自燃固体")
+    measured_mixture_stot_se_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="混合物 STOT SE 类别")
+    measured_mixture_stot_re_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")], string="混合物 STOT RE 类别")
+    measured_mixture_skin_sens_category = fields.Selection(
+        [("1", "类别 1"), ("1A", "类别 1A"), ("1B", "类别 1B")],
+        string="混合物皮肤致敏类别")
+    measured_mixture_resp_sens_category = fields.Selection(
+        [("1", "类别 1"), ("1A", "类别 1A"), ("1B", "类别 1B")],
+        string="混合物呼吸致敏类别")
+    measured_mixture_carc_category = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("2", "类别 2")],
+        string="混合物致癌性类别")
+    measured_mixture_muta_category = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("2", "类别 2")],
+        string="混合物致突变性类别")
+    measured_mixture_repr_category = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("2", "类别 2")],
+        string="混合物生殖毒性类别")
+    measured_mixture_aspiration_category = fields.Selection(
+        [("1", "类别 1")], string="混合物吸入危害类别")
+    measured_mixture_ec50_acute = fields.Float("混合物急性水生 EC50 (mg/L)")
+    measured_mixture_noec_chronic = fields.Float("混合物慢性水生 NOEC (mg/L)")
+    measured_data_source = fields.Char("数据来源（试验报告/实验室）")
+    measured_test_method = fields.Char("试验方法/标准")
+    measured_test_date = fields.Date("试验日期")
+    measured_test_report_no = fields.Char("试验报告编号")
+    measured_lab = fields.Char("实验室/检测机构")
+    measured_notes = fields.Text("试验备注")
+
     preview_done = fields.Boolean("已预览", readonly=True, copy=False)
     preview_summary = fields.Text("检索摘要", readonly=True, copy=False)
     preview_oel = fields.Text("OEL 预览", readonly=True, copy=False)
@@ -107,48 +165,51 @@ class MsdsRetrievalWizard(models.TransientModel):
     def _onchange_product_id(self):
         product = self.product_id
         if product:
-            self.measured_appearance = product.measured_appearance or ""
-            self.measured_odor = product.measured_odor or ""
-            self.measured_ph = product.measured_ph or 0.0
-            self.measured_flash_point_c = product.measured_flash_point_c or 0.0
-            self.measured_boiling_point_c = product.measured_boiling_point_c or 0.0
-            self.measured_relative_density = product.measured_relative_density or 0.0
-            self.measured_solubility = product.measured_solubility or ""
-            self.measured_physical_state = product.measured_physical_state or False
-            for name in (
-                "measured_mixture_skin_corr", "measured_mixture_skin_irrit",
-                "measured_mixture_eye_dam", "measured_mixture_eye_irrit",
-                "measured_mixture_inhalation_form",
-                "measured_oxidizing_category", "measured_oxidizing_form",
-                "measured_flammable_solid_category",
-                "measured_self_heating_category",
-                "measured_water_reactive_category"):
-                self[name] = product[name] or False
-            for name in (
-                "measured_mixture_ld50_oral", "measured_mixture_ld50_dermal",
-                "measured_mixture_lc50_inhalation"):
-                self[name] = product[name] or 0.0
-            self.measured_corrosive_to_metals = (
-                product.measured_corrosive_to_metals or False)
+            for name in list(measured_data.FIELD_MAP) + [
+                    "measured_appearance", "measured_odor", "measured_ph",
+                    "measured_physical_state", "measured_relative_density",
+                    "measured_solubility"]:
+                if name not in self._fields or name not in product._fields:
+                    continue
+                ftype = self._fields[name].type
+                val = product[name]
+                if ftype in ("float", "integer"):
+                    self[name] = val or 0.0
+                elif ftype == "boolean":
+                    self[name] = bool(val)
+                else:
+                    self[name] = val or False
         self._clear_preview()
 
-    @api.onchange("lang", "show_all_components", "use_cache",
-                  "use_external_sources", "oel_source_mode",
-                  "oel_custom_sources", "transport_mode",
-                  "measured_appearance", "measured_odor", "measured_ph",
-                  "measured_flash_point_c", "measured_boiling_point_c",
-                  "measured_relative_density", "measured_solubility",
-                  "measured_physical_state",
-                  "measured_mixture_skin_corr", "measured_mixture_skin_irrit",
-                  "measured_mixture_eye_dam", "measured_mixture_eye_irrit",
-                  "measured_mixture_ld50_oral", "measured_mixture_ld50_dermal",
-                  "measured_mixture_lc50_inhalation",
-                  "measured_mixture_inhalation_form",
-                  "measured_oxidizing_category", "measured_oxidizing_form",
-                  "measured_corrosive_to_metals",
-                  "measured_flammable_solid_category",
-                  "measured_self_heating_category",
-                  "measured_water_reactive_category")
+    @api.onchange(
+        "lang", "show_all_components", "use_cache", "use_external_sources",
+        "oel_source_mode", "oel_custom_sources", "transport_mode",
+        "measured_appearance", "measured_odor", "measured_ph",
+        "measured_physical_state", "measured_flash_point_c",
+        "measured_boiling_point_c", "measured_relative_density",
+        "measured_solubility", "measured_test_method", "measured_test_date",
+        "measured_data_source", "measured_test_report_no", "measured_lab",
+        "measured_notes",
+        "measured_mixture_skin_corr", "measured_mixture_skin_irrit",
+        "measured_mixture_eye_dam", "measured_mixture_eye_irrit",
+        "measured_corrosive_to_metals", "measured_flammable_solid_category",
+        "measured_self_heating_category", "measured_water_reactive_category",
+        "measured_mixture_ld50_oral", "measured_mixture_ld50_dermal",
+        "measured_mixture_lc50_inhalation", "measured_mixture_inhalation_form",
+        "measured_oxidizing_category", "measured_oxidizing_form",
+        "measured_flammable_gas_category", "measured_lower_flame_limit",
+        "measured_upper_flame_limit", "measured_aerosol_category",
+        "measured_gas_under_pressure", "measured_explosive_division",
+        "measured_desensitized_explosive_category",
+        "measured_self_reactive_category",
+        "measured_organic_peroxide_category", "measured_pyrophoric_liquid",
+        "measured_pyrophoric_solid", "measured_mixture_stot_se_category",
+        "measured_mixture_stot_re_category",
+        "measured_mixture_skin_sens_category",
+        "measured_mixture_resp_sens_category", "measured_mixture_carc_category",
+        "measured_mixture_muta_category", "measured_mixture_repr_category",
+        "measured_mixture_aspiration_category",
+        "measured_mixture_ec50_acute", "measured_mixture_noec_chronic")
     def _onchange_options(self):
         self._clear_preview()
 

@@ -1,0 +1,82 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_msds_review_center_wizard_form" model="ir.ui.view">
+        <field name="name">msds.review.center.wizard.form</field>
+        <field name="model">msds.review.center.wizard</field>
+        <field name="arch" type="xml">
+            <form string="MSDS 审核中心 / 版本对比">
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="document_id" readonly="1"/>
+                            <field name="product_tmpl_id" readonly="1"/>
+                            <field name="document_lang" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="check_summary" readonly="1"/>
+                            <field name="diff_count" readonly="1"/>
+                            <field name="signed_by" readonly="1"/>
+                            <field name="signed_at" readonly="1"/>
+                        </group>
+                    </group>
+                    <group>
+                        <field name="compare_document_id"
+                               options="{'no_create': True}"
+                               domain="[('product_tmpl_id', '=', product_tmpl_id), ('lang', '=', document_lang)]"/>
+                    </group>
+                    <notebook>
+                        <page string="结构化签核清单" name="checklist">
+                            <field name="check_line_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="name" readonly="1"/>
+                                    <field name="status" readonly="1" widget="badge"
+                                           decoration-success="status == 'ok'"
+                                           decoration-warning="status == 'warn'"
+                                           decoration-danger="status == 'error'"/>
+                                    <field name="detail" readonly="1"/>
+                                    <field name="acknowledged"/>
+                                </list>
+                            </field>
+                            <group string="审核备注 / 签核意见">
+                                <field name="review_note" nolabel="1"
+                                       placeholder="记录审核结论、依据或需关注事项"/>
+                            </group>
+                            <div class="text-muted small">
+                                状态为“阻断”的项目不能签核；状态为“提示”的项目必须勾选“已确认”后才能签核。签核绑定当前文档指纹，内容变化后需重新签核。
+                            </div>
+                        </page>
+                        <page string="版本差异对比" name="diff">
+                            <field name="diff_line_ids" readonly="1">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="section"/>
+                                    <field name="field"/>
+                                    <field name="kind" widget="badge"
+                                           decoration-info="kind == 'changed'"
+                                           decoration-success="kind == 'added'"
+                                           decoration-danger="kind == 'removed'"/>
+                                    <field name="old_value"/>
+                                    <field name="new_value"/>
+                                </list>
+                            </field>
+                        </page>
+                    </notebook>
+                </sheet>
+                <footer>
+                    <button name="action_refresh" type="object"
+                            string="刷新清单 / 对比" class="btn-secondary"/>
+                    <button name="action_confirm_signoff" type="object"
+                            string="确认签核" class="btn-primary"/>
+                    <button string="关闭" special="cancel" class="btn-secondary"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+    <record id="action_msds_review_center_wizard" model="ir.actions.act_window">
+        <field name="name">MSDS 审核中心</field>
+        <field name="res_model">msds.review.center.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

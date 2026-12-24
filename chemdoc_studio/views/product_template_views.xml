@@ -40,6 +40,15 @@
                             string="Validate &amp; Sync to BOM"
                             class="btn-primary"
                             groups="chemdoc_studio.group_chemdoc_formula_editor"/>
+                    <div groups="chemdoc_studio.group_chemdoc_formula_user">
+                        <button name="action_create_formula_version_wizard" type="object"
+                                string="保存配方版本" class="btn-secondary"
+                                groups="chemdoc_studio.group_chemdoc_formula_editor"/>
+                        <button name="action_open_formula_versions" type="object"
+                                string="配方版本历史" class="btn-link"/>
+                        <span class="ms-2 text-muted">已保存版本：</span>
+                        <field name="formula_version_count" readonly="1" nolabel="1" class="oe_inline"/>
+                    </div>
                     <group string="Measured Data (overrides derived classification)" groups="chemdoc_studio.group_chemdoc_formula_user">
                         <field name="measured_flash_point_c"/>
                         <field name="measured_boiling_point_c"/>
@@ -54,23 +63,63 @@
                         <field name="measured_test_method"/>
                     </group>
                     <group string="Mixture Test Data (overrides additivity)" groups="chemdoc_studio.group_chemdoc_formula_user">
-                        <group>
+                        <group string="皮肤 / 眼 / 急性毒理">
                             <field name="measured_mixture_skin_corr"/>
                             <field name="measured_mixture_skin_irrit"/>
                             <field name="measured_mixture_eye_dam"/>
                             <field name="measured_mixture_eye_irrit"/>
-                            <field name="measured_corrosive_to_metals"/>
-                            <field name="measured_flammable_solid_category"/>
-                            <field name="measured_self_heating_category"/>
-                            <field name="measured_water_reactive_category"/>
-                        </group>
-                        <group>
                             <field name="measured_mixture_ld50_oral"/>
                             <field name="measured_mixture_ld50_dermal"/>
                             <field name="measured_mixture_lc50_inhalation"/>
                             <field name="measured_mixture_inhalation_form"/>
+                        </group>
+                        <group string="物理危害试验">
+                            <field name="measured_flammable_gas_category"/>
+                            <field name="measured_lower_flame_limit"/>
+                            <field name="measured_upper_flame_limit"/>
+                            <field name="measured_aerosol_category"/>
+                            <field name="measured_gas_under_pressure"/>
+                            <field name="measured_flammable_solid_category"/>
                             <field name="measured_oxidizing_category"/>
                             <field name="measured_oxidizing_form"/>
+                            <field name="measured_pyrophoric_liquid"/>
+                            <field name="measured_pyrophoric_solid"/>
+                            <field name="measured_self_heating_category"/>
+                            <field name="measured_water_reactive_category"/>
+                            <field name="measured_corrosive_to_metals"/>
+                        </group>
+                        <group string="爆炸物 / 自反应 / 有机过氧化物">
+                            <field name="measured_explosive_division"/>
+                            <field name="measured_explosive_compatibility_group"/>
+                            <field name="measured_desensitized_explosive_category"/>
+                            <field name="measured_self_reactive_category"/>
+                            <field name="measured_organic_peroxide_category"/>
+                        </group>
+                        <group string="其他健康危害 / 生态毒理">
+                            <field name="measured_mixture_stot_se_category"/>
+                            <field name="measured_mixture_stot_re_category"/>
+                            <field name="measured_mixture_skin_sens_category"/>
+                            <field name="measured_mixture_resp_sens_category"/>
+                            <field name="measured_mixture_carc_category"/>
+                            <field name="measured_mixture_muta_category"/>
+                            <field name="measured_mixture_repr_category"/>
+                            <field name="measured_mixture_aspiration_category"/>
+                            <field name="measured_mixture_ec50_acute"/>
+                            <field name="measured_mixture_noec_chronic"/>
+                        </group>
+                    </group>
+                    <group string="试验证据元数据" groups="chemdoc_studio.group_chemdoc_formula_user">
+                        <group>
+                            <field name="measured_data_source"/>
+                            <field name="measured_test_method"/>
+                            <field name="measured_test_date"/>
+                            <field name="measured_test_report_no"/>
+                        </group>
+                        <group>
+                            <field name="measured_lab"/>
+                            <field name="measured_report_attachment"/>
+                            <field name="measured_report_filename"/>
+                            <field name="measured_notes"/>
                         </group>
                     </group>
 
