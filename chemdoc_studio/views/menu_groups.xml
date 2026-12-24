@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <!-- Menu roots/categories loaded before wizard menus reference them -->
-    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"/>
+    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90" web_icon="chemdoc_studio,static/description/icon.png"/>
     <menuitem id="menu_chemdoc_products" name="产品与配方"
               parent="menu_chemdoc_root" sequence="10"/>
     <menuitem id="menu_msds_management" name="MSDS 管理"
