@@ -15,7 +15,7 @@
                                 string="Match CAS" class="btn-secondary"
                                 groups="chemdoc_studio.group_chemdoc_formula_editor"/>
                     </group>
-                    <group string="Formula (master data; BOM is the production view)" groups="chemdoc_studio.group_chemdoc_formula_user">
+                    <group string="Formula (master data; one-way sync to BOM)" groups="chemdoc_studio.group_chemdoc_formula_user">
                         <field name="formula_base_qty"/>
                         <field name="formula_total" readonly="1"/>
                     </group>

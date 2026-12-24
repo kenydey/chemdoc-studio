@@ -193,7 +193,7 @@ class ProductTemplate(models.Model):
                     vals["msds_status"] = "needs_update"
                 product.sudo().with_context(chemdoc_syncing=True).write(vals)
                 # plan sec. 6.4: formula change supersedes published MSDS
-                published = product.msds_ids.filtered(
+                published = product.sudo().msds_ids.filtered(
                     lambda d: d.state == "published"
                     and d.formula_fingerprint != fingerprint)
                 if published:

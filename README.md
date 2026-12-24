@@ -26,7 +26,8 @@ formula/BOM-driven MSDS (SDS), COA and GHS label generation.
 `python3 -m unittest discover -s tests_standalone -v`
 
 ## Batch 1-2
-- Formula table + bidirectional BOM sync (100 kg base, 100% ±0.1 gate),
+- Formula table + one-way BOM sync (formula -> BOM only; BOM edits never
+  write back; 100 kg base, 100% ±0.1 gate),
   MSDS invalidation on formula fingerprint change.
 - GB 30000 classification engine port, 16-section MSDS builder,
   version/review/publish workflow, Chinese QWeb PDF, Sales published-only.

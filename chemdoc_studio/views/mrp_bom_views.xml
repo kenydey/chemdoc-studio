@@ -9,7 +9,7 @@
                 <field name="cas_match_query" groups="chemdoc_studio.group_chemdoc_formula_user"/>
                 <field name="substance_id" groups="chemdoc_studio.group_chemdoc_formula_user"/>
                 <field name="cas_number" readonly="1" groups="chemdoc_studio.group_chemdoc_formula_user"/>
-                <field name="percent" groups="chemdoc_studio.group_chemdoc_formula_user"/>
+                <field name="percent" readonly="1" groups="chemdoc_studio.group_chemdoc_formula_user"/>
                 <button name="action_cas_match" type="object"
                         string="Match CAS" class="btn-secondary"
                         groups="chemdoc_studio.group_chemdoc_formula_editor"/>

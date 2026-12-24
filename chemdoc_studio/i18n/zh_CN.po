@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261201\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 17:10+0000\n"
-"PO-Revision-Date: 2026-12-23 17:10+0000\n"
+"POT-Creation-Date: 2026-12-24 01:25+0000\n"
+"PO-Revision-Date: 2026-12-24 01:25+0000\n"
 "Last-Translator: Hermes Agent\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -868,8 +868,8 @@ msgstr "配方占比 %"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_template_form_chemdoc
-msgid "Formula (master data; BOM is the production view)"
-msgstr "配方（主数据；BOM 为生产视图）"
+msgid "Formula (master data; one-way sync to BOM)"
+msgstr "配方表（主数据；单向同步到材料清单）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__formula_base_qty
@@ -2558,6 +2558,15 @@ msgid "由 ChemDoc 权限角色自动维护，请勿手动分配。"
 msgstr "由 ChemDoc 权限角色自动维护，请勿手动分配。"
 
 #. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_material_list
+msgid ""
+"由配方表单向同步生成的生产用料清单。BOM 中的修改只影响生产，不会回写配方表；下次配方同步时会按配方表更新 BOM 组成。访问权限由 ChemDoc "
+"权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
+msgstr ""
+"由配方表单向同步生成的生产用料清单。BOM 中的修改只影响生产，不会回写配方表；下次配方同步时会按配方表更新 BOM 组成。访问权限由 ChemDoc "
+"权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "签章 Seal：____________________"
 msgstr "签章：____________________"
@@ -2598,18 +2607,13 @@ msgid "配方表"
 msgstr "配方表"
 
 #. module: chemdoc_studio
-#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_material_list
-msgid "配方表同步生成的生产用料清单。访问权限由 ChemDoc 权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
-msgstr "配方表同步生成的生产用料清单。访问权限由 ChemDoc 权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
-
-#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
 msgid ""
-"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（受 Odoo 原生 MRP "
-"权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
+"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（由配方表单向同步，BOM 修改不回写配方；受 Odoo 原生 "
+"MRP 权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
 msgstr ""
-"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（受 Odoo 原生 MRP "
-"权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
+"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（由配方表单向同步，BOM 修改不回写配方；受 Odoo 原生 "
+"MRP 权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
