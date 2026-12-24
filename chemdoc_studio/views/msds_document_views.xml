@@ -57,6 +57,12 @@
                             <field name="fingerprint" readonly="1"/>
                         </group>
                     </group>
+                    <group string="Auto Retrieval / 自动检索审核">
+                        <field name="transport_mode" readonly="1"/>
+                        <field name="retrieval_reviewed_by" readonly="1"/>
+                        <field name="retrieval_reviewed_at" readonly="1"/>
+                        <field name="retrieval_summary_json" readonly="1"/>
+                    </group>
                     <group string="Pending Items （待确认）">
                         <field name="consistency_text" readonly="1"/>
                         <field name="unresolved_text" readonly="1"

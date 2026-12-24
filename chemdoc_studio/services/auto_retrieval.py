@@ -16,9 +16,9 @@ from __future__ import annotations
 from . import enrichment
 
 
-def build_retrieval_preview(components, assessment):
+def build_retrieval_preview(components, assessment, options=None):
     """Run enrichment and return structured preview + counts for review."""
-    enriched = enrichment.enrich_components(components, assessment)
+    enriched = enrichment.enrich_components(components, assessment, options=options)
     oel_rows = enriched.get("oel_table_rows") or []
     exposure_rows = enriched.get("exposure_table_rows") or []
     summary = {

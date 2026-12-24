@@ -53,10 +53,13 @@
                         <field name="msds_status" readonly="1"/>
                     </group>
                     <div groups="chemdoc_studio.group_chemdoc_msds_editor">
+                        <button name="action_open_msds_retrieval_wizard"
+                                type="object" string="自动检索并生成 MSDS"
+                                class="btn-primary"/>
                         <button name="action_generate_msds" type="object"
-                                string="Generate MSDS (中文）" class="btn-primary"/>
+                                string="Generate MSDS (中文）" class="btn-secondary"/>
                         <button name="action_generate_msds_en" type="object"
-                                string="Generate MSDS (EN)" class="btn-primary"/>
+                                string="Generate MSDS (EN)" class="btn-secondary"/>
                     </div>
                     <field name="msds_ids" readonly="1" groups="chemdoc_studio.group_chemdoc_msds_user">
                         <list>

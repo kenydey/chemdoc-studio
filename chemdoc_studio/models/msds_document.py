@@ -40,6 +40,19 @@ class MsdsDocument(models.Model):
     show_all_components = fields.Boolean(
         "显示全部成分", default=False,
         help="关闭：MSDS 第 3 部分只显示危险组分（Generator 默认）；开启：显示配方全部成分，浓度仍按范围显示。")
+    transport_mode = fields.Selection(
+        [("all", "全部运输方式"), ("road", "公路（ADR）"),
+         ("sea", "海运（IMDG）"), ("rail", "铁路（JTT617 / GB 12268）"),
+         ("air", "航空（IATA）")],
+        string="运输方式", default="all")
+    retrieval_options_json = fields.Text(
+        "检索选项 (JSON)", readonly=True, copy=False)
+    retrieval_summary_json = fields.Text(
+        "检索摘要 (JSON)", readonly=True, copy=False)
+    retrieval_reviewed_by = fields.Many2one(
+        "res.users", string="检索确认人", readonly=True, copy=False)
+    retrieval_reviewed_at = fields.Datetime(
+        "检索确认时间", readonly=True, copy=False)
     sections_json = fields.Text("Sections (JSON)", readonly=True)
     classification_json = fields.Text("Classification (JSON)", readonly=True)
     unresolved_text = fields.Text(
@@ -115,20 +128,21 @@ class MsdsDocument(models.Model):
              "priority": as_int(get("chemicals.priority"), 40)},
         ]
 
-    def _retrieve_component_ghs(self, substance, cas):
+    def _retrieve_component_ghs(self, substance, cas, use_cache=True):
         """Cache -> external chain -> write back substance.ghs_json.
 
         Returns (ghs_dict, attempts). Never raises: failures degrade
         to pending items at generation time (plan 16.4).
         """
         Cache = self.env["chemical.retrieval.cache"].sudo()
-        cached = Cache.search([("cas", "=", cas),
-                               ("source", "=", "chain")], limit=1)
-        if cached and cached.payload_json:
-            try:
-                return json.loads(cached.payload_json), []
-            except ValueError:
-                pass
+        if use_cache:
+            cached = Cache.search([("cas", "=", cas),
+                                   ("source", "=", "chain")], limit=1)
+            if cached and cached.payload_json:
+                try:
+                    return json.loads(cached.payload_json), []
+                except ValueError:
+                    pass
         configs = self._source_configs()
         by_name = {c["name"]: c for c in configs}
         fetchers = {
@@ -158,14 +172,21 @@ class MsdsDocument(models.Model):
 
     # -- generation --------------------------------------------------------
     @api.model
-    def generate_for_product(self, product, lang="zh_CN"):
-        """Run GB 30000 engine on the formula, build 16 sections, draft."""
+    def _prepare_generation(self, product, lang="zh_CN", options=None):
+        """Prepare components, classification, enrichment and sections.
+
+        Returns a dict used both by the preview wizard and by
+        generate_for_product. No document is created here.
+        """
         access.check_edit(self.env, "msds")
+        options = dict(options or {})
         product_sudo = product.sudo()
         if not product_sudo.formula_line_ids:
             raise UserError("Product has no formula lines; cannot generate "
                             "an MSDS.")
         product_sudo._chemdoc_validate_total()
+        use_cache = options.get("use_cache", True)
+        use_external = options.get("use_external_sources", True)
         ingredients, per_data, components = [], [], []
         retrieval_attempts = []
         for line in product_sudo.formula_line_ids:
@@ -186,23 +207,27 @@ class MsdsDocument(models.Model):
                     raw = json.loads(substance.ghs_json)
                 except ValueError:
                     raw = {}
-            if substance and cas and not raw:
-                try:
-                    retrieved, attempts = self._retrieve_component_ghs(
-                        substance, cas)
-                except Exception:  # noqa: BLE001 - external source must not block
-                    retrieved, attempts = {}, []
-                interesting = [a for a in (attempts or [])
-                               if a.get("status") not in ("disabled", "no_key")]
-                if interesting:
-                    retrieval_attempts.append(
-                        "%s: %s" % (cas, ", ".join(
-                            "%s=%s" % (a.get("source"), a.get("status"))
-                            for a in interesting)))
-                if retrieved:
-                    raw = dict(retrieved)
+            if substance and cas and (not raw or not use_cache):
+                if use_external:
+                    try:
+                        retrieved, attempts = self._retrieve_component_ghs(
+                            substance, cas, use_cache=use_cache)
+                    except Exception:  # noqa: BLE001 - must not block
+                        retrieved, attempts = {}, []
+                    interesting = [a for a in (attempts or [])
+                                   if a.get("status") not in ("disabled",
+                                                              "no_key")]
+                    if interesting:
+                        retrieval_attempts.append(
+                            "%s: %s" % (cas, ", ".join(
+                                "%s=%s" % (a.get("source"), a.get("status"))
+                                for a in interesting)))
+                    if retrieved:
+                        merged = dict(retrieved)
+                        merged.update(raw)
+                        raw = merged
             if not raw and substance and substance.hazard_category:
-                raw = {"ghs_classification": [substance.hazard_category]}
+                raw = {"ghs_cl...tion": [substance.hazard_category]}
             per_data.append({"raw": raw})
             components.append({
                 "name_zh": name_zh,
@@ -214,6 +239,10 @@ class MsdsDocument(models.Model):
             })
         measured = {f: getattr(product_sudo, f, None)
                     for f in measured_data.FIELD_MAP}
+        overrides = options.get("measured_overrides") or {}
+        for key, value in overrides.items():
+            if key in measured_data.FIELD_MAP and value not in (None, "", False):
+                measured[key] = value
         errors = measured_data.validate_measured(measured)
         if errors:
             raise UserError(" ".join(errors))
@@ -223,7 +252,7 @@ class MsdsDocument(models.Model):
             or None)
         assessment_dict = assessment.to_dict()
         enriched = auto_retrieval.build_retrieval_preview(
-            components, assessment_dict)
+            components, assessment_dict, options=options)
         assessment_dict.update({
             k: v for k, v in enriched.items()
             if k != "retrieval_summary"
@@ -241,8 +270,6 @@ class MsdsDocument(models.Model):
              "emergency_phone": company.chemdoc_emergency_phone or "",
              "recommended_use": ""},
             components, assessment_dict, lang=lang)
-        existing = self.search([("product_tmpl_id", "=", product.id),
-                                ("lang", "=", lang)])
         pending = (list(assessment.unresolved)
                    + list(assessment.warnings)
                    + list(enriched.get("pending_items") or []))
@@ -256,12 +283,39 @@ class MsdsDocument(models.Model):
             pending.append(
                 "%d 个配方行未关联原料产品，发布前必须关联（方案 §六.3）。"
                 % len(placeholders))
-        doc = self.create({
+        return {
+            "product": product,
+            "options": options,
+            "components": components,
+            "assessment": assessment,
+            "assessment_dict": assessment_dict,
+            "enriched": enriched,
+            "sections": sections,
+            "pending": pending,
+            "retrieval_attempts": retrieval_attempts,
+            "measured": measured,
+        }
+
+    @api.model
+    def generate_for_product(self, product, lang="zh_CN", options=None):
+        """Run GB 30000 engine on the formula, build 16 sections, draft."""
+        options = dict(options or {})
+        data = self._prepare_generation(product, lang=lang, options=options)
+        sections = data["sections"]
+        assessment_dict = data["assessment_dict"]
+        pending = data["pending"]
+        product_sudo = product.sudo()
+        existing = self.search([("product_tmpl_id", "=", product.id),
+                                ("lang", "=", lang)])
+        reviewed = bool(options.get("reviewed"))
+        vals = {
             "product_tmpl_id": product.id,
             "version": msds_workflow.next_version(
                 existing.mapped("version")),
             "state": "draft",
             "lang": lang,
+            "show_all_components": bool(options.get("show_all_components")),
+            "transport_mode": options.get("transport_mode") or "all",
             "sections_json": json.dumps(sections, ensure_ascii=False),
             "classification_json": json.dumps(assessment_dict,
                                               ensure_ascii=False),
@@ -270,8 +324,15 @@ class MsdsDocument(models.Model):
             "fingerprint": msds_workflow.document_fingerprint(
                 sections, assessment_dict, product_sudo.formula_fingerprint),
             "generated_by": self.env.user.id,
-        })
-        return doc
+            "retrieval_options_json": json.dumps(options, ensure_ascii=False),
+            "retrieval_summary_json": json.dumps(
+                data["enriched"].get("retrieval_summary") or {},
+                ensure_ascii=False),
+            "retrieval_reviewed_by": self.env.user.id if reviewed else False,
+            "retrieval_reviewed_at": (fields.Datetime.now()
+                                      if reviewed else False),
+        }
+        return self.create(vals)
 
     def get_sections(self):
         self.ensure_one()

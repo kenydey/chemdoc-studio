@@ -10,6 +10,7 @@ helpers serve standalone tests and the enrichment logic.
 import gzip
 import json
 import os
+import re
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 _CACHE = {}
@@ -45,6 +46,38 @@ def _by_cas(name):
             index.setdefault(row["cas"], []).append(row)
         _CACHE[key] = index
     return _CACHE[key]
+
+
+def filter_oel_rows(rows, mode="all", custom=""):
+    """Filter OEL rows by source/region mode.
+
+    modes: all | cn (GBZ / Chinese standards) | foreign | custom
+    custom: comma/semicolon-separated substrings matched against source+region.
+    """
+    rows = list(rows or [])
+    mode = (mode or "all").strip()
+    if mode in ("", "all"):
+        return rows
+
+    def _text(r):
+        return ("%s %s" % (r.get("source") or "", r.get("region") or "")).lower()
+
+    def _is_cn(r):
+        t = _text(r)
+        return ("gbz" in t or "gb " in t or t.startswith("gb")
+                or "中国" in t or "cn" == (r.get("region") or "").strip().lower())
+
+    if mode == "cn":
+        return [r for r in rows if _is_cn(r)]
+    if mode == "foreign":
+        return [r for r in rows if not _is_cn(r)]
+    if mode == "custom":
+        tokens = [t.strip().lower() for t in
+                  re.split(r"[,;，；]", custom or "") if t.strip()]
+        if not tokens:
+            return rows
+        return [r for r in rows if any(t in _text(r) for t in tokens)]
+    return rows
 
 
 def oel_for_cas(cas):

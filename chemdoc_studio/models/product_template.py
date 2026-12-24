@@ -147,6 +147,18 @@ class ProductTemplate(models.Model):
                 "res_model": "msds.document", "res_id": doc.id,
                 "view_mode": "form", "target": "current"}
 
+    def action_open_msds_retrieval_wizard(self):
+        self.ensure_one()
+        self._chemdoc_check_technician()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "自动检索并生成 MSDS",
+            "res_model": "msds.retrieval.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_product_id": self.id, "default_lang": "zh_CN"},
+        }
+
     @api.depends("formula_line_ids.percent")
     def _compute_formula_total(self):
         for product in self:
