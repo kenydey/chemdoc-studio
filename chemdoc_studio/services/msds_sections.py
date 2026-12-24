@@ -11,7 +11,7 @@ converts records. Data honesty rules:
 """
 import re
 
-from . import hp_statements, msds_i18n, section3
+from . import exposure_controls, hp_statements, msds_i18n, section3
 
 SECTION_TITLES = [
     "化学品及企业标识", "危险性概述", "成分/组成信息", "急救措施",
@@ -60,27 +60,76 @@ def _h_set(label):
             if str(h or "").strip()}
 
 
+def _acute_entries(acute):
+    result = []
+    for route, label, default_unit in (
+            ("oral", "经口", "mg/kg"),
+            ("dermal", "经皮", "mg/kg")):
+        info = acute.get(route)
+        if isinstance(info, dict) and (info.get("ate") is not None
+                                       or info.get("ate_mix") is not None
+                                       or info.get("ld50_mix") is not None):
+            result.append((label, info, default_unit))
+    inh = acute.get("inhalation")
+    if isinstance(inh, dict):
+        if (inh.get("ate") is not None or inh.get("ate_mix") is not None
+                or inh.get("ld50_mix") is not None):
+            result.append(("吸入", inh, "mg/L"))
+        else:
+            for form, flabel in (("gas", "气体"), ("vapor", "蒸气"),
+                                 ("dust_mist", "粉尘/烟雾")):
+                info = inh.get(form)
+                if isinstance(info, dict) and (
+                        info.get("ate") is not None
+                        or info.get("ate_mix") is not None):
+                    result.append(("吸入（%s）" % flabel, info, "mg/L"))
+    return result
+
+
 def _tox_text(assessment):
     acute = (assessment or {}).get("acute_toxicity") or {}
     lines = []
-    route_labels = (("oral", "经口", "mg/kg"), ("dermal", "经皮", "mg/kg"),
-                    ("inhalation", "吸入", "mg/L"))
-    for route, label, default_unit in route_labels:
-        info = acute.get(route)
-        if not isinstance(info, dict):
-            continue
-        ate = info.get("ate") or info.get("ate_mix") or info.get("ld50_mix")
+    for label, info, default_unit in _acute_entries(acute):
+        ate = info.get("ate")
         if ate is None:
-            continue
+            ate = info.get("ate_mix")
+        if ate is None:
+            ate = info.get("ld50_mix")
         try:
             ate = float(ate)
         except (TypeError, ValueError):
             continue
         unit = info.get("unit") or default_unit
-        cls = info.get("classification") or "未分类"
-        metric = "LC50" if route == "inhalation" else "LD50"
-        lines.append("%s %s: %.2f %s (ATE mix=%.4f)，%s"
-                     % (label, metric, ate, unit, ate, cls))
+        cls = info.get("classification") or info.get("category") or "未分类"
+        metric = "LC50" if label.startswith("吸入") else "LD50"
+        suffix = ("（混合物实测终点，优先于成分加和）"
+                  if info.get("mixture_test") else "")
+        lines.append(
+            "%s：ATE_mix = %.4f %s；对应 %s %s；分类：%s%s"
+            % (label, ate, unit, metric, ("%.2f" % ate), cls, suffix))
+        contributions = info.get("contributions") or []
+        details = []
+        total_ci_atei = 0.0
+        for c in contributions:
+            if not isinstance(c, dict):
+                continue
+            if c.get("mixture_test"):
+                continue
+            comp = c.get("component") or c.get("cas") or ""
+            pct = c.get("mass_percent")
+            c_ate = c.get("ate")
+            if comp and pct is not None and c_ate:
+                try:
+                    val = float(pct) / float(c_ate)
+                except (TypeError, ValueError, ZeroDivisionError):
+                    continue
+                total_ci_atei += val
+                details.append("  - %s：C=%g%% / ATE=%g = %.4f"
+                               % (comp, float(pct), float(c_ate), val))
+        if details:
+            lines.append(
+                "  加和计算（100/ATE_mix = Σ(Ci/ATEi) ≈ %.4f）:\n%s"
+                % (total_ci_atei, "\n".join(details)))
     if not lines:
         for key, val in acute.items():
             if not val:
@@ -95,10 +144,7 @@ def _tox_text(assessment):
                     lines.append(str(text))
     if not lines:
         return "无资料。"
-    if any("加合" in x for x in lines):
-        return "\n".join(lines)
-    return "根据混合物加合法计算：\n" + "\n".join(lines)
-
+    return "\n".join(lines)
 
 def _section4_rows():
     return _rows(
@@ -225,15 +271,79 @@ def _section11_rows(hset, assessment):
 
 
 def _section12_rows(assessment):
-    eco = (assessment or {}).get("ecotoxicity") or {}
-    eco_text = "\n".join("%s：%s" % (k, v) for k, v in eco.items() if v)
+    assessment = assessment or {}
+    eco = assessment.get("ecotoxicity") or {}
+    meta = {}
+    for c in assessment.get("components") or []:
+        if isinstance(c, dict):
+            name = c.get("name_zh") or c.get("name") or c.get("cas")
+            if name:
+                meta[name] = c.get("eco_data") or {}
+
+    comp_lines = []
+    for c in eco.get("components") or []:
+        if not isinstance(c, dict):
+            continue
+        name = c.get("name") or c.get("cas") or "未知成分"
+        parts = []
+        if c.get("acute_category"):
+            parts.append("急性水生类别 %s" % c.get("acute_category"))
+        if c.get("chronic_category"):
+            parts.append("慢性水生类别 %s" % c.get("chronic_category"))
+        if c.get("acute_endpoint_mg_l") is not None:
+            parts.append("急性终点 %s mg/L" % c.get("acute_endpoint_mg_l"))
+        if c.get("chronic_endpoint_mg_l") is not None:
+            parts.append("慢性终点 %s mg/L" % c.get("chronic_endpoint_mg_l"))
+        if c.get("endpoint_derived"):
+            parts.append("终点由分类反推")
+        if c.get("log_kow") is not None:
+            parts.append("LogKow %s" % c.get("log_kow"))
+        if c.get("bcf") is not None:
+            parts.append("BCF %s" % c.get("bcf"))
+        extra = meta.get(name) or {}
+        if extra.get("m_factor") is not None:
+            parts.append("M 因子 %s" % extra.get("m_factor"))
+        if parts:
+            comp_lines.append("%s：%s" % (name, "；".join(parts)))
+
+    def _sum_text(section, label):
+        block = eco.get(section) or {}
+        sums = block.get("sums") or {}
+        lines = []
+        if sums:
+            lines.append("Σ(Ci) = %s" % "；".join(
+                "类别 %s: %.2f%%" % (k, float(v)) for k, v in sorted(
+                    sums.items()) if v not in (None, "")))
+        if block.get("w2") is not None:
+            lines.append("加和值 w2 = %s" % ("%.2f" % float(block["w2"])))
+        if block.get("w3") is not None:
+            lines.append("加和值 w3 = %s" % ("%.2f" % float(block["w3"])))
+        if block.get("mixture_test"):
+            lines.append("混合物实测终点优先：类别 %s" % block["mixture_test"])
+        if not lines:
+            return "根据成分与 GHS 分类评估。"
+        return "；".join(lines)
+
+    aquatic = [h for h in (assessment.get("hazards") or [])
+               if isinstance(h, dict) and str(
+                   h.get("hazard_key") or "").startswith("aquatic")]
+    hazard_lines = []
+    for h in aquatic:
+        name = h.get("name") or h.get("classification") or h.get("category")
+        codes = "、".join(h.get("h_codes") or []) if isinstance(
+            h.get("h_codes"), list) else ""
+        if name:
+            hazard_lines.append("%s%s" % (name, ("（%s）" % codes) if codes else ""))
     return _rows(
-        ("生态毒性", eco_text or "根据成分与 GHS 分类评估。"),
+        ("生态毒性", "\n".join(comp_lines) or "根据成分与 GHS 分类评估。"),
+        ("水生环境危害（急性加和）", _sum_text("acute", "急性")),
+        ("水生环境危害（慢性加和）", _sum_text("chronic", "慢性")),
+        ("水生环境分类结果", "\n".join(hazard_lines) or "未分类"),
         ("持久性和降解性", "根据成分评估。"),
         ("生物累积性", "根据成分评估。"),
         ("土壤中的迁移性", "无资料。"),
+        ("其他不良效应", "无资料。"),
     )
-
 
 def _section13_rows(hset):
     has_hazard = any(h.startswith(("H2", "H3", "H4")) for h in hset)
@@ -269,13 +379,21 @@ def _section14_rows(assessment):
         ("联合国危险性分类", _get("hazard_class")),
         ("包装类别", _get("packing_group")),
         ("包装标志", _get("labels", "packing_labels", default="无资料。")),
-        ("包装方法", _get("packing_method", default="无资料。")),
+        ("特殊规定", _get("special_provisions", default="无资料。")),
+        ("有限数量", _get("limited_quantity", default="无资料。")),
+        ("例外数量", _get("excepted_quantity", default="无资料。")),
+        ("包装方法", _get("packing_method", "packaging", default="无资料。")),
+        ("特殊包装规定", _get("special_packaging", default="无资料。")),
+        ("可移动罐柜规定", _get("tank", default="无资料。")),
+        ("可移动罐柜特殊规定", _get("tank_special", default="无资料。")),
         ("海洋污染物(是/否)", _get("marine_pollutant")),
         ("IATA包装说明", _get("iata", "iata_packing", default="无资料。")),
         ("IMDG信息", _get("imdg", default="无资料。")),
+        ("JT/T 617 包装说明", _get("jtt617_packaging", default="无资料。")),
+        ("JT/T 617 危险性识别号", _get("jtt617_hazard_id", default="无资料。")),
+        ("JT/T 617 隧道限制", _get("jtt617_tunnel_restriction", default="无资料。")),
         ("运输注意事项", _get("notes", default=PENDING + "（见待确认项）")),
     )
-
 
 def _section16_rows(assessment, warnings, unresolved):
     disclaimer = (
@@ -388,19 +506,20 @@ def build_sections(product, components, assessment, lang="zh_CN"):
     exposure_text = "\n".join(
         r.get("text") or "；".join(str(v) for v in r.values())
         for r in exposure_rows if isinstance(r, dict))
+    controls = exposure_controls.recommend_exposure_controls(assessment)
     section8_rows = _rows(
         ("职业接触限值",
          oel_text or PENDING + "（随包 OEL 数据集无记录，见待确认项）"),
         ("DNEL/PNEC",
          exposure_text or PENDING + "（随包 DNEL/PNEC 数据集无记录，见待确认项）"),
-        ("工程控制", "生产过程密闭，局部排风。提供安全淋浴和洗眼设备。"),
+        ("工程控制", controls["工程控制"]),
         ("生物限值", "无数据"),
         ("监测方法", "不适用"),
-        ("呼吸系统防护", "空气中浓度超标时佩戴防毒面具。"),
-        ("眼睛防护", "戴化学安全防护眼镜。"),
-        ("手防护", "戴橡胶/防化学品手套。"),
-        ("皮肤和身体防护", "穿防毒物渗透工作服。"),
-        ("特殊条件下的特殊防护措施", "高浓度或密闭空间作业须使用自给式呼吸器。"),
+        ("呼吸系统防护", controls["呼吸系统防护"]),
+        ("眼睛防护", controls["眼睛防护"]),
+        ("手防护", controls["手防护"]),
+        ("皮肤和身体防护", controls["皮肤和身体防护"]),
+        ("特殊条件下的特殊防护措施", controls["特殊条件下的特殊防护措施"]),
     )
     conflict_notes = (assessment or {}).get("oel_conflict_notes") or []
     if conflict_notes:

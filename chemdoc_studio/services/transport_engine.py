@@ -9,7 +9,7 @@ from __future__ import annotations
 
 from typing import Any, Dict, List, Optional
 
-from . import retrieval_data
+from . import gb6944_precedence, jtt617_rules, retrieval_data
 from .transport_classification import classify_transport
 from .transport_decision import (estimate_transport_inputs,
                                  missing_transport_inputs)
@@ -23,7 +23,18 @@ def _pg_rank(pg):
     return {"I": 1, "II": 2, "III": 3}.get(str(pg or "").upper(), 9)
 
 
-def _lookup_un(un_no: str) -> Dict[str, Any]:
+def _pick_mode_row(rows, mode, pg=""):
+    candidates = [r for r in rows if r.get("mode") == mode]
+    if pg:
+        matched = [r for r in candidates
+                   if str(r.get("packing_group") or "").upper()
+                   == str(pg).upper()]
+        if matched:
+            return matched[0]
+    return candidates[0] if candidates else {}
+
+
+def _lookup_un(un_no: str, pg: str = "") -> Dict[str, Any]:
     raw = str(un_no or "").replace("UN", "").strip()
     if not raw:
         return {}
@@ -32,9 +43,9 @@ def _lookup_un(un_no: str) -> Dict[str, Any]:
         return {}
     # Prefer GB 12268 Chinese entry, then ADR / IMDG
     for mode in ("GB12268", "ADR", "IMDG", "JTT617"):
-        for row in rows:
-            if row.get("mode") == mode:
-                return row
+        row = _pick_mode_row(rows, mode, pg)
+        if row:
+            return row
     return rows[0]
 
 
@@ -170,11 +181,134 @@ def build_transport_info(assessment, per_ingredient_data=None,
         primary_class, primary_pg = candidates[0]
         others = [c for c, _ in candidates[1:]]
         pg = primary_pg
-        data = _generic_un(primary_class, others, pg, state8)
-        un_no = data.get("un_number", "")
-        psn = data.get("shipping_name", "")
-        main_class = data.get("hazard_class", primary_class)
-        sub_risk = data.get("sub_risk", "")
+        solid = state8 == "solid"
+
+        def _routes():
+            if isinstance(routes61, (list, tuple)):
+                vals = [str(x) for x in routes61 if x]
+                return vals or ["oral", "dermal", "inhalation"]
+            if routes61:
+                return [str(routes61)]
+            return ["oral", "dermal", "inhalation"]
+
+        def _resolve_61_8():
+            for route in _routes():
+                winner = gb6944_precedence.resolve_precedence(
+                    "6.1", pg61, "8", pg8, route=route, state=state8)
+                if winner:
+                    basis.append(
+                        "GB 6944-2025 表1 判定 Class 6.1/8 优先类别为 %s" % winner)
+                    return winner
+            return None
+
+        def _resolve_3_61():
+            for route in _routes():
+                winner = gb6944_precedence.resolve_precedence(
+                    "3", pg3, "6.1", pg61, route=route)
+                if winner:
+                    basis.append(
+                        "GB 6944-2025 表1 判定 Class 3/6.1 优先类别为 %s"
+                        % winner)
+                    return winner
+            return None
+
+        if primary_class == "3" and "8" in others:
+            if "6.1" in others:
+                un_no = "UN 2924"
+                main_class, sub_risk = "3", "8"
+                psn = "FLAMMABLE LIQUID, CORROSIVE, N.O.S."
+                status = "provisional"
+                assumptions.append(
+                    "同时具有 Class 3/8/6.1 危险时需按 GB 12268/GB 6944 专项确认")
+            else:
+                winner = gb6944_precedence.resolve_precedence(
+                    "3", pg3, "8", pg8, state=state8)
+                if winner:
+                    basis.append(
+                        "GB 6944-2025 表1 判定 Class 3/8 优先类别为 %s" % winner)
+                if winner == "8" or (winner is None and
+                                     _pg_rank(pg8) < _pg_rank(pg3)):
+                    un_no = "UN 2920"
+                    main_class, sub_risk = "8", "3"
+                    psn = "CORROSIVE LIQUID, FLAMMABLE, N.O.S."
+                    pg = pg8
+                else:
+                    un_no = "UN 2924"
+                    main_class, sub_risk = "3", "8"
+                    psn = "FLAMMABLE LIQUID, CORROSIVE, N.O.S."
+                    pg = pg3
+        elif primary_class == "8" and "3" in others:
+            un_no = "UN 2921" if solid else "UN 2920"
+            main_class, sub_risk = "8", "3"
+            psn = ("CORROSIVE SOLID, FLAMMABLE, N.O.S." if solid
+                   else "CORROSIVE LIQUID, FLAMMABLE, N.O.S.")
+            pg = pg8
+            if "6.1" in others:
+                status = "provisional"
+                assumptions.append(
+                    "同时具有 Class 8/3/6.1 危险时需按 GB 12268/GB 6944 专项确认")
+        elif primary_class == "8" and "6.1" in others:
+            winner = _resolve_61_8()
+            if winner == "6.1":
+                un_no = "UN 2928" if solid else "UN 2927"
+                main_class, sub_risk = "6.1", "8"
+                psn = ("TOXIC SOLID, CORROSIVE, ORGANIC, N.O.S." if solid
+                       else "TOXIC LIQUID, CORROSIVE, ORGANIC, N.O.S.")
+                pg = pg61
+            else:
+                un_no = "UN 2923" if solid else "UN 2922"
+                main_class, sub_risk = "8", "6.1"
+                psn = ("CORROSIVE SOLID, TOXIC, N.O.S." if solid
+                       else "CORROSIVE LIQUID, TOXIC, N.O.S.")
+                pg = pg8
+            status = "provisional"
+        elif primary_class == "6.1" and "3" in others:
+            un_no = "UN 2930" if solid else "UN 2929"
+            main_class, sub_risk = "6.1", "3"
+            psn = ("TOXIC SOLID, FLAMMABLE, ORGANIC, N.O.S." if solid
+                   else "TOXIC LIQUID, FLAMMABLE, ORGANIC, N.O.S.")
+            pg = pg61
+            status = "provisional"
+        elif primary_class == "6.1" and "8" in others:
+            winner = _resolve_61_8()
+            if winner == "8":
+                un_no = "UN 2923" if solid else "UN 2922"
+                main_class, sub_risk = "8", "6.1"
+                psn = ("CORROSIVE SOLID, TOXIC, N.O.S." if solid
+                       else "CORROSIVE LIQUID, TOXIC, N.O.S.")
+                pg = pg8
+            else:
+                un_no = "UN 2928" if solid else "UN 2927"
+                main_class, sub_risk = "6.1", "8"
+                psn = ("TOXIC SOLID, CORROSIVE, ORGANIC, N.O.S." if solid
+                       else "TOXIC LIQUID, CORROSIVE, ORGANIC, N.O.S.")
+                pg = pg61
+            status = "provisional"
+        elif primary_class == "3" and "6.1" in others:
+            winner = _resolve_3_61()
+            if winner == "6.1":
+                un_no = "UN 2930" if solid else "UN 2929"
+                main_class, sub_risk = "6.1", "3"
+                psn = ("TOXIC SOLID, FLAMMABLE, ORGANIC, N.O.S." if solid
+                       else "TOXIC LIQUID, FLAMMABLE, ORGANIC, N.O.S.")
+                pg = pg61
+            else:
+                un_no = "UN 1992"
+                main_class, sub_risk = "3", "6.1"
+                psn = "FLAMMABLE LIQUID, TOXIC, N.O.S."
+                pg = pg3
+        elif primary_class == "3":
+            un_no = "UN 1993"
+            main_class = "3"
+            psn = "FLAMMABLE LIQUID, N.O.S."
+        elif primary_class == "8":
+            un_no = "UN 1759" if solid else "UN 1760"
+            main_class = "8"
+            psn = "CORROSIVE SOLID, N.O.S." if solid else "CORROSIVE LIQUID, N.O.S."
+        elif primary_class == "6.1":
+            un_no = "UN 2811" if solid else "UN 2810"
+            main_class = "6.1"
+            psn = "TOXIC SOLID, ORGANIC, N.O.S." if solid else "TOXIC LIQUID, ORGANIC, N.O.S."
     elif physical.get("un"):
         un_no = str(physical.get("un") or "")
         psn = str(physical.get("psn") or "")
@@ -225,7 +359,7 @@ def build_transport_info(assessment, per_ingredient_data=None,
                 "assumptions": assumptions}
 
     # Resolve table entry (Chinese name/class/PG) from bundled transport dataset
-    table = _lookup_un(un_no)
+    table = _lookup_un(un_no, pg)
     if table:
         psn = table.get("name_cn") or psn or table.get("name_en") or ""
         if not main_class:
@@ -243,6 +377,25 @@ def build_transport_info(assessment, per_ingredient_data=None,
         imdg_rows[0].get("packing_group") or "-")) if imdg_rows else ""
     marine = "是" if classification.environmental or any(
         r.get("marine_pollutant") for r in rows) else "否"
+    gb_row = _pick_mode_row(rows, "GB12268", pg)
+    jt_row = _pick_mode_row(rows, "JTT617", pg)
+    jt_pack_code = str(jt_row.get("packaging") or "").strip()
+    jt_pack_text = jtt617_rules.packaging_instruction(jt_pack_code) or jt_pack_code
+    if len(jt_pack_text) > 420:
+        jt_pack_text = jt_pack_text[:420] + "…"
+    if jt_pack_code and jt_pack_text and not jt_pack_text.upper().startswith(
+            jt_pack_code.upper()):
+        jt_pack_text = "%s；%s" % (jt_pack_code, jt_pack_text)
+    jt_hazard_code = str(jt_row.get("hazard_id") or "").strip()
+    jt_hazard_text = jtt617_rules.hazard_id_meaning(jt_hazard_code)
+    jt_hazard_display = ("%s（%s）" % (jt_hazard_code, jt_hazard_text)
+                         if jt_hazard_code and jt_hazard_text
+                         else jt_hazard_code)
+    jt_tunnel_code = str(jt_row.get("transport_category") or "").strip()
+    jt_tunnel_text = jtt617_rules.tunnel_restriction(jt_tunnel_code)
+    jt_tunnel_display = ("%s（%s）" % (jt_tunnel_code, jt_tunnel_text)
+                         if jt_tunnel_code and jt_tunnel_text
+                         else jt_tunnel_code)
     notes_parts = []
     if transport_mode and transport_mode != "all":
         notes_parts.append("运输方式：%s" % MODE_LABELS.get(
@@ -269,4 +422,15 @@ def build_transport_info(assessment, per_ingredient_data=None,
         "assumptions": assumptions,
         "pending_items": (["运输分类：" + "；".join(assumptions)]
                           if assumptions and status == "provisional" else []),
+        "special_provisions": str(gb_row.get("special_provisions") or ""),
+        "limited_quantity": str(gb_row.get("limited_quantity") or ""),
+        "excepted_quantity": str(gb_row.get("excepted_quantity") or ""),
+        "packaging": str(gb_row.get("packaging") or ""),
+        "packing_method": str(gb_row.get("packaging") or ""),
+        "special_packaging": str(gb_row.get("special_packaging") or ""),
+        "tank": str(gb_row.get("tank") or ""),
+        "tank_special": str(gb_row.get("tank_special") or ""),
+        "jtt617_packaging": jt_pack_text,
+        "jtt617_hazard_id": jt_hazard_display,
+        "jtt617_tunnel_restriction": jt_tunnel_display,
     }

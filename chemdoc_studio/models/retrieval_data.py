@@ -54,6 +54,15 @@ class ChemicalTransport(models.Model):
     packing_group = fields.Char("Packing Group")
     marine_pollutant = fields.Boolean("Marine Pollutant")
     notes = fields.Char("Notes")
+    special_provisions = fields.Char("Special Provisions")
+    limited_quantity = fields.Char("Limited Quantity")
+    excepted_quantity = fields.Char("Excepted Quantity")
+    packaging = fields.Text("Packaging Instructions")
+    special_packaging = fields.Char("Special Packaging Provisions")
+    tank = fields.Text("Tank Instructions")
+    tank_special = fields.Text("Tank Special Provisions")
+    hazard_id = fields.Char("Hazard Identification Number")
+    transport_category = fields.Char("Transport Category")
 
 
 class ChemicalRetrievalCache(models.Model):
