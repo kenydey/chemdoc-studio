@@ -3,8 +3,8 @@ import json
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
-from ..services import (consistency, enrichment, external_sources,
-                        hp_statements, measured_data,
+from ..services import (auto_retrieval, consistency, enrichment,
+                        external_sources, hp_statements, measured_data,
                         msds_sections,
                         review_reminder,
                         msds_workflow, pubchem)
@@ -37,6 +37,9 @@ class MsdsDocument(models.Model):
     lang = fields.Selection([("zh_CN", "Chinese"), ("en_US", "English")],
                             default="zh_CN", required=True,
                             help="Chinese and English templates (batch 3).")
+    show_all_components = fields.Boolean(
+        "显示全部成分", default=False,
+        help="关闭：MSDS 第 3 部分只显示危险组分（Generator 默认）；开启：显示配方全部成分，浓度仍按范围显示。")
     sections_json = fields.Text("Sections (JSON)", readonly=True)
     classification_json = fields.Text("Classification (JSON)", readonly=True)
     unresolved_text = fields.Text(
@@ -207,6 +210,7 @@ class MsdsDocument(models.Model):
                 "cas": line.cas_number or "",
                 "percent": line.percent,
                 "function": line.function or "",
+                "ghs": raw,
             })
         measured = {f: getattr(product_sudo, f, None)
                     for f in measured_data.FIELD_MAP}
@@ -218,16 +222,22 @@ class MsdsDocument(models.Model):
             mixture_properties=measured_data.mixture_properties(measured)
             or None)
         assessment_dict = assessment.to_dict()
-        enriched = enrichment.enrich_components(components,
-                                                assessment_dict)
-        assessment_dict.update(enriched)
+        enriched = auto_retrieval.build_retrieval_preview(
+            components, assessment_dict)
+        assessment_dict.update({
+            k: v for k, v in enriched.items()
+            if k != "retrieval_summary"
+        })
         company = self.env.company
         sections = msds_sections.build_sections(
             {"name": product.name,
              "cas_number": product.cas_number or "",
              "company_name": company.name,
              "company_address": company.partner_id.contact_address or "",
-             "company_phone": company.phone or "",
+             "company_phone": (company.phone
+                               or company.partner_id.phone or ""),
+             "company_email": (company.email
+                               or company.partner_id.email or ""),
              "emergency_phone": company.chemdoc_emergency_phone or "",
              "recommended_use": ""},
             components, assessment_dict, lang=lang)
@@ -398,6 +408,11 @@ class MsdsDocument(models.Model):
                 user_id=user.id)
             created += 1
         return created
+
+    def get_revision_date(self):
+        self.ensure_one()
+        dt = self.approved_date or self.create_date
+        return dt.strftime("%Y-%m-%d") if dt else ""
 
     def action_submit_review(self):
         return self._transition("submit_review")

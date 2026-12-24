@@ -27,6 +27,22 @@ TEXT_EN = {
     "推荐用途": "Recommended Use", "企业名称": "Company Name",
     "企业地址": "Company Address", "联系电话": "Telephone",
     "应急咨询电话": "Emergency Telephone",
+    "电子邮件": "Email",
+    "紧急情况概述": "Emergency Overview",
+    "标签要素": "Label Elements",
+    "对医生的特别提示": "Special Advice for Doctors",
+    "对症支持治疗。如有特异性解毒剂，请遵医嘱使用。":
+        "Treat symptomatically. Use specific antidotes if available "
+        "under medical advice.",
+    "生物限值": "Biological Limit Values",
+    "监测方法": "Monitoring Methods",
+    "特殊条件下的特殊防护措施":
+        "Special Protection under Special Conditions",
+    "高浓度或密闭空间作业须使用自给式呼吸器。":
+        "Use self-contained breathing apparatus for high concentrations "
+        "or confined-space work.",
+    "不适用": "Not applicable",
+    "DNEL/PNEC": "DNEL / PNEC",
     "GHS 危险性类别": "GHS Hazard Classes", "信号词": "Signal Word",
     "象形图": "Pictograms", "危险性说明": "Hazard Statements",
     "防范说明": "Precautionary Statements", "其他危害": "Other Hazards",
@@ -198,7 +214,37 @@ def translate_sections(sections, components=None, assessment=None):
                 if name_en:
                     new_row[0] = name_en
             rows.append(new_row)
-        out.append({"number": number,
-                    "title": SECTION_TITLES_EN[number - 1],
-                    "rows": rows})
+        blocks = []
+        for block in section.get("blocks") or [{"type": "rows", "rows": rows}]:
+            b = dict(block)
+            if b.get("type") == "rows":
+                brows = []
+                for row in b.get("rows") or []:
+                    new_row = [_translate_value(cell) for cell in row]
+                    if number == 2 and len(row) == 2:
+                        if row[0] == "危险性说明":
+                            new_row[1] = h_en
+                        elif row[0] == "防范说明":
+                            new_row[1] = p_en
+                        elif row[0] == "紧急情况概述":
+                            new_row[1] = (
+                                "This product/mixture is classified under GHS as: %s. "
+                                "Follow the hazard and precautionary statements."
+                                % "; ".join(label.get("classification_texts") or label.get("classifications") or [])
+                                if (label.get("classification_texts") or label.get("classifications"))
+                                else "Based on available information.")
+                        elif row[0] == "标签要素":
+                            new_row[1] = (
+                                "Signal word: %s\nGHS hazard classes: %s"
+                                % (_translate_value(label.get("signal_word") or "无"),
+                                   "; ".join(label.get("classification_texts") or label.get("classifications") or []) or "None"))
+                    brows.append(new_row)
+                b["rows"] = brows
+            blocks.append(b)
+        entry = {"number": number,
+                 "title": SECTION_TITLES_EN[number - 1],
+                 "rows": rows, "blocks": blocks}
+        if number == 2:
+            entry["pictograms"] = section.get("pictograms") or []
+        out.append(entry)
     return out

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261201\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 03:52+0000\n"
-"PO-Revision-Date: 2026-12-24 03:52+0000\n"
+"POT-Creation-Date: 2026-12-24 04:47+0000\n"
+"PO-Revision-Date: 2026-12-24 04:47+0000\n"
 "Last-Translator: Hermes Agent\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -207,6 +207,16 @@ msgstr "CAS 号（解析）"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__cas_number
 msgid "CAS 号"
 msgstr "CAS 号"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "CAS 登记号"
+msgstr "CAS 登记号"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "CAS-No."
+msgstr "CAS-No."
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
@@ -701,11 +711,6 @@ msgstr "单据"
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__tds_document__state__draft
 msgid "Draft"
 msgstr "草稿"
-
-#. module: chemdoc_studio
-#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "Draft / Unpublished"
-msgstr "草稿 / 未发布"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__product_template__coa_status__draft
@@ -1631,8 +1636,8 @@ msgstr "象形图"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "Prepared / Approved (seal):"
-msgstr "编制 / 审核（签章）："
+msgid "Prepared / Approved (seal)"
+msgstr "Prepared / Approved (seal)"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_ghs_label_print_wizard_form
@@ -1886,6 +1891,11 @@ msgid "Search Local"
 msgstr "本地检索"
 
 #. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "Section"
+msgstr "Section"
+
+#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__sections_json
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__sections_json
 msgid "Sections (JSON)"
@@ -1930,8 +1940,8 @@ msgstr "签核指纹"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "Sign-off fingerprint:"
-msgstr "签核指纹："
+msgid "Sign-off fingerprint"
+msgstr "Sign-off fingerprint"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__show_signal_word
@@ -2204,7 +2214,6 @@ msgstr "判定"
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__version
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__version
-#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
 msgid "Version"
 msgstr "版本"
 
@@ -2236,7 +2245,6 @@ msgid "custom mm"
 msgstr "自定义 mm"
 
 #. module: chemdoc_studio
-#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "v"
 msgstr "v"
@@ -2293,9 +2301,24 @@ msgid "保质期 Shelf life:"
 msgstr "保质期："
 
 #. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_layout
+msgid "修订日期："
+msgstr "修订日期："
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "储存 Storage"
 msgstr "储存"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "全部组分"
+msgstr "全部组分"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_document__show_all_components
+msgid "关闭：MSDS 第 3 部分只显示危险组分（Generator 默认）；开启：显示配方全部成分，浓度仍按范围显示。"
+msgstr "关闭：MSDS 第 3 部分只显示危险组分（Generator 默认）；开启：显示配方全部成分，浓度仍按范围显示。"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
@@ -2314,8 +2337,8 @@ msgstr "包装"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "化学品安全技术说明书"
-msgstr "化学品安全技术说明书"
+msgid "化学品类型"
+msgstr "化学品类型"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_id
@@ -2327,6 +2350,11 @@ msgstr "化学物质"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "单位 Unit"
 msgstr "单位"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "危险组分"
+msgstr "危险组分"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__raw_product_id
@@ -2393,9 +2421,24 @@ msgid "可编辑（可下载）：可新建、编辑、审批发布、打印/下
 msgstr "可编辑（可下载）：可新建、编辑、审批发布、打印/下载。"
 
 #. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_layout
+msgid "品名："
+msgstr "品名："
+
+#. module: chemdoc_studio
 #: model_terms:ir.actions.act_window,help:chemdoc_studio.action_msds_formula_line
 msgid "在列表中选择成品、原料产品或输入 CAS 号，系统会自动匹配化学物质并带出中文名称、英文名称和 CAS 号。"
 msgstr "在列表中选择成品、原料产品或输入 CAS 号，系统会自动匹配化学物质并带出中文名称、英文名称和 CAS 号。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "备注"
+msgstr "备注"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "安全技术说明书"
+msgstr "安全技术说明书"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
@@ -2450,8 +2493,8 @@ msgstr "指标"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "指纹（签核）:"
-msgstr "签核指纹："
+msgid "数值"
+msgstr "数值"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
@@ -2468,6 +2511,11 @@ msgstr "文档访问权限"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "方法 Method"
 msgstr "方法"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "无"
+msgstr "无"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__none
@@ -2489,8 +2537,23 @@ msgstr "无访问：看不到该文档菜单与记录。"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "无资料"
+msgstr "无资料"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "无资料 / 待确认"
+msgstr "无资料 / 待确认"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
 msgid "日期："
 msgstr "日期："
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__show_all_components
+msgid "显示全部成分"
+msgstr "显示全部成分"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__group_id
@@ -2514,6 +2577,11 @@ msgstr "材料清单"
 #: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_material_list
 msgid "材料清单（BOM）"
 msgstr "材料清单（BOM）"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "来源"
+msgstr "来源"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__substance_id
@@ -2542,8 +2610,8 @@ msgstr "检验项目"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "版本"
-msgstr "版本"
+msgid "浓度（%）或浓度范围"
+msgstr "浓度（%）或浓度范围"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
@@ -2598,9 +2666,29 @@ msgid "百分比"
 msgstr "百分比"
 
 #. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "第"
+msgstr "第"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_layout
+msgid "第 <span class=\"page\"/> 页"
+msgstr "第 <span class=\"page\"/> 页"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "签核指纹"
+msgstr "签核指纹"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "签章 Seal：____________________"
 msgstr "签章：____________________"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "类型"
+msgstr "类型"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__is_system
@@ -2609,18 +2697,23 @@ msgstr "系统默认角色"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "编制/审核签章："
-msgstr "编制/审核签章："
+msgid "组分名称"
+msgstr "组分名称"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "终点"
+msgstr "终点"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "编制/审核签章"
+msgstr "编制/审核签章"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_name_en
 msgid "英文名称"
 msgstr "英文名称"
-
-#. module: chemdoc_studio
-#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "草稿/未发布"
-msgstr "草稿/未发布"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__name
@@ -2646,6 +2739,11 @@ msgstr "输入 CAS 号后自动匹配化学物质并带出中文名称、英文�
 #: model_terms:ir.actions.act_window,help:chemdoc_studio.action_msds_formula_line
 msgid "还没有配方行"
 msgstr "还没有配方行"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "部分"
+msgstr "部分"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__function
@@ -2676,6 +2774,11 @@ msgstr ""
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "防范说明见 SDS 全文 / See SDS for full precautionary statements."
 msgstr "防范说明见 SDS 全文。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "限值"
+msgstr "限值"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document

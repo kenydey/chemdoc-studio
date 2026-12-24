@@ -21,6 +21,7 @@ def enrich_components(components, assessment):
      pending_items}
     """
     oel_lines, exposure_lines, pending = [], [], []
+    oel_table_rows, exposure_table_rows = [], []
     acute_lines, eco_lines = [], []
     for comp in components or []:
         name = comp.get("name_zh") or comp.get("name_en") or PENDING
@@ -31,6 +32,8 @@ def enrich_components(components, assessment):
         oel = retrieval_data.oel_for_cas(cas)
         if oel:
             oel_lines.extend(retrieval_data.format_oel_rows(name, cas, oel))
+            oel_table_rows.extend(
+                retrieval_data.format_oel_table_rows(name, cas, oel))
         else:
             pending.append("%s（CAS %s）：随包 OEL 数据集无记录，"
                            "第 8 部分待确认" % (name, cas))
@@ -38,6 +41,9 @@ def enrich_components(components, assessment):
         if exposure:
             exposure_lines.extend(
                 retrieval_data.format_exposure_rows(name, cas, exposure))
+            exposure_table_rows.extend(
+                retrieval_data.format_exposure_table_rows(
+                    name, cas, exposure))
         ghs = comp.get("ghs") or {}
         for key, label in (("ld50_oral", "急性经口 LD50"),
                            ("ld50_dermal", "急性经皮 LD50"),
@@ -63,6 +69,8 @@ def enrich_components(components, assessment):
     return {
         "oel_rows": [{"text": line} for line in oel_lines],
         "exposure_rows": [{"text": line} for line in exposure_lines],
+        "oel_table_rows": oel_table_rows,
+        "exposure_table_rows": exposure_table_rows,
         "acute_toxicity": {"成分急性毒性": "\n".join(acute_lines)}
         if acute_lines else {},
         "ecotoxicity": {"成分生态毒性": "\n".join(eco_lines)}

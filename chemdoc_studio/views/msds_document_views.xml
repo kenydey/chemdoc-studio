@@ -48,6 +48,7 @@
                             <field name="product_tmpl_id" readonly="1"/>
                             <field name="version" readonly="1"/>
                             <field name="lang" readonly="1"/>
+                            <field name="show_all_components"/>
                         </group>
                         <group>
                             <field name="generated_by" readonly="1"/>

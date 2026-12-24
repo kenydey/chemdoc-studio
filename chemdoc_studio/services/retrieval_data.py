@@ -139,3 +139,51 @@ def format_exposure_rows(component_name, cas, rows):
     return ["%s（CAS %s）%s %s：%s（%s）" % (
         component_name, cas, r["kind"], r["detail"], r["value"],
         r["source"]) for r in rows]
+
+_OEL_EMPTY_VALUES = {
+    "", "无资料", "无资料。", "暂无数据", "无数据", "未填写", "—", "-",
+    "/", "n/a", "na", "none", "未见",
+}
+
+
+def format_oel_table_rows(component_name, cas, rows):
+    """Structured rows for section 8 five-column OEL table."""
+    out = []
+    for r in rows or []:
+        value = str(r.get("value") or "").strip()
+        if not value or value.lower() in _OEL_EMPTY_VALUES:
+            continue
+        source = str(r.get("source") or "").strip()
+        region = str(r.get("region") or "").strip()
+        limit_type = str(r.get("limit_type") or "").strip()
+        note = str(r.get("note") or "").strip()
+        parts = []
+        for part in (source, region, note):
+            if part and part not in parts:
+                parts.append(part)
+        out.append({
+            "component": component_name or str(r.get("name") or "").strip(),
+            "cas": str(cas or "").strip(),
+            "limit": value,
+            "type": limit_type,
+            "note": " | ".join(parts),
+        })
+    return out
+
+
+def format_exposure_table_rows(component_name, cas, rows):
+    """Structured rows for the DNEL/PNEC section 8 table."""
+    out = []
+    for r in rows or []:
+        value = str(r.get("value") or "").strip()
+        if not value or value.lower() in _OEL_EMPTY_VALUES:
+            continue
+        out.append({
+            "component": component_name or str(r.get("name") or "").strip(),
+            "cas": str(cas or "").strip(),
+            "kind": str(r.get("kind") or "").strip(),
+            "detail": str(r.get("detail") or "").strip(),
+            "value": value,
+            "source": str(r.get("source") or "").strip(),
+        })
+    return out
