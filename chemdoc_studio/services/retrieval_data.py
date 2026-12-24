@@ -10,6 +10,7 @@ helpers serve standalone tests and the enrichment logic.
 import gzip
 import json
 import os
+import re
 
 _DATA_DIR = os.path.join(os.path.dirname(__file__), "..", "data")
 _CACHE = {}
@@ -45,6 +46,38 @@ def _by_cas(name):
             index.setdefault(row["cas"], []).append(row)
         _CACHE[key] = index
     return _CACHE[key]
+
+
+def filter_oel_rows(rows, mode="all", custom=""):
+    """Filter OEL rows by source/region mode.
+
+    modes: all | cn (GBZ / Chinese standards) | foreign | custom
+    custom: comma/semicolon-separated substrings matched against source+region.
+    """
+    rows = list(rows or [])
+    mode = (mode or "all").strip()
+    if mode in ("", "all"):
+        return rows
+
+    def _text(r):
+        return ("%s %s" % (r.get("source") or "", r.get("region") or "")).lower()
+
+    def _is_cn(r):
+        t = _text(r)
+        return ("gbz" in t or "gb " in t or t.startswith("gb")
+                or "中国" in t or "cn" == (r.get("region") or "").strip().lower())
+
+    if mode == "cn":
+        return [r for r in rows if _is_cn(r)]
+    if mode == "foreign":
+        return [r for r in rows if not _is_cn(r)]
+    if mode == "custom":
+        tokens = [t.strip().lower() for t in
+                  re.split(r"[,;，；]", custom or "") if t.strip()]
+        if not tokens:
+            return rows
+        return [r for r in rows if any(t in _text(r) for t in tokens)]
+    return rows
 
 
 def oel_for_cas(cas):
@@ -139,3 +172,51 @@ def format_exposure_rows(component_name, cas, rows):
     return ["%s（CAS %s）%s %s：%s（%s）" % (
         component_name, cas, r["kind"], r["detail"], r["value"],
         r["source"]) for r in rows]
+
+_OEL_EMPTY_VALUES = {
+    "", "无资料", "无资料。", "暂无数据", "无数据", "未填写", "—", "-",
+    "/", "n/a", "na", "none", "未见",
+}
+
+
+def format_oel_table_rows(component_name, cas, rows):
+    """Structured rows for section 8 five-column OEL table."""
+    out = []
+    for r in rows or []:
+        value = str(r.get("value") or "").strip()
+        if not value or value.lower() in _OEL_EMPTY_VALUES:
+            continue
+        source = str(r.get("source") or "").strip()
+        region = str(r.get("region") or "").strip()
+        limit_type = str(r.get("limit_type") or "").strip()
+        note = str(r.get("note") or "").strip()
+        parts = []
+        for part in (source, region, note):
+            if part and part not in parts:
+                parts.append(part)
+        out.append({
+            "component": component_name or str(r.get("name") or "").strip(),
+            "cas": str(cas or "").strip(),
+            "limit": value,
+            "type": limit_type,
+            "note": " | ".join(parts),
+        })
+    return out
+
+
+def format_exposure_table_rows(component_name, cas, rows):
+    """Structured rows for the DNEL/PNEC section 8 table."""
+    out = []
+    for r in rows or []:
+        value = str(r.get("value") or "").strip()
+        if not value or value.lower() in _OEL_EMPTY_VALUES:
+            continue
+        out.append({
+            "component": component_name or str(r.get("name") or "").strip(),
+            "cas": str(cas or "").strip(),
+            "kind": str(r.get("kind") or "").strip(),
+            "detail": str(r.get("detail") or "").strip(),
+            "value": value,
+            "source": str(r.get("source") or "").strip(),
+        })
+    return out

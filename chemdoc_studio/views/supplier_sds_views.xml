@@ -18,7 +18,7 @@
                 <header>
                     <button name="action_confirm" type="object" string="Confirm &amp; Backfill"
                             class="btn-primary" invisible="state != 'draft'"
-                            groups="chemdoc_studio.group_msds_technician"/>
+                            groups="chemdoc_studio.group_chemdoc_editor"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,confirmed"/>
                 </header>

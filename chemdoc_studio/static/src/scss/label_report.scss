@@ -1,0 +1,13 @@
+/* GHS label scene report: exact mm canvas, disable Bootstrap container width */
+body.o_body_pdf {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: none !important;
+    width: auto !important;
+    overflow: visible !important;
+    background: #ffffff !important;
+}
+body.o_body_pdf > .article {
+    margin: 0 !important;
+    padding: 0 !important;
+}

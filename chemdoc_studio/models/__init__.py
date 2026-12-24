@@ -1,3 +1,4 @@
+from . import chemdoc_access
 from . import chemical_substance
 from . import product_template
 from . import mrp_bom_line
@@ -8,6 +9,9 @@ from . import res_config_settings
 from . import coa_document
 from . import res_company
 from . import ghs_label
+from . import ghs_label_record
 from . import label_entrypoints
 from . import tds_document
 from . import supplier_sds
+from . import ir_actions_report
+from . import formula_version

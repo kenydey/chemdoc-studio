@@ -6,39 +6,53 @@
         <field name="inherit_id" ref="product.product_template_only_form_view"/>
         <field name="arch" type="xml">
             <xpath expr="//notebook" position="inside">
-                <page string="ChemDoc" name="chemdoc" groups="chemdoc_studio.group_msds_technician">
-                    <group string="CAS Matching">
+                <page string="ChemDoc" name="chemdoc" groups="chemdoc_studio.group_chemdoc_user">
+                    <group string="CAS Matching" groups="chemdoc_studio.group_chemdoc_formula_user">
                         <field name="cas_match_query"/>
                         <field name="substance_id"/>
                         <field name="cas_number" readonly="1"/>
                         <button name="action_cas_match" type="object"
-                                string="Match CAS" class="btn-secondary"/>
+                                string="Match CAS" class="btn-secondary"
+                                groups="chemdoc_studio.group_chemdoc_formula_editor"/>
                     </group>
-                    <group string="Formula (master data; BOM is the production view)">
+                    <group string="Formula (master data; one-way sync to BOM)" groups="chemdoc_studio.group_chemdoc_formula_user">
                         <field name="formula_base_qty"/>
                         <field name="formula_total" readonly="1"/>
-                        <field name="msds_status" readonly="1"/>
                     </group>
-                    <field name="formula_line_ids">
+                    <field name="formula_line_ids" groups="chemdoc_studio.group_chemdoc_formula_user">
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="raw_product_id"/>
-                            <field name="substance_id"/>
-                            <field name="cas_number" readonly="1"/>
+                            <field name="substance_name_zh" readonly="1"/>
+                            <field name="substance_name_en" readonly="1"/>
+                            <field name="cas_number"/>
                             <field name="percent"/>
+                            <field name="hazard_status" readonly="1" widget="badge"
+                                   decoration-success="hazard_status == 'non_hazardous'"
+                                   decoration-danger="hazard_status == 'hazardous'"
+                                   decoration-warning="hazard_status == 'unknown'"/>
+                            <field name="hazard_reason" readonly="1" optional="hide"/>
+                            <field name="substance_id"/>
                             <field name="function"/>
                         </list>
                     </field>
                     <button name="action_sync_formula_to_bom" type="object"
                             string="Validate &amp; Sync to BOM"
-                            class="btn-primary"/>
-                    <button name="action_generate_msds" type="object"
-                            string="Generate MSDS (中文）" class="btn-primary"
-                            groups="chemdoc_studio.group_msds_technician"/>
-                    <button name="action_generate_msds_en" type="object"
-                            string="Generate MSDS (EN)" class="btn-primary"
-                            groups="chemdoc_studio.group_msds_technician"/>
-                    <group string="Measured Data (overrides derived classification)">
+                            class="btn-primary"
+                            groups="chemdoc_studio.group_chemdoc_formula_editor"/>
+                    <div groups="chemdoc_studio.group_chemdoc_formula_user">
+                        <button name="action_create_formula_version_wizard" type="object"
+                                string="保存配方版本" class="btn-secondary"
+                                groups="chemdoc_studio.group_chemdoc_formula_editor"/>
+                        <button name="action_open_formula_versions" type="object"
+                                string="配方版本历史" class="btn-link"/>
+                        <button name="action_open_formula_import" type="object"
+                                string="导入 Excel/CSV" class="btn-secondary"
+                                groups="chemdoc_studio.group_chemdoc_formula_editor"/>
+                        <span class="ms-2 text-muted">已保存版本：</span>
+                        <field name="formula_version_count" readonly="1" nolabel="1" class="oe_inline"/>
+                    </div>
+                    <group string="Measured Data (overrides derived classification)" groups="chemdoc_studio.group_chemdoc_formula_user">
                         <field name="measured_flash_point_c"/>
                         <field name="measured_boiling_point_c"/>
                         <field name="measured_ph"/>
@@ -51,17 +65,101 @@
                         <field name="measured_test_date"/>
                         <field name="measured_test_method"/>
                     </group>
-                    <button name="action_generate_tds" type="object"
-                            string="Generate TDS" class="btn-secondary"
-                            groups="chemdoc_studio.group_msds_technician"/>
-                    <field name="tds_ids" readonly="1">
+                    <group string="Mixture Test Data (overrides additivity)" groups="chemdoc_studio.group_chemdoc_formula_user">
+                        <group string="皮肤 / 眼 / 急性毒理">
+                            <field name="measured_mixture_skin_corr"/>
+                            <field name="measured_mixture_skin_irrit"/>
+                            <field name="measured_mixture_eye_dam"/>
+                            <field name="measured_mixture_eye_irrit"/>
+                            <field name="measured_mixture_ld50_oral"/>
+                            <field name="measured_mixture_ld50_dermal"/>
+                            <field name="measured_mixture_lc50_inhalation"/>
+                            <field name="measured_mixture_inhalation_form"/>
+                        </group>
+                        <group string="物理危害试验">
+                            <field name="measured_flammable_gas_category"/>
+                            <field name="measured_lower_flame_limit"/>
+                            <field name="measured_upper_flame_limit"/>
+                            <field name="measured_aerosol_category"/>
+                            <field name="measured_gas_under_pressure"/>
+                            <field name="measured_flammable_solid_category"/>
+                            <field name="measured_oxidizing_category"/>
+                            <field name="measured_oxidizing_form"/>
+                            <field name="measured_pyrophoric_liquid"/>
+                            <field name="measured_pyrophoric_solid"/>
+                            <field name="measured_self_heating_category"/>
+                            <field name="measured_water_reactive_category"/>
+                            <field name="measured_corrosive_to_metals"/>
+                        </group>
+                        <group string="爆炸物 / 自反应 / 有机过氧化物">
+                            <field name="measured_explosive_division"/>
+                            <field name="measured_explosive_compatibility_group"/>
+                            <field name="measured_desensitized_explosive_category"/>
+                            <field name="measured_self_reactive_category"/>
+                            <field name="measured_organic_peroxide_category"/>
+                        </group>
+                        <group string="其他健康危害 / 生态毒理">
+                            <field name="measured_mixture_stot_se_category"/>
+                            <field name="measured_mixture_stot_re_category"/>
+                            <field name="measured_mixture_skin_sens_category"/>
+                            <field name="measured_mixture_resp_sens_category"/>
+                            <field name="measured_mixture_carc_category"/>
+                            <field name="measured_mixture_muta_category"/>
+                            <field name="measured_mixture_repr_category"/>
+                            <field name="measured_mixture_aspiration_category"/>
+                            <field name="measured_mixture_ec50_acute"/>
+                            <field name="measured_mixture_noec_chronic"/>
+                        </group>
+                    </group>
+                    <group string="试验证据元数据" groups="chemdoc_studio.group_chemdoc_formula_user">
+                        <group>
+                            <field name="measured_data_source"/>
+                            <field name="measured_test_method"/>
+                            <field name="measured_test_date"/>
+                            <field name="measured_test_report_no"/>
+                        </group>
+                        <group>
+                            <field name="measured_lab"/>
+                            <field name="measured_report_attachment"/>
+                            <field name="measured_report_filename"/>
+                            <field name="measured_notes"/>
+                        </group>
+                    </group>
+
+                    <group string="MSDS" groups="chemdoc_studio.group_chemdoc_msds_user">
+                        <field name="msds_status" readonly="1"/>
+                    </group>
+                    <div groups="chemdoc_studio.group_chemdoc_msds_editor">
+                        <button name="action_open_msds_retrieval_wizard"
+                                type="object" string="自动检索并生成 MSDS"
+                                class="btn-primary"/>
+                        <button name="action_generate_msds" type="object"
+                                string="Generate MSDS (中文）" class="btn-secondary"/>
+                        <button name="action_generate_msds_en" type="object"
+                                string="Generate MSDS (EN)" class="btn-secondary"/>
+                    </div>
+                    <field name="msds_ids" readonly="1" groups="chemdoc_studio.group_chemdoc_msds_user">
+                        <list>
+                            <field name="name"/>
+                            <field name="version"/>
+                            <field name="state" widget="badge"/>
+                            <field name="approved_date"/>
+                        </list>
+                    </field>
+
+                    <div groups="chemdoc_studio.group_chemdoc_tds_editor">
+                        <button name="action_generate_tds" type="object"
+                                string="Generate TDS" class="btn-secondary"/>
+                    </div>
+                    <field name="tds_ids" readonly="1" groups="chemdoc_studio.group_chemdoc_tds_user">
                         <list><field name="name"/><field name="version"/>
                         <field name="state" widget="badge"/></list>
                     </field>
-                    <group string="COA Template (batch COA loads these items)">
+
+                    <group string="COA Template (batch COA loads these items)" groups="chemdoc_studio.group_chemdoc_coa_user">
                         <field name="coa_status" readonly="1"/>
                     </group>
-                    <field name="coa_template_line_ids">
+                    <field name="coa_template_line_ids" groups="chemdoc_studio.group_chemdoc_coa_user">
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="item_name"/>
@@ -70,20 +168,12 @@
                             <field name="method"/>
                         </list>
                     </field>
-                    <field name="coa_ids" readonly="1">
+                    <field name="coa_ids" readonly="1" groups="chemdoc_studio.group_chemdoc_coa_user">
                         <list>
                             <field name="name"/>
                             <field name="lot_id"/>
                             <field name="verdict" widget="badge"/>
                             <field name="state" widget="badge"/>
-                        </list>
-                    </field>
-                    <field name="msds_ids" readonly="1">
-                        <list>
-                            <field name="name"/>
-                            <field name="version"/>
-                            <field name="state" widget="badge"/>
-                            <field name="approved_date"/>
                         </list>
                     </field>
                 </page>

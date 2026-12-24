@@ -1,0 +1,2659 @@
+{
+  "source": "ADR 2025 Part 2 2.2.1–2.2.9",
+  "version": "ADR 2025",
+  "note": "规则表达式用于候选生成；Class 1/5.2/6.2/7 需专门数据，仍为 not_determinable。",
+  "rules": [
+    {
+      "rule_id": "ADR-2025-2.2.1",
+      "hazard_class": "1",
+      "when": {
+        "field": "explosive_division",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "1",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.1.1.1",
+      "basis": "存在爆炸品项别数据，需试验系列和主管机关确认",
+      "inputs": [
+        "explosive_division"
+      ],
+      "assumptions": [
+        "Class 1 不能仅凭普通理化数据自动确定 UN/配装组"
+      ],
+      "requires": [
+        "explosive_division"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.2-aerosol",
+      "hazard_class": "2",
+      "when": {
+        "field": "aerosol_category",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "2",
+        "pg": "",
+        "un": "UN 1950",
+        "psn": "AEROSOLS"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.2.1.6",
+      "basis": "存在气溶胶试验/分类数据",
+      "inputs": [
+        "aerosol_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "aerosol_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.2-gas",
+      "hazard_class": "2",
+      "when": {
+        "field": "gas_group",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "2",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.2.1.5",
+      "basis": "存在气体组别数据，需确认 2.1/2.2/2.3 与具体条目",
+      "inputs": [
+        "gas_group"
+      ],
+      "assumptions": [],
+      "requires": [
+        "gas_group"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.3-PG-I",
+      "hazard_class": "3",
+      "when": {
+        "all": [
+          {
+            "field": "flash_point_c",
+            "op": "le",
+            "value": 60
+          },
+          {
+            "field": "initial_boiling_point_c",
+            "op": "le",
+            "value": 35
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "3",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.3.1.3",
+      "basis": "初沸点 <=35℃",
+      "inputs": [
+        "flash_point_c",
+        "initial_boiling_point_c"
+      ],
+      "assumptions": [],
+      "requires": [
+        "flash_point_c",
+        "initial_boiling_point_c"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.3-PG-II",
+      "hazard_class": "3",
+      "when": {
+        "all": [
+          {
+            "field": "flash_point_c",
+            "op": "lt",
+            "value": 23
+          },
+          {
+            "field": "initial_boiling_point_c",
+            "op": "gt",
+            "value": 35
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "3",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.3.1.3",
+      "basis": "闪点 <23℃ 且初沸点 >35℃",
+      "inputs": [
+        "flash_point_c",
+        "initial_boiling_point_c"
+      ],
+      "assumptions": [],
+      "requires": [
+        "flash_point_c",
+        "initial_boiling_point_c"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.3-PG-III",
+      "hazard_class": "3",
+      "when": {
+        "all": [
+          {
+            "field": "flash_point_c",
+            "op": "ge",
+            "value": 23
+          },
+          {
+            "field": "flash_point_c",
+            "op": "le",
+            "value": 60
+          },
+          {
+            "field": "initial_boiling_point_c",
+            "op": "gt",
+            "value": 35
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "3",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.3.1.3",
+      "basis": "闪点 23-60℃ 且初沸点 >35℃",
+      "inputs": [
+        "flash_point_c",
+        "initial_boiling_point_c"
+      ],
+      "assumptions": [],
+      "requires": [
+        "flash_point_c",
+        "initial_boiling_point_c"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.3-PG-II-missing-bp",
+      "hazard_class": "3",
+      "when": {
+        "all": [
+          {
+            "field": "flash_point_c",
+            "op": "lt",
+            "value": 23
+          },
+          {
+            "field": "initial_boiling_point_c",
+            "op": "missing"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "3",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.3.1.3",
+      "basis": "闪点 <23℃ 但初沸点缺失，暂按 PG II",
+      "inputs": [
+        "flash_point_c"
+      ],
+      "assumptions": [
+        "初始沸点缺失，Class 3 PG I/II 无法区分"
+      ],
+      "requires": [
+        "flash_point_c"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.41",
+      "hazard_class": "4.1",
+      "when": {
+        "field": "flammable_solid_category",
+        "op": "in",
+        "value": [
+          "1",
+          "2"
+        ]
+      },
+      "then": {
+        "hazard_class": "4.1",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.41.1.8",
+      "basis": "易燃固体试验类别 1/2",
+      "inputs": [
+        "flammable_solid_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "flammable_solid_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.41-3",
+      "hazard_class": "4.1",
+      "when": {
+        "field": "flammable_solid_category",
+        "op": "eq",
+        "value": "3"
+      },
+      "then": {
+        "hazard_class": "4.1",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.41.1.8",
+      "basis": "易燃固体试验类别 3",
+      "inputs": [
+        "flammable_solid_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "flammable_solid_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.42-I",
+      "hazard_class": "4.2",
+      "when": {
+        "field": "pyrophoric",
+        "op": "truthy"
+      },
+      "then": {
+        "hazard_class": "4.2",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.42.1.8",
+      "basis": "自燃物质",
+      "inputs": [
+        "pyrophoric"
+      ],
+      "assumptions": [],
+      "requires": [
+        "pyrophoric"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.42-II",
+      "hazard_class": "4.2",
+      "when": {
+        "field": "self_heating_category",
+        "op": "in",
+        "value": [
+          "1",
+          "2"
+        ]
+      },
+      "then": {
+        "hazard_class": "4.2",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.42.1.8",
+      "basis": "自热试验类别 1/2",
+      "inputs": [
+        "self_heating_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "self_heating_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.42-III",
+      "hazard_class": "4.2",
+      "when": {
+        "field": "self_heating_category",
+        "op": "eq",
+        "value": "3"
+      },
+      "then": {
+        "hazard_class": "4.2",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.42.1.8",
+      "basis": "自热试验类别 3",
+      "inputs": [
+        "self_heating_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "self_heating_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.43-I",
+      "hazard_class": "4.3",
+      "when": {
+        "field": "water_reactive_category",
+        "op": "in",
+        "value": [
+          "1"
+        ]
+      },
+      "then": {
+        "hazard_class": "4.3",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.43.1.8",
+      "basis": "遇水反应试验类别 1",
+      "inputs": [
+        "water_reactive_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "water_reactive_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.43-II",
+      "hazard_class": "4.3",
+      "when": {
+        "field": "water_reactive_category",
+        "op": "in",
+        "value": [
+          "2"
+        ]
+      },
+      "then": {
+        "hazard_class": "4.3",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.43.1.8",
+      "basis": "遇水反应试验类别 2",
+      "inputs": [
+        "water_reactive_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "water_reactive_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.43-III",
+      "hazard_class": "4.3",
+      "when": {
+        "field": "water_reactive_category",
+        "op": "in",
+        "value": [
+          "3"
+        ]
+      },
+      "then": {
+        "hazard_class": "4.3",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.43.1.8",
+      "basis": "遇水反应试验类别 3",
+      "inputs": [
+        "water_reactive_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "water_reactive_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.51-solid-II",
+      "hazard_class": "5.1",
+      "when": {
+        "all": [
+          {
+            "field": "oxidizing_category",
+            "op": "in",
+            "value": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "not": {
+              "field": "oxidizing_form",
+              "op": "in",
+              "value": [
+                "liquid",
+                "液体",
+                "L"
+              ]
+            }
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "5.1",
+        "pg": "II",
+        "un": "UN 1479",
+        "psn": "OXIDIZING SOLID, N.O.S."
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.51.1.8",
+      "basis": "氧化性固体试验类别 1/2",
+      "inputs": [
+        "oxidizing_category",
+        "oxidizing_form"
+      ],
+      "assumptions": [],
+      "requires": [
+        "oxidizing_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.51-solid-III",
+      "hazard_class": "5.1",
+      "when": {
+        "all": [
+          {
+            "field": "oxidizing_category",
+            "op": "eq",
+            "value": "3"
+          },
+          {
+            "not": {
+              "field": "oxidizing_form",
+              "op": "in",
+              "value": [
+                "liquid",
+                "液体",
+                "L"
+              ]
+            }
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "5.1",
+        "pg": "III",
+        "un": "UN 1479",
+        "psn": "OXIDIZING SOLID, N.O.S."
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.51.1.8",
+      "basis": "氧化性固体试验类别 3",
+      "inputs": [
+        "oxidizing_category",
+        "oxidizing_form"
+      ],
+      "assumptions": [],
+      "requires": [
+        "oxidizing_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.51-liquid-II",
+      "hazard_class": "5.1",
+      "when": {
+        "all": [
+          {
+            "field": "oxidizing_category",
+            "op": "in",
+            "value": [
+              "1",
+              "2"
+            ]
+          },
+          {
+            "field": "oxidizing_form",
+            "op": "in",
+            "value": [
+              "liquid",
+              "液体",
+              "L"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "5.1",
+        "pg": "II",
+        "un": "UN 3139",
+        "psn": "OXIDIZING LIQUID, N.O.S."
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.51.1.10",
+      "basis": "氧化性液体试验类别 1/2",
+      "inputs": [
+        "oxidizing_category",
+        "oxidizing_form"
+      ],
+      "assumptions": [],
+      "requires": [
+        "oxidizing_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.51-liquid-III",
+      "hazard_class": "5.1",
+      "when": {
+        "all": [
+          {
+            "field": "oxidizing_category",
+            "op": "eq",
+            "value": "3"
+          },
+          {
+            "field": "oxidizing_form",
+            "op": "in",
+            "value": [
+              "liquid",
+              "液体",
+              "L"
+            ]
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "5.1",
+        "pg": "III",
+        "un": "UN 3139",
+        "psn": "OXIDIZING LIQUID, N.O.S."
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.51.1.10",
+      "basis": "氧化性液体试验类别 3",
+      "inputs": [
+        "oxidizing_category",
+        "oxidizing_form"
+      ],
+      "assumptions": [],
+      "requires": [
+        "oxidizing_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.52",
+      "hazard_class": "5.2",
+      "when": {
+        "field": "organic_peroxide_category",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "5.2",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.52.1.4",
+      "basis": "存在有机过氧化物数据，需 SADT/控制温度/配方确认",
+      "inputs": [
+        "organic_peroxide_category"
+      ],
+      "assumptions": [
+        "Class 5.2 需要有机过氧化物类型、SADT、控制温度和应急温度"
+      ],
+      "requires": [
+        "organic_peroxide_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.61-PG-I",
+      "hazard_class": "6.1",
+      "when": {
+        "any": [
+          {
+            "field": "oral_ld50_mg_kg",
+            "op": "le",
+            "value": 5
+          },
+          {
+            "field": "dermal_ld50_mg_kg",
+            "op": "le",
+            "value": 50
+          },
+          {
+            "field": "inhalation_dust_mist_lc50_mg_l",
+            "op": "le",
+            "value": 0.2
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.1",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.61.1.7 / 2.2.61.1.8",
+      "basis": "急性毒性阈值 I",
+      "inputs": [
+        "oral_ld50_mg_kg",
+        "dermal_ld50_mg_kg",
+        "inhalation_dust_mist_lc50_mg_l"
+      ],
+      "assumptions": [],
+      "requires": [
+        "oral_ld50_mg_kg",
+        "dermal_ld50_mg_kg",
+        "inhalation_dust_mist_lc50_mg_l"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.61-PG-II",
+      "hazard_class": "6.1",
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "field": "oral_ld50_mg_kg",
+                "op": "gt",
+                "value": 5
+              },
+              {
+                "field": "oral_ld50_mg_kg",
+                "op": "le",
+                "value": 50
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "field": "dermal_ld50_mg_kg",
+                "op": "gt",
+                "value": 50
+              },
+              {
+                "field": "dermal_ld50_mg_kg",
+                "op": "le",
+                "value": 200
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "field": "inhalation_dust_mist_lc50_mg_l",
+                "op": "gt",
+                "value": 0.2
+              },
+              {
+                "field": "inhalation_dust_mist_lc50_mg_l",
+                "op": "le",
+                "value": 2
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.1",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.61.1.7 / 2.2.61.1.8",
+      "basis": "急性毒性阈值 II",
+      "inputs": [
+        "oral_ld50_mg_kg",
+        "dermal_ld50_mg_kg",
+        "inhalation_dust_mist_lc50_mg_l"
+      ],
+      "assumptions": [],
+      "requires": [
+        "oral_ld50_mg_kg",
+        "dermal_ld50_mg_kg",
+        "inhalation_dust_mist_lc50_mg_l"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.61-PG-III",
+      "hazard_class": "6.1",
+      "when": {
+        "any": [
+          {
+            "all": [
+              {
+                "field": "oral_ld50_mg_kg",
+                "op": "gt",
+                "value": 50
+              },
+              {
+                "field": "oral_ld50_mg_kg",
+                "op": "le",
+                "value": 300
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "field": "dermal_ld50_mg_kg",
+                "op": "gt",
+                "value": 200
+              },
+              {
+                "field": "dermal_ld50_mg_kg",
+                "op": "le",
+                "value": 1000
+              }
+            ]
+          },
+          {
+            "all": [
+              {
+                "field": "inhalation_dust_mist_lc50_mg_l",
+                "op": "gt",
+                "value": 2
+              },
+              {
+                "field": "inhalation_dust_mist_lc50_mg_l",
+                "op": "le",
+                "value": 4
+              }
+            ]
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.1",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.61.1.7 / 2.2.61.1.8",
+      "basis": "急性毒性阈值 III",
+      "inputs": [
+        "oral_ld50_mg_kg",
+        "dermal_ld50_mg_kg",
+        "inhalation_dust_mist_lc50_mg_l"
+      ],
+      "assumptions": [],
+      "requires": [
+        "oral_ld50_mg_kg",
+        "dermal_ld50_mg_kg",
+        "inhalation_dust_mist_lc50_mg_l"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.62",
+      "hazard_class": "6.2",
+      "when": {
+        "field": "infectious_category",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "6.2",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.62.1.1",
+      "basis": "存在感染性物质分类数据",
+      "inputs": [
+        "infectious_category"
+      ],
+      "assumptions": [
+        "Class 6.2 需要 Category A/B、病原体和培养物信息"
+      ],
+      "requires": [
+        "infectious_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.7",
+      "hazard_class": "7",
+      "when": {
+        "field": "radionuclide_activity",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "7",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.7.1.1",
+      "basis": "存在放射性核素/活度数据",
+      "inputs": [
+        "radionuclide_activity"
+      ],
+      "assumptions": [
+        "Class 7 需要核素、活度、包装类型和运输指数"
+      ],
+      "requires": [
+        "radionuclide_activity"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.8-1A",
+      "hazard_class": "8",
+      "when": {
+        "field": "skin_corr_category",
+        "op": "eq",
+        "value": "1A"
+      },
+      "then": {
+        "hazard_class": "8",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.8.1.5.3",
+      "basis": "皮肤腐蚀分类 1A",
+      "inputs": [
+        "skin_corr_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "skin_corr_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.8-1B",
+      "hazard_class": "8",
+      "when": {
+        "field": "skin_corr_category",
+        "op": "eq",
+        "value": "1B"
+      },
+      "then": {
+        "hazard_class": "8",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.8.1.5.3",
+      "basis": "皮肤腐蚀分类 1B",
+      "inputs": [
+        "skin_corr_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "skin_corr_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.8-1C",
+      "hazard_class": "8",
+      "when": {
+        "field": "skin_corr_category",
+        "op": "eq",
+        "value": "1C"
+      },
+      "then": {
+        "hazard_class": "8",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.8.1.5.3",
+      "basis": "皮肤腐蚀分类 1C",
+      "inputs": [
+        "skin_corr_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "skin_corr_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9",
+      "hazard_class": "9",
+      "when": {
+        "any": [
+          {
+            "field": "aquatic_acute",
+            "op": "truthy"
+          },
+          {
+            "field": "aquatic_chronic",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.10",
+      "basis": "存在水生环境危害",
+      "inputs": [
+        "aquatic_acute",
+        "aquatic_chronic"
+      ],
+      "assumptions": [],
+      "requires": [
+        "aquatic_acute",
+        "aquatic_chronic"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.2-aerosol-group",
+      "hazard_class": "2",
+      "when": {
+        "field": "aerosol_group",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "2",
+        "pg": "",
+        "un": "UN 1950",
+        "psn": "AEROSOLS"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.2.1.6",
+      "basis": "气溶胶组别数据",
+      "inputs": [
+        "aerosol_group"
+      ],
+      "assumptions": [],
+      "requires": [
+        "aerosol_group"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.2-gas-group",
+      "hazard_class": "2",
+      "when": {
+        "field": "gas_group",
+        "op": "in",
+        "value": [
+          "A",
+          "O",
+          "F",
+          "T",
+          "TF",
+          "TC",
+          "TO",
+          "TFC",
+          "TOC"
+        ]
+      },
+      "then": {
+        "hazard_class": "2",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.2.1.5",
+      "basis": "气体组别 A/O/F/T/TF/TC/TO/TFC/TOC",
+      "inputs": [
+        "gas_group"
+      ],
+      "assumptions": [],
+      "requires": [
+        "gas_group"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.41-burning-II",
+      "hazard_class": "4.1",
+      "when": {
+        "all": [
+          {
+            "field": "burning_time_s",
+            "op": "lt",
+            "value": 45
+          },
+          {
+            "field": "flame_passes_wetted_zone",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "4.1",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.41.1.8",
+      "basis": "燃烧时间 <45 s/100 mm 且火焰越过湿润区",
+      "inputs": [
+        "burning_time_s",
+        "flame_passes_wetted_zone"
+      ],
+      "assumptions": [],
+      "requires": [
+        "burning_time_s",
+        "flame_passes_wetted_zone"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.41-burning-III",
+      "hazard_class": "4.1",
+      "when": {
+        "all": [
+          {
+            "field": "burning_time_s",
+            "op": "lt",
+            "value": 45
+          },
+          {
+            "field": "wetted_zone_stops_flame_min",
+            "op": "ge",
+            "value": 4
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "4.1",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.41.1.8",
+      "basis": "燃烧时间 <45 s/100 mm 且湿润区阻止火焰至少 4 min",
+      "inputs": [
+        "burning_time_s",
+        "wetted_zone_stops_flame_min"
+      ],
+      "assumptions": [],
+      "requires": [
+        "burning_time_s",
+        "wetted_zone_stops_flame_min"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.41-metal-II",
+      "hazard_class": "4.1",
+      "when": {
+        "field": "metal_powder_spread_time_min",
+        "op": "le",
+        "value": 5
+      },
+      "then": {
+        "hazard_class": "4.1",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.41.1.8",
+      "basis": "金属粉末反应在 5 min 内扩展到全长",
+      "inputs": [
+        "metal_powder_spread_time_min"
+      ],
+      "assumptions": [],
+      "requires": [
+        "metal_powder_spread_time_min"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.41-metal-III",
+      "hazard_class": "4.1",
+      "when": {
+        "field": "metal_powder_spread_time_min",
+        "op": "gt",
+        "value": 5
+      },
+      "then": {
+        "hazard_class": "4.1",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.41.1.8",
+      "basis": "金属粉末反应超过 5 min 扩展到全长",
+      "inputs": [
+        "metal_powder_spread_time_min"
+      ],
+      "assumptions": [],
+      "requires": [
+        "metal_powder_spread_time_min"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.41-friction",
+      "hazard_class": "4.1",
+      "when": {
+        "field": "friction_ignition",
+        "op": "truthy"
+      },
+      "then": {
+        "hazard_class": "4.1",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.41.1.8",
+      "basis": "存在摩擦点火信息；需按类似条目或特殊规定类比",
+      "inputs": [
+        "friction_ignition"
+      ],
+      "assumptions": [
+        "摩擦点火不能仅凭单一试验自动分配 UN/PG"
+      ],
+      "requires": [
+        "friction_ignition"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.42-I-pyrophoric",
+      "hazard_class": "4.2",
+      "when": {
+        "field": "pyrophoric",
+        "op": "truthy"
+      },
+      "then": {
+        "hazard_class": "4.2",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.42.1.8",
+      "basis": "自燃物质",
+      "inputs": [
+        "pyrophoric"
+      ],
+      "assumptions": [],
+      "requires": [
+        "pyrophoric"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.42-II-2.5cm",
+      "hazard_class": "4.2",
+      "when": {
+        "all": [
+          {
+            "field": "self_heating_2_5cm",
+            "op": "truthy"
+          },
+          {
+            "not": {
+              "field": "self_heating_450l_ignition_c",
+              "op": "gt",
+              "value": 50
+            }
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "4.2",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.42.1.8",
+      "basis": "2.5 cm 立方体 140℃ 试验自燃/超过 200℃",
+      "inputs": [
+        "self_heating_2_5cm",
+        "self_heating_450l_ignition_c"
+      ],
+      "assumptions": [],
+      "requires": [
+        "self_heating_2_5cm"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.42-III-10cm",
+      "hazard_class": "4.2",
+      "when": {
+        "all": [
+          {
+            "field": "self_heating_10cm",
+            "op": "truthy"
+          },
+          {
+            "not": {
+              "field": "self_heating_2_5cm",
+              "op": "truthy"
+            }
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "4.2",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.42.1.8",
+      "basis": "2.5 cm 未发生但 10 cm 立方体 140℃ 试验自燃/超过 200℃",
+      "inputs": [
+        "self_heating_10cm",
+        "self_heating_2_5cm"
+      ],
+      "assumptions": [],
+      "requires": [
+        "self_heating_10cm"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.43-I-rate",
+      "hazard_class": "4.3",
+      "when": {
+        "field": "water_reactive_gas_rate_l_kg_min",
+        "op": "ge",
+        "value": 10
+      },
+      "then": {
+        "hazard_class": "4.3",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.43.1.8",
+      "basis": "遇水易燃气体释放速率 >=10 L/kg/min",
+      "inputs": [
+        "water_reactive_gas_rate_l_kg_min"
+      ],
+      "assumptions": [],
+      "requires": [
+        "water_reactive_gas_rate_l_kg_min"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.43-II-rate",
+      "hazard_class": "4.3",
+      "when": {
+        "field": "water_reactive_gas_rate_l_kg_h",
+        "op": "ge",
+        "value": 20
+      },
+      "then": {
+        "hazard_class": "4.3",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.43.1.8",
+      "basis": "遇水易燃气体最大释放速率 >=20 L/kg/h",
+      "inputs": [
+        "water_reactive_gas_rate_l_kg_h"
+      ],
+      "assumptions": [],
+      "requires": [
+        "water_reactive_gas_rate_l_kg_h"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.43-III-rate",
+      "hazard_class": "4.3",
+      "when": {
+        "field": "water_reactive_gas_rate_l_kg_h",
+        "op": "gt",
+        "value": 1
+      },
+      "then": {
+        "hazard_class": "4.3",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.43.1.8",
+      "basis": "遇水易燃气体最大释放速率 >1 L/kg/h",
+      "inputs": [
+        "water_reactive_gas_rate_l_kg_h"
+      ],
+      "assumptions": [],
+      "requires": [
+        "water_reactive_gas_rate_l_kg_h"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.51-test-solid",
+      "hazard_class": "5.1",
+      "when": {
+        "field": "oxidizing_solid_test_pg",
+        "op": "in",
+        "value": [
+          "I",
+          "II",
+          "III"
+        ]
+      },
+      "then": {
+        "hazard_class": "5.1",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.51.1.8",
+      "basis": "O.1/O.3 试验与标准混合物比较结果",
+      "inputs": [
+        "oxidizing_solid_test_pg"
+      ],
+      "assumptions": [
+        "最终 PG 需由 O.1/O.3 与标准燃烧时间/速率比较确定"
+      ],
+      "requires": [
+        "oxidizing_solid_test_pg"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.51-test-liquid",
+      "hazard_class": "5.1",
+      "when": {
+        "field": "oxidizing_liquid_test_pg",
+        "op": "in",
+        "value": [
+          "I",
+          "II",
+          "III"
+        ]
+      },
+      "then": {
+        "hazard_class": "5.1",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.51.1.10",
+      "basis": "O.2 试验与标准压力上升时间比较结果",
+      "inputs": [
+        "oxidizing_liquid_test_pg"
+      ],
+      "assumptions": [
+        "最终 PG 需由 O.2 与标准压力上升时间比较确定"
+      ],
+      "requires": [
+        "oxidizing_liquid_test_pg"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.52-type",
+      "hazard_class": "5.2",
+      "when": {
+        "field": "organic_peroxide_type",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "5.2",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.52.1.6",
+      "basis": "有机过氧化物类型 A-G（已分类配方见 2.2.52.4）",
+      "inputs": [
+        "organic_peroxide_type"
+      ],
+      "assumptions": [
+        "还需 SADT、控制温度、应急温度；不能仅凭类型自动确定 UN"
+      ],
+      "requires": [
+        "organic_peroxide_type"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.52-sadt",
+      "hazard_class": "5.2",
+      "when": {
+        "field": "sadt_c",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "5.2",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.52.1.7",
+      "basis": "存在 SADT；需按 7.1.7.3.6 推导控制/应急温度并匹配 UN 3101-3120",
+      "inputs": [
+        "sadt_c"
+      ],
+      "assumptions": [],
+      "requires": [
+        "sadt_c"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.61-vapor-I",
+      "hazard_class": "6.1",
+      "when": {
+        "all": [
+          {
+            "field": "inhalation_vapor_lc50_ppmv",
+            "op": "le",
+            "value": 1000
+          },
+          {
+            "field": "vapor_ratio",
+            "op": "ge",
+            "value": 10
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.1",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.61.1.8",
+      "basis": "V/LC50 符合 PG I 蒸气判据",
+      "inputs": [
+        "inhalation_vapor_lc50_ppmv",
+        "vapor_saturated_concentration_ppmv",
+        "vapor_ratio"
+      ],
+      "assumptions": [],
+      "requires": [
+        "inhalation_vapor_lc50_ppmv",
+        "vapor_saturated_concentration_ppmv"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.61-vapor-II",
+      "hazard_class": "6.1",
+      "when": {
+        "all": [
+          {
+            "field": "inhalation_vapor_lc50_ppmv",
+            "op": "le",
+            "value": 3000
+          },
+          {
+            "field": "vapor_ratio",
+            "op": "ge",
+            "value": 1
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.1",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.61.1.8",
+      "basis": "V/LC50 符合 PG II 蒸气判据",
+      "inputs": [
+        "inhalation_vapor_lc50_ppmv",
+        "vapor_saturated_concentration_ppmv",
+        "vapor_ratio"
+      ],
+      "assumptions": [],
+      "requires": [
+        "inhalation_vapor_lc50_ppmv",
+        "vapor_saturated_concentration_ppmv"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.62-catA-human",
+      "hazard_class": "6.2",
+      "when": {
+        "all": [
+          {
+            "field": "infectious_category",
+            "op": "eq",
+            "value": "A"
+          },
+          {
+            "field": "infectious_host",
+            "op": "eq",
+            "value": "human"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.2",
+        "pg": "",
+        "un": "UN 2814",
+        "psn": "INFECTIOUS SUBSTANCE, AFFECTING HUMANS"
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.62.1.4.1",
+      "basis": "Category A 感染人类",
+      "inputs": [
+        "infectious_category",
+        "infectious_host"
+      ],
+      "assumptions": [],
+      "requires": [
+        "infectious_category",
+        "infectious_host"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.62-catA-animal",
+      "hazard_class": "6.2",
+      "when": {
+        "all": [
+          {
+            "field": "infectious_category",
+            "op": "eq",
+            "value": "A"
+          },
+          {
+            "field": "infectious_host",
+            "op": "eq",
+            "value": "animal"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.2",
+        "pg": "",
+        "un": "UN 2900",
+        "psn": "INFECTIOUS SUBSTANCE, AFFECTING ANIMALS ONLY"
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.62.1.4.1",
+      "basis": "Category A 仅感染动物",
+      "inputs": [
+        "infectious_category",
+        "infectious_host"
+      ],
+      "assumptions": [],
+      "requires": [
+        "infectious_category",
+        "infectious_host"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.62-catB",
+      "hazard_class": "6.2",
+      "when": {
+        "field": "infectious_category",
+        "op": "eq",
+        "value": "B"
+      },
+      "then": {
+        "hazard_class": "6.2",
+        "pg": "",
+        "un": "UN 3373",
+        "psn": "BIOLOGICAL SUBSTANCE, CATEGORY B"
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.62.1.4.2",
+      "basis": "Category B",
+      "inputs": [
+        "infectious_category"
+      ],
+      "assumptions": [],
+      "requires": [
+        "infectious_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.62-3549",
+      "hazard_class": "6.2",
+      "when": {
+        "field": "infectious_medical_waste",
+        "op": "truthy"
+      },
+      "then": {
+        "hazard_class": "6.2",
+        "pg": "",
+        "un": "UN 3549",
+        "psn": "MEDICAL WASTE, CATEGORY A, AFFECTING HUMANS, solid or animal only"
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.62.1.4",
+      "basis": "Category A 医疗废物",
+      "inputs": [
+        "infectious_medical_waste"
+      ],
+      "assumptions": [
+        "UN 3549 的固/液和 human/animal 子条目仍需按 ADR 2.2.62 确认"
+      ],
+      "requires": [
+        "infectious_medical_waste"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.7-radionuclide",
+      "hazard_class": "7",
+      "when": {
+        "field": "radionuclide",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "7",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.7.2.2.1",
+      "basis": "存在核素/活度信息",
+      "inputs": [
+        "radionuclide"
+      ],
+      "assumptions": [
+        "还需 A1/A2、活度、包装类型、运输指数和易裂变信息"
+      ],
+      "requires": [
+        "radionuclide"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.7-transport-index",
+      "hazard_class": "7",
+      "when": {
+        "field": "transport_index",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "7",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.7.1.1",
+      "basis": "存在运输指数",
+      "inputs": [
+        "transport_index"
+      ],
+      "assumptions": [],
+      "requires": [
+        "transport_index"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.8-mixture-sum",
+      "hazard_class": "8",
+      "when": {
+        "field": "corrosive_ingredients_pct",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "8",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.8.1.6.3",
+      "basis": "存在腐蚀性成分浓度/搭桥数据；需按 Figure 2.2.8.1.6.3 逐级计算",
+      "inputs": [
+        "corrosive_ingredients_pct"
+      ],
+      "assumptions": [
+        "混合物分层/架桥/1%/5% 步骤尚未固化，不能只凭单一浓度自动给出 PG"
+      ],
+      "requires": [
+        "corrosive_ingredients_pct"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9-mixture",
+      "hazard_class": "9",
+      "when": {
+        "any": [
+          {
+            "field": "aquatic_acute_sum",
+            "op": "exists"
+          },
+          {
+            "field": "aquatic_chronic_sum",
+            "op": "exists"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.10.4",
+      "basis": "存在水生环境混合物加和/浓度数据",
+      "inputs": [
+        "aquatic_acute_sum",
+        "aquatic_chronic_sum"
+      ],
+      "assumptions": [],
+      "requires": [
+        "aquatic_acute_sum",
+        "aquatic_chronic_sum"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9-misc",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "class9_group",
+            "op": "exists"
+          },
+          {
+            "field": "class9_pg",
+            "op": "missing"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.3",
+      "basis": "Class 9 杂项组 M1-M11（Table A 无明确 PG）",
+      "inputs": [
+        "class9_group"
+      ],
+      "assumptions": [
+        "具体 UN 仍需按 Table A 和 2.2.9.3 匹配"
+      ],
+      "requires": [
+        "class9_group"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9-misc-II",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "class9_group",
+            "op": "exists"
+          },
+          {
+            "field": "class9_pg",
+            "op": "eq",
+            "value": "II"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 Table A / 2.2.9.1.15",
+      "basis": "Class 9 杂项组，Table A 指定 PG II",
+      "inputs": [
+        "class9_group",
+        "class9_pg"
+      ],
+      "assumptions": [],
+      "requires": [
+        "class9_group",
+        "class9_pg"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9-misc-III",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "class9_group",
+            "op": "exists"
+          },
+          {
+            "field": "class9_pg",
+            "op": "eq",
+            "value": "III"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 Table A / 2.2.9.1.15",
+      "basis": "Class 9 杂项组，Table A 指定 PG III",
+      "inputs": [
+        "class9_group",
+        "class9_pg"
+      ],
+      "assumptions": [],
+      "requires": [
+        "class9_group",
+        "class9_pg"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_metal-standalone",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_metal"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "standalone"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3090",
+        "psn": "LITHIUM METAL BATTERIES"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂金属电池：standalone",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_metal-contained_in_equipment",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_metal"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "contained_in_equipment"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3091",
+        "psn": "LITHIUM METAL BATTERIES CONTAINED IN EQUIPMENT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂金属电池：contained_in_equipment",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_metal-packed_with_equipment",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_metal"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "packed_with_equipment"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3091",
+        "psn": "LITHIUM METAL BATTERIES PACKED WITH EQUIPMENT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂金属电池：packed_with_equipment",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_metal-installed_in_cargo_transport_unit",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_metal"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "installed_in_cargo_transport_unit"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3536",
+        "psn": "LITHIUM BATTERIES INSTALLED IN CARGO TRANSPORT UNIT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂金属电池：installed_in_cargo_transport_unit",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_ion-standalone",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_ion"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "standalone"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3480",
+        "psn": "LITHIUM ION BATTERIES"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂离子电池：standalone",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_ion-contained_in_equipment",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_ion"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "contained_in_equipment"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3481",
+        "psn": "LITHIUM ION BATTERIES CONTAINED IN EQUIPMENT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂离子电池：contained_in_equipment",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_ion-packed_with_equipment",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_ion"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "packed_with_equipment"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3481",
+        "psn": "LITHIUM ION BATTERIES PACKED WITH EQUIPMENT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂离子电池：packed_with_equipment",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-lithium_ion-installed_in_cargo_transport_unit",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "lithium_ion"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "installed_in_cargo_transport_unit"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3536",
+        "psn": "LITHIUM BATTERIES INSTALLED IN CARGO TRANSPORT UNIT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "锂离子电池：installed_in_cargo_transport_unit",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-sodium_ion-standalone",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "sodium_ion"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "standalone"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3551",
+        "psn": "SODIUM ION BATTERIES"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "钠离子电池：standalone",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-sodium_ion-contained_in_equipment",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "sodium_ion"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "contained_in_equipment"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3552",
+        "psn": "SODIUM ION BATTERIES CONTAINED IN EQUIPMENT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "钠离子电池：contained_in_equipment",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.7-sodium_ion-packed_with_equipment",
+      "hazard_class": "9",
+      "when": {
+        "all": [
+          {
+            "field": "battery_chemistry",
+            "op": "eq",
+            "value": "sodium_ion"
+          },
+          {
+            "field": "battery_configuration",
+            "op": "eq",
+            "value": "packed_with_equipment"
+          },
+          {
+            "field": "battery_38_3_passed",
+            "op": "truthy"
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3552",
+        "psn": "SODIUM ION BATTERIES PACKED WITH EQUIPMENT"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.7",
+      "basis": "钠离子电池：packed_with_equipment",
+      "inputs": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ],
+      "assumptions": [],
+      "requires": [
+        "battery_chemistry",
+        "battery_configuration",
+        "battery_38_3_passed"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.11-gmo",
+      "hazard_class": "9",
+      "when": {
+        "field": "is_gmo",
+        "op": "truthy"
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "UN 3245",
+        "psn": "GENETICALLY MODIFIED MICROORGANISMS or GENETICALLY MODIFIED ORGANISMS"
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.11",
+      "basis": "转基因微生物/生物，需核对非感染性和冷藏变体",
+      "inputs": [
+        "is_gmo"
+      ],
+      "assumptions": [],
+      "requires": [
+        "is_gmo"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9.14-other",
+      "hazard_class": "9",
+      "when": {
+        "field": "class9_description",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.9.1.14",
+      "basis": "Class 9 其他杂项描述",
+      "inputs": [
+        "class9_description"
+      ],
+      "assumptions": [
+        "仍需 Table A 精确条目和特别规定确认"
+      ],
+      "requires": [
+        "class9_description"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.1-test-series",
+      "hazard_class": "1",
+      "when": {
+        "field": "explosive_test_series",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "1",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.1.1.3",
+      "basis": "存在试验系列 1-8 数据",
+      "inputs": [
+        "explosive_test_series"
+      ],
+      "assumptions": [
+        "仍需项别、配装组、主管机关批准和具体 UN 条目"
+      ],
+      "requires": [
+        "explosive_test_series"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.8-mixture-I",
+      "hazard_class": "8",
+      "when": {
+        "field": "class8_mixture_pg",
+        "op": "eq",
+        "value": "I"
+      },
+      "then": {
+        "hazard_class": "8",
+        "pg": "I",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.8.1.6.3",
+      "basis": "不同 PG 腐蚀性成分加权浓度达到 PG I",
+      "inputs": [
+        "class8_mixture_pg"
+      ],
+      "assumptions": [],
+      "requires": [
+        "class8_mixture_pg"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.8-mixture-II",
+      "hazard_class": "8",
+      "when": {
+        "field": "class8_mixture_pg",
+        "op": "eq",
+        "value": "II"
+      },
+      "then": {
+        "hazard_class": "8",
+        "pg": "II",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.8.1.6.3",
+      "basis": "不同 PG 腐蚀性成分加权浓度达到 PG II",
+      "inputs": [
+        "class8_mixture_pg"
+      ],
+      "assumptions": [],
+      "requires": [
+        "class8_mixture_pg"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.8-mixture-III",
+      "hazard_class": "8",
+      "when": {
+        "field": "class8_mixture_pg",
+        "op": "eq",
+        "value": "III"
+      },
+      "then": {
+        "hazard_class": "8",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.8.1.6.3",
+      "basis": "不同 PG 腐蚀性成分加权浓度达到 PG III",
+      "inputs": [
+        "class8_mixture_pg"
+      ],
+      "assumptions": [],
+      "requires": [
+        "class8_mixture_pg"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9-Acute-1",
+      "hazard_class": "9",
+      "when": {
+        "field": "aquatic_mixture_category",
+        "op": "eq",
+        "value": "Acute 1"
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.10.4",
+      "basis": "水生环境混合物加和分类 Acute 1",
+      "inputs": [
+        "aquatic_mixture_category"
+      ],
+      "assumptions": [
+        "Class 9 PG 仍需按 2.2.9.1.15 确认"
+      ],
+      "requires": [
+        "aquatic_mixture_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9-Chronic-1",
+      "hazard_class": "9",
+      "when": {
+        "field": "aquatic_mixture_category",
+        "op": "eq",
+        "value": "Chronic 1"
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.10.4",
+      "basis": "水生环境混合物加和分类 Chronic 1",
+      "inputs": [
+        "aquatic_mixture_category"
+      ],
+      "assumptions": [
+        "Class 9 PG 仍需按 2.2.9.1.15 确认"
+      ],
+      "requires": [
+        "aquatic_mixture_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.9-Chronic-2",
+      "hazard_class": "9",
+      "when": {
+        "field": "aquatic_mixture_category",
+        "op": "eq",
+        "value": "Chronic 2"
+      },
+      "then": {
+        "hazard_class": "9",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.9.1.10.4",
+      "basis": "水生环境混合物加和分类 Chronic 2",
+      "inputs": [
+        "aquatic_mixture_category"
+      ],
+      "assumptions": [
+        "Class 9 PG 仍需按 2.2.9.1.15 确认"
+      ],
+      "requires": [
+        "aquatic_mixture_category"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.1-code",
+      "hazard_class": "1",
+      "when": {
+        "field": "explosive_classification_code",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "1",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.1.1.4 / 2.2.1.1.5 / 2.2.1.1.6",
+      "basis": "存在 Class 1 分类代码（项别+配装组）",
+      "inputs": [
+        "explosive_classification_code"
+      ],
+      "assumptions": [
+        "试验系列 1–8 结果、项别、配装组和具体 UN 仍需主管机关/Manual of Tests 确认"
+      ],
+      "requires": [
+        "explosive_classification_code"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.52-un",
+      "hazard_class": "5.2",
+      "when": {
+        "field": "organic_peroxide_un",
+        "op": "exists"
+      },
+      "then": {
+        "hazard_class": "5.2",
+        "pg": "",
+        "un": "",
+        "psn": ""
+      },
+      "status": "not_determinable",
+      "source": "ADR 2025 2.2.52.4",
+      "basis": "有机过氧化物名称已匹配 UN 3101-3120",
+      "inputs": [
+        "organic_peroxide_un",
+        "organic_peroxide_type"
+      ],
+      "assumptions": [
+        "仍需浓度、稀释剂、水/惰性固体、包装方法和温度控制条件确认"
+      ],
+      "requires": [
+        "organic_peroxide_un"
+      ]
+    },
+    {
+      "rule_id": "ADR-2025-2.2.61-vapor-III",
+      "hazard_class": "6.1",
+      "when": {
+        "all": [
+          {
+            "field": "inhalation_vapor_lc50_ppmv",
+            "op": "le",
+            "value": 5000
+          },
+          {
+            "field": "vapor_ratio",
+            "op": "ge",
+            "value": 0.2
+          }
+        ]
+      },
+      "then": {
+        "hazard_class": "6.1",
+        "pg": "III",
+        "un": "",
+        "psn": ""
+      },
+      "status": "provisional",
+      "source": "ADR 2025 2.2.61.1.8",
+      "basis": "V/LC50 符合 PG III 蒸气判据",
+      "inputs": [
+        "inhalation_vapor_lc50_ppmv",
+        "vapor_saturated_concentration_ppmv",
+        "vapor_ratio"
+      ],
+      "assumptions": [],
+      "requires": [
+        "inhalation_vapor_lc50_ppmv",
+        "vapor_saturated_concentration_ppmv"
+      ]
+    }
+  ]
+}

@@ -4,6 +4,7 @@ from odoo import fields, models
 from odoo.exceptions import UserError
 
 from ..models.supplier_sds import extract_text
+from ..services import access
 
 
 class SupplierSdsImportWizard(models.TransientModel):
@@ -19,10 +20,7 @@ class SupplierSdsImportWizard(models.TransientModel):
 
     def action_import(self):
         self.ensure_one()
-        if not self.env.user.has_group(
-                "chemdoc_studio.group_msds_technician"):
-            raise UserError("Only ChemDoc technicians/administrators may "
-                            "import supplier SDS documents.")
+        access.check_edit(self.env, "supplier_sds")
         if self.upload_file:
             raw = self.upload_file
             raw_bytes = (raw.content if hasattr(raw, "content")

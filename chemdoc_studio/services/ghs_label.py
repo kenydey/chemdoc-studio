@@ -7,7 +7,10 @@ Hard rule (plan 13.1): label content comes ONLY from a *published*
 MSDS. build_label_data refuses anything else, so a label can never
 drift from the SDS that customers receive.
 """
+import re
+
 from . import hp_statements
+from . import ghs_label_scene
 
 # Common label-paper presets: key -> (width_mm, height_mm)
 SIZE_PRESETS = {
@@ -200,3 +203,140 @@ def expand_copies(label_data_list):
     for data in label_data_list or []:
         pages.extend([data] * max(1, int(data.get("copies") or 1)))
     return pages
+
+
+# ---------------------------------------------------------------------------
+# Stage 4: role-based label data for the WYSIWYG scene designer
+# ---------------------------------------------------------------------------
+def _section_rows(sections, number):
+    if isinstance(sections, list) and len(sections) >= number:
+        sec = sections[number - 1] or {}
+        return sec.get("rows") or []
+    if isinstance(sections, dict):
+        sec = sections.get("section%s" % number) or sections.get(str(number)) or {}
+        if isinstance(sec, list):
+            return sec
+        return sec.get("rows") or []
+    return []
+
+
+def _row_value(sections, number, keywords):
+    for row in _section_rows(sections, number):
+        if not isinstance(row, (list, tuple)) or len(row) < 2:
+            continue
+        label = str(row[0] or "").strip().replace("：", "").replace(":", "")
+        if any(k in label for k in keywords):
+            return str(row[1] or "").strip()
+    return ""
+
+
+def _select_hp_lines(label, lang):
+    codes_h = list(label.get("h_codes") or [])
+    codes_p = list(label.get("p_codes") or [])
+
+    def _code(line):
+        m = re.match(r"([HP]\d+[A-Za-z]*)", str(line or ""))
+        return m.group(1) if m else ""
+
+    def _take(codes, for_lang, limit, is_h=True):
+        lines = hp_statements.expand_codes(codes, lang=for_lang)
+        if is_h:
+            lines = sorted(
+                lines, key=lambda x: (ghs_label_scene.H_CODE_SEVERITY.get(
+                    _code(x), 0), _code(x)), reverse=True)
+        else:
+            lines = sorted(lines, key=lambda x: (len(x), x))
+        return lines[:limit]
+
+    if lang == "en_US":
+        h = _take(codes_h, "en_US", 5, True)
+        p = _take(codes_p, "en_US", 5, False)
+    elif lang == "bilingual":
+        h = _take(codes_h, "zh_CN", 5, True) + _take(codes_h, "en_US", 5, True)
+        p = _take(codes_p, "zh_CN", 5, False) + _take(codes_p, "en_US", 5, False)
+    else:
+        h = _take(codes_h, "zh_CN", 5, True)
+        p = _take(codes_p, "zh_CN", 5, False)
+    return h, p
+
+
+def build_label_roles(product, msds, template=None, lot=None, company=None,
+                      manual=None):
+    """Return role -> text values for the scene label designer.
+
+    product: {name, cas_number, net_content, qr_content}
+    msds: {state, version, lang, classification, sections, components}
+    template: {lang, layout, ...}
+    lot: {name, production_date}
+    company: {name, address, phone, email, emergency_phone}
+    manual: {net_weight, gross_weight, production_date, production_batch,
+             shelf_life, net_content}
+    """
+    template = template or {}
+    product = product or {}
+    msds = msds or {}
+    manual = manual or {}
+    lot = lot or {}
+    company = company or {}
+    lang = template.get("lang") or "zh_CN"
+    classification = msds.get("classification") or {}
+    label = classification.get("label") or {}
+    signal_zh = label.get("signal_word") or ""
+    signal_en = SIGNAL_EN.get(signal_zh, "")
+    if lang == "en_US":
+        signal = signal_en
+    elif lang == "bilingual":
+        signal = ("%s / %s" % (signal_zh, signal_en)).strip(" /")
+    else:
+        signal = signal_zh
+    h_lines, p_lines = _select_hp_lines(label, lang)
+    sections = msds.get("sections") or []
+    storage = _row_value(sections, 7, ("储存",))
+    disposal = _row_value(sections, 13, ("废弃处置前应参阅法规", "废弃"))
+    supplier_lines = [str(x).strip() for x in (
+        company.get("name"), company.get("address"), company.get("phone"),
+        company.get("email")) if str(x or "").strip()]
+    components = []
+    for comp in msds.get("components") or []:
+        name = (comp.get("name_en") if lang == "en_US"
+                else comp.get("name_zh")) or comp.get("name") or ""
+        conc = comp.get("percent") or comp.get("concentration") or ""
+        try:
+            conc_txt = ("%g%%" % float(conc)) if str(conc).strip() else ""
+        except (TypeError, ValueError):
+            conc_txt = str(conc)
+        if name:
+            components.append("%s %s" % (name, conc_txt))
+    ingredient_info = "  ".join(components[:5])
+    batch = (manual.get("production_batch") or lot.get("name") or "")
+    prod_date = (manual.get("production_date")
+                 or lot.get("production_date") or "")
+    net_content = (manual.get("net_content")
+                   or product.get("net_content") or "")
+    qr_content = (product.get("qr_content") or
+                  "product:%s;msds:v%s;batch:%s;date:%s" % (
+                      product.get("name") or product.get("default_code") or "",
+                      msds.get("version") or "", batch, prod_date))
+    pictograms = list(label.get("pictograms") or [])
+    roles = {
+        "product_name": product.get("name") or "",
+        "cas_number": product.get("cas_number") or "",
+        "signal_word": signal,
+        "h_statement": "\n".join(h_lines),
+        "p_statement": "\n".join(p_lines),
+        "storage": storage or "",
+        "disposal": disposal or "",
+        "supplier_info": "\n".join(supplier_lines),
+        "ingredient_info": ingredient_info,
+        "net_weight": manual.get("net_weight") or "",
+        "gross_weight": manual.get("gross_weight") or "",
+        "production_date": str(prod_date or ""),
+        "production_batch": batch,
+        "shelf_life": manual.get("shelf_life") or "",
+        "net_content": str(net_content or ""),
+        "qr_content": qr_content,
+        "pictograms": pictograms,
+        "msds_version": msds.get("version"),
+        "classification_text": "；".join(label.get("classification_texts") or []),
+    }
+    return roles

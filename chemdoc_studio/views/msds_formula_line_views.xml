@@ -8,9 +8,16 @@
                 <field name="sequence" widget="handle"/>
                 <field name="product_tmpl_id"/>
                 <field name="raw_product_id"/>
-                <field name="substance_id"/>
-                <field name="cas_number" readonly="1"/>
+                <field name="substance_name_zh" readonly="1"/>
+                <field name="substance_name_en" readonly="1"/>
+                <field name="cas_number"/>
                 <field name="percent"/>
+                <field name="hazard_status" readonly="1" widget="badge"
+                       decoration-success="hazard_status == 'non_hazardous'"
+                       decoration-danger="hazard_status == 'hazardous'"
+                       decoration-warning="hazard_status == 'unknown'"/>
+                <field name="hazard_reason" readonly="1" optional="hide"/>
+                <field name="substance_id"/>
                 <field name="function"/>
             </list>
         </field>
@@ -24,19 +31,47 @@
                     <group>
                         <field name="product_tmpl_id"/>
                         <field name="raw_product_id"/>
-                        <field name="substance_id"/>
-                        <field name="cas_number" readonly="1"/>
+                        <field name="cas_number"/>
+                        <field name="substance_name_zh" readonly="1"/>
+                        <field name="substance_name_en" readonly="1"/>
                         <field name="percent"/>
+                        <field name="hazard_status" readonly="1"/>
+                        <field name="hazard_reason" readonly="1"/>
+                        <field name="substance_id"/>
                         <field name="function"/>
                     </group>
                 </sheet>
             </form>
         </field>
     </record>
+    <record id="view_msds_formula_line_search" model="ir.ui.view">
+        <field name="name">msds.formula.line.search</field>
+        <field name="model">msds.formula.line</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_tmpl_id"/>
+                <field name="raw_product_id"/>
+                <field name="substance_name_zh"/>
+                <field name="substance_name_en"/>
+                <field name="cas_number"/>
+                <field name="substance_id"/>
+                <filter name="hazardous" string="危险化学品"
+                        domain="[('hazard_status','=','hazardous')]"/>
+                <filter name="non_hazardous" string="非危化学品"
+                        domain="[('hazard_status','=','non_hazardous')]"/>
+                <filter name="unknown_hazard" string="未知"
+                        domain="[('hazard_status','=','unknown')]"/>
+            </search>
+        </field>
+    </record>
     <record id="action_msds_formula_line" model="ir.actions.act_window">
-        <field name="name">Formula Lines</field>
+        <field name="name">配方行</field>
         <field name="res_model">msds.formula.line</field>
         <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_msds_formula_line_search"/>
+        <field name="help" type="html">
+            <p class="o_view_nocontent_smiling_face">还没有配方行</p>
+            <p>在列表中选择成品、原料产品或输入 CAS 号，系统会自动匹配化学物质并带出中文名称、英文名称和 CAS 号。</p>
+        </field>
     </record>
-
 </odoo>

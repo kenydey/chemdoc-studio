@@ -1,0 +1,96 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_chemdoc_formula_version_list" model="ir.ui.view">
+        <field name="name">chemdoc.formula.version.list</field>
+        <field name="model">chemdoc.formula.version</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="product_tmpl_id"/>
+                <field name="version"/>
+                <field name="revision_date"/>
+                <field name="is_current" widget="boolean"/>
+                <field name="line_count"/>
+                <field name="source"/>
+                <field name="change_note"/>
+                <field name="created_by"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_chemdoc_formula_version_form" model="ir.ui.view">
+        <field name="name">chemdoc.formula.version.form</field>
+        <field name="model">chemdoc.formula.version</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_msds" type="object"
+                            string="查看关联 MSDS" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <div class="oe_title">
+                        <h1><field name="name"/></h1>
+                    </div>
+                    <group>
+                        <group>
+                            <field name="product_tmpl_id" readonly="1"/>
+                            <field name="version" readonly="1"/>
+                            <field name="revision_date" readonly="1"/>
+                            <field name="is_current" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="source" readonly="1"/>
+                            <field name="created_by" readonly="1"/>
+                            <field name="formula_fingerprint" readonly="1"/>
+                            <field name="msds_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="修订说明">
+                        <field name="change_note" readonly="1"/>
+                        <field name="process_note" readonly="1"/>
+                    </group>
+                    <notebook>
+                        <page string="配方快照" name="lines">
+                            <field name="line_ids" readonly="1">
+                                <list>
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="raw_product_id"/>
+                                    <field name="substance_name_zh"/>
+                                    <field name="substance_name_en"/>
+                                    <field name="cas_number"/>
+                                    <field name="percent"/>
+                                    <field name="function"/>
+                                    <field name="hazard_status" widget="badge"/>
+                                    <field name="hazard_reason"/>
+                                </list>
+                            </field>
+                        </page>
+                        <page string="实测数据快照" name="measured">
+                            <field name="measured_snapshot_json" readonly="1"/>
+                        </page>
+                    </notebook>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="view_chemdoc_formula_version_search" model="ir.ui.view">
+        <field name="name">chemdoc.formula.version.search</field>
+        <field name="model">chemdoc.formula.version</field>
+        <field name="arch" type="xml">
+            <search>
+                <field name="product_tmpl_id"/>
+                <field name="change_note"/>
+                <filter name="manual" string="手动保存" domain="[('source','=','manual')]"/>
+                <filter name="auto" string="自动快照" domain="[('source','=','msds_auto')]"/>
+                <group>
+                    <filter name="group_product" string="产品" context="{'group_by':'product_tmpl_id'}"/>
+                    <filter name="group_revision" string="修订日期" context="{'group_by':'revision_date'}"/>
+                </group>
+            </search>
+        </field>
+    </record>
+    <record id="action_chemdoc_formula_version" model="ir.actions.act_window">
+        <field name="name">配方版本</field>
+        <field name="res_model">chemdoc.formula.version</field>
+        <field name="view_mode">list,form</field>
+        <field name="search_view_id" ref="view_chemdoc_formula_version_search"/>
+    </record>
+</odoo>

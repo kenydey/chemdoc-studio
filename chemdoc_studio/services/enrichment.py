@@ -8,19 +8,40 @@ mixture is only asserted when components agree on a UN entry or one
 component is (near-)pure; otherwise component entries are listed and
 the mixture entry is marked 待确认 for human determination.
 """
-from . import retrieval_data
+from . import oel_conflicts, retrieval_data
 
 PENDING = "待确认"
 
 
-def enrich_components(components, assessment):
+MODE_LABELS = {
+    "all": "全部运输方式",
+    "road": "公路（ADR）",
+    "rail": "铁路（JTT617 / GB 12268）",
+    "sea": "海运（IMDG）",
+    "air": "航空（IATA）",
+}
+MODE_FILTER = {
+    "road": {"ADR"},
+    "rail": {"JTT617", "GB12268"},
+    "sea": {"IMDG"},
+    "air": set(),
+}
+
+
+def enrich_components(components, assessment, options=None):
     """components: [{name_zh, name_en, cas, percent, ghs: {...}}]
     assessment: classification dict (label/hazards/...).
     Returns dict merged into assessment for msds_sections:
     {oel_rows, exposure_rows, acute_toxicity, ecotoxicity, transport,
      pending_items}
     """
+    options = options or {}
+    oel_mode = options.get("oel_source_mode") or "all"
+    oel_custom = options.get("oel_custom_sources") or ""
+    transport_mode = options.get("transport_mode") or "all"
     oel_lines, exposure_lines, pending = [], [], []
+    oel_conflict_lines = []
+    oel_table_rows, exposure_table_rows = [], []
     acute_lines, eco_lines = [], []
     for comp in components or []:
         name = comp.get("name_zh") or comp.get("name_en") or PENDING
@@ -28,9 +49,18 @@ def enrich_components(components, assessment):
         if not cas:
             pending.append("%s：无 CAS 号，OEL/DNEL/PNEC 无法检索" % name)
             continue
-        oel = retrieval_data.oel_for_cas(cas)
+        oel_all = retrieval_data.oel_for_cas(cas)
+        oel = retrieval_data.filter_oel_rows(
+            oel_all, mode=oel_mode, custom=oel_custom)
         if oel:
             oel_lines.extend(retrieval_data.format_oel_rows(name, cas, oel))
+            oel_table_rows.extend(
+                retrieval_data.format_oel_table_rows(name, cas, oel))
+            for note in oel_conflicts.conflict_notes(cas, oel):
+                oel_conflict_lines.append("%s：%s" % (name, note))
+        elif oel_all:
+            pending.append("%s（CAS %s）：OEL 数据存在，但被来源筛选条件排除，"
+                           "第 8 部分无记录" % (name, cas))
         else:
             pending.append("%s（CAS %s）：随包 OEL 数据集无记录，"
                            "第 8 部分待确认" % (name, cas))
@@ -38,6 +68,9 @@ def enrich_components(components, assessment):
         if exposure:
             exposure_lines.extend(
                 retrieval_data.format_exposure_rows(name, cas, exposure))
+            exposure_table_rows.extend(
+                retrieval_data.format_exposure_table_rows(
+                    name, cas, exposure))
         ghs = comp.get("ghs") or {}
         for key, label in (("ld50_oral", "急性经口 LD50"),
                            ("ld50_dermal", "急性经皮 LD50"),
@@ -58,11 +91,18 @@ def enrich_components(components, assessment):
             if m:
                 eco_lines.append("%s（CAS %s）M 因子（由 EC50 推定）：%s"
                                  % (name, cas, m))
-    transport, transport_pending = _transport(components, assessment)
+    if options.get("transport_engine") == "new":
+        transport, transport_pending = {}, []
+    else:
+        transport, transport_pending = _transport(
+            components, assessment, transport_mode=transport_mode)
     pending.extend(transport_pending)
     return {
         "oel_rows": [{"text": line} for line in oel_lines],
         "exposure_rows": [{"text": line} for line in exposure_lines],
+        "oel_table_rows": oel_table_rows,
+        "exposure_table_rows": exposure_table_rows,
+        "oel_conflict_notes": oel_conflict_lines,
         "acute_toxicity": {"成分急性毒性": "\n".join(acute_lines)}
         if acute_lines else {},
         "ecotoxicity": {"成分生态毒性": "\n".join(eco_lines)}
@@ -78,7 +118,7 @@ def _component_un(comp):
     return un.zfill(4) if un.isdigit() else ""
 
 
-def _transport(components, assessment):
+def _transport(components, assessment, transport_mode="all"):
     label = (assessment or {}).get("label") or {}
     classifications = label.get("classifications") or []
     aquatic = any("Aquatic" in c for c in classifications)
@@ -87,9 +127,25 @@ def _transport(components, assessment):
         un = _component_un(comp)
         if un:
             uns.setdefault(un, []).append(comp)
+    if transport_mode and transport_mode != "all" and not uns and classifications:
+        mode_label = MODE_LABELS.get(transport_mode, MODE_LABELS["all"])
+        return ({"notes": "所选运输方式：%s 无随包条目数据，运输分类待人工判定"
+                          % mode_label},
+                ["运输方式：%s 无随包运输条目，第 14 部分待人工判定"
+                 % mode_label])
     if len(uns) == 1:
         un = next(iter(uns))
         rows = retrieval_data.transport_for_un(un)
+        mode_rows = rows
+        mode_label = MODE_LABELS.get(transport_mode, MODE_LABELS["all"])
+        if transport_mode and transport_mode != "all":
+            allowed = MODE_FILTER.get(transport_mode, set())
+            mode_rows = [r for r in rows if r["mode"] in allowed]
+            if not mode_rows:
+                return ({"notes": "所选运输方式：%s 无随包条目数据，运输分类待人工判定"
+                                  % mode_label},
+                        ["运输方式：%s 无随包运输条目，第 14 部分待人工判定"
+                         % mode_label])
         gb = [r for r in rows if r["mode"] == "GB12268"]
         imdg = [r for r in rows if r["mode"] == "IMDG"]
         adr = [r for r in rows if r["mode"] == "ADR"]
@@ -99,6 +155,8 @@ def _transport(components, assessment):
             "%s：%s 类，包装类别 %s" % (r["mode"], r["hazard_class"],
                                          r["packing_group"] or "-")
             for r in (gb[:1] + adr[:1] + imdg[:1]))
+        if transport_mode and transport_mode != "all":
+            modes = "运输方式：%s；%s" % (mode_label, modes)
         return {
             "un_number": "UN" + un,
             "shipping_name": base.get("name_cn") or base.get("name_en"),

@@ -4,11 +4,11 @@
         <field name="name">ChemDoc MSDS A4</field>
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">35</field>
+        <field name="margin_top">36</field>
         <field name="margin_bottom">20</field>
         <field name="margin_left">15</field>
         <field name="margin_right">15</field>
-        <field name="header_spacing">30</field>
+        <field name="header_spacing">4</field>
         <field name="dpi">110</field>
     </record>
 
@@ -25,65 +25,220 @@
     <template id="report_msds_document">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="chemdoc_studio.report_msds_page"/>
+                <t t-set="o" t-value="doc"/>
+                <t t-call="chemdoc_studio.report_msds_layout">
+                    <t t-call="chemdoc_studio.report_msds_page"/>
+                </t>
             </t>
         </t>
     </template>
 
-    <template id="report_msds_page">
-        <t t-call="web.external_layout">
-            <div class="page" style="font-family: 'Noto Sans CJK SC', sans-serif; font-size: 12px;">
-                <h2 style="text-align:center;">
-                    <t t-if="doc.lang == 'en_US'">Safety Data Sheet</t>
-                    <t t-else="">化学品安全技术说明书</t>
-                </h2>
-                <p style="text-align:center;">
-                    <span t-esc="doc.product_tmpl_id.name"/>
-                    · <t t-if="doc.lang == 'en_US'">Version</t>
-                      <t t-else="">版本</t> v<span t-esc="doc.version"/>
-                    <t t-if="doc.state != 'published'">
-                        · <strong>
-                            <t t-if="doc.lang == 'en_US'">Draft / Unpublished</t>
-                            <t t-else="">草稿/未发布</t>
-                            (<span t-esc="doc.state"/>)</strong>
-                    </t>
-                </p>
-                <t t-foreach="doc.get_sections()" t-as="section">
-                    <h4 style="background:#e8e8e8; padding:4px;">
-                        <span t-esc="section['number']"/>.
-                        <span t-esc="section['title']"/>
-                    </h4>
-                    <table class="table table-sm table-bordered">
-                        <t t-foreach="section['rows']" t-as="row">
-                            <tr>
-                                <t t-foreach="row" t-as="cell">
-                                    <td t-att-style="'width:28%; font-weight:bold;' if cell_index == 0 and len(row) == 2 else ''">
-                                        <span t-esc="cell"
-                                              style="white-space: pre-line;"/>
-                                    </td>
-                                </t>
-                            </tr>
-                        </t>
-                    </table>
-                </t>
-                <p style="margin-top:24px;">
-                    <t t-if="doc.lang == 'en_US'">Prepared / Approved (seal):</t>
-                    <t t-else="">编制/审核签章：</t>
-                    <t t-if="doc.company_id.chemdoc_seal_image">
-                        <img t-att-src="image_data_uri(doc.company_id.chemdoc_seal_image)"
-                             style="max-height:80px;"/>
-                    </t>
-                    <t t-else="">____________________</t>
-                    <t t-if="doc.lang == 'en_US'">Date:</t>
-                    <t t-else="">日期：</t>
-                    <span t-esc="doc.approved_date or ''"/>
-                </p>
-                <p style="font-size:10px; color:#666;">
-                    <t t-if="doc.lang == 'en_US'">Sign-off fingerprint:</t>
-                    <t t-else="">指纹（签核）:</t>
-                    <span t-esc="doc.fingerprint or ''"/>
-                </p>
+    <template id="report_msds_layout">
+        <t t-set="company" t-value="doc.company_id"/>
+        <div class="article chemdoc-article"
+             t-att-data-oe-model="doc._name"
+             t-att-data-oe-id="doc.id">
+            <div class="header chemdoc-header"
+                 style="height: 17mm; max-height: 17mm; overflow: hidden; padding: 0; margin: 0;">
+                <table style="width:100%; border:none; border-collapse:collapse;">
+                    <tr>
+                        <td style="border:none; vertical-align:top; font-size:9pt; line-height:1.35; padding:0; width:80%;">
+                            <div>品名：<span t-out="doc.product_tmpl_id.name"/></div>
+                            <div>修订日期：<span t-out="doc.get_revision_date()"/></div>
+                        </td>
+                        <td style="border:none; text-align:right; vertical-align:top; padding:0; width:20%;">
+                            <img t-if="doc.company_id.logo"
+                                 t-att-src="image_data_uri(doc.company_id.logo)"
+                                 height="40"
+                                 style="height: 40px; width: auto; max-width: 90px;"/>
+                        </td>
+                    </tr>
+                </table>
             </div>
-        </t>
+            <div class="footer chemdoc-footer" style="font-size:9pt; text-align:center;">
+                第 <span class="page"/> 页
+            </div>
+            <div class="page chemdoc-page">
+                <t t-out="0"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_msds_page">
+        <style>
+            .chemdoc-content { font-family: 'Noto Sans CJK SC', 'SimSun', sans-serif; font-size: 10pt; color: #000; line-height: 1.45; }
+            .chemdoc-title { text-align: center; font-size: 18pt; font-weight: bold; margin: 0 0 10px 0; }
+            .chemdoc-section-title { background: #e0e0e0; font-weight: bold; font-size: 12pt; padding: 4px 6px; margin: 12px 0 6px 0; page-break-after: avoid; }
+            .chemdoc-table { width: 100%; border-collapse: collapse; margin: 0 0 6px 0; table-layout: fixed; }
+            .chemdoc-table td, .chemdoc-table th { border: 0.5pt solid #cfcfcf; padding: 5px 6px; vertical-align: top; font-size: 10pt; word-wrap: break-word; }
+            .chemdoc-table thead th { background: #e0e0e0; font-weight: bold; text-align: left; }
+            .chemdoc-two-col td.chemdoc-label { width: 28%; background: #f8f9fa; font-weight: bold; }
+            .chemdoc-two-col tr:nth-child(even) td.chemdoc-value { background: #fbfbfb; }
+            .chemdoc-table tr { page-break-inside: auto; }
+            .chemdoc-cell-pre { white-space: pre-line; }
+            .chemdoc-footer-table { margin-top: 10px; }
+        </style>
+        <div class="chemdoc-content">
+            <h1 class="chemdoc-title">
+                <t t-if="doc.lang == 'en_US'">Safety Data Sheet</t>
+                <t t-else="">安全技术说明书</t>
+            </h1>
+            <t t-foreach="doc.get_sections()" t-as="section">
+                <div class="chemdoc-section">
+                    <div class="chemdoc-section-title">
+                        <t t-if="doc.lang == 'en_US'">Section <t t-out="section['number']"/></t>
+                        <t t-else="">第<t t-out="section['number']"/>部分</t>
+                        <t t-out="section['title']"/>
+                    </div>
+                    <t t-foreach="section.get('blocks') or [{'type': 'rows', 'rows': section['rows']}]" t-as="block">
+                        <t t-if="block.get('type') == 'rows'">
+                            <table class="chemdoc-table chemdoc-two-col">
+                                <tbody>
+                                    <tr t-foreach="block.get('rows') or []" t-as="row">
+                                        <td class="chemdoc-label"><t t-out="row[0]"/></td>
+                                        <td class="chemdoc-value">
+                                            <t t-if="section['number'] == 2 and row[0] in ('象形图', 'Pictograms')">
+                                                <t t-if="row[1] and row[1] not in ('无', 'None')">
+                                                    <span t-out="row[1]"/>
+                                                    <div t-if="section.get('pictograms')" style="margin-top:4px;">
+                                                        <img t-foreach="section.get('pictograms') or []" t-as="pic"
+                                                             t-att-src="'/chemdoc_studio/static/src/img/pictograms/%s.png' % pic"
+                                                             t-att-alt="pic"
+                                                             style="height: 38px; margin-right: 6px;"/>
+                                                    </div>
+                                                </t>
+                                                <t t-else="">无</t>
+                                            </t>
+                                            <t t-else="">
+                                                <span class="chemdoc-cell-pre" t-out="row[1]"/>
+                                            </t>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-elif="block.get('type') == 'composition'">
+                            <div style="page-break-inside: avoid;">
+                            <t t-set="comp_rows" t-value="(block.get('all_rows') or block.get('rows')) if doc.show_all_components else block.get('rows')"/>
+                            <table class="chemdoc-table chemdoc-two-col">
+                                <tbody>
+                                    <tr>
+                                        <td class="chemdoc-label">化学品类型</td>
+                                        <td><t t-out="block.get('chemical_type')"/></td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            <table class="chemdoc-table chemdoc-comp-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:55%;"><t t-if="doc.show_all_components">全部组分</t><t t-else="">危险组分</t></th>
+                                        <th style="width:20%;">CAS 登记号</th>
+                                        <th style="width:25%;">浓度（%）或浓度范围</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="comp_rows or []" t-as="comp">
+                                        <td>
+                                            <t t-if="doc.lang == 'en_US'">
+                                                <t t-out="comp.get('name_en') or comp.get('name')"/>
+                                            </t>
+                                            <t t-else=""><t t-out="comp.get('name')"/></t>
+                                        </td>
+                                        <td><t t-out="comp.get('cas')"/></td>
+                                        <td><t t-out="comp.get('concentration')"/></td>
+                                    </tr>
+                                    <tr t-if="not comp_rows">
+                                        <td colspan="3">无资料</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                            </div>
+                        </t>
+                        <t t-elif="block.get('type') == 'oel'">
+                            <table class="chemdoc-table chemdoc-oel-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:24%;">组分名称</th>
+                                        <th style="width:16%;">CAS-No.</th>
+                                        <th style="width:18%;">限值</th>
+                                        <th style="width:14%;">类型</th>
+                                        <th style="width:28%;">备注</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="block.get('rows') or []" t-as="oel">
+                                        <td><t t-out="oel.get('component')"/></td>
+                                        <td><t t-out="oel.get('cas')"/></td>
+                                        <td><t t-out="oel.get('limit')"/></td>
+                                        <td><t t-out="oel.get('type')"/></td>
+                                        <td><t t-out="oel.get('note')"/></td>
+                                    </tr>
+                                    <tr t-if="not block.get('rows')">
+                                        <td colspan="5">无资料 / 待确认</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                        <t t-elif="block.get('type') == 'exposure'">
+                            <table class="chemdoc-table chemdoc-exposure-table">
+                                <thead>
+                                    <tr>
+                                        <th style="width:22%;">组分名称</th>
+                                        <th style="width:14%;">CAS-No.</th>
+                                        <th style="width:10%;">类型</th>
+                                        <th style="width:22%;">终点</th>
+                                        <th style="width:14%;">数值</th>
+                                        <th style="width:18%;">来源</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    <tr t-foreach="block.get('rows') or []" t-as="exp">
+                                        <td><t t-out="exp.get('component')"/></td>
+                                        <td><t t-out="exp.get('cas')"/></td>
+                                        <td><t t-out="exp.get('kind')"/></td>
+                                        <td><t t-out="exp.get('detail')"/></td>
+                                        <td><t t-out="exp.get('value')"/></td>
+                                        <td><t t-out="exp.get('source')"/></td>
+                                    </tr>
+                                    <tr t-if="not block.get('rows')">
+                                        <td colspan="6">无资料 / 待确认</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </t>
+                    </t>
+                </div>
+            </t>
+
+            <table class="chemdoc-table chemdoc-two-col chemdoc-footer-table">
+                <tbody>
+                    <tr>
+                        <td class="chemdoc-label">
+                            <t t-if="doc.lang == 'en_US'">Prepared / Approved (seal)</t>
+                            <t t-else="">编制/审核签章</t>
+                        </td>
+                        <td>
+                            <t t-if="doc.company_id.chemdoc_seal_image">
+                                <img t-att-src="image_data_uri(doc.company_id.chemdoc_seal_image)"
+                                     style="max-height:70px;"/>
+                            </t>
+                            <t t-else="">____________________</t>
+                            <span t-if="doc.lang != 'en_US'">　日期：</span>
+                            <span t-if="doc.lang == 'en_US'"> Date: </span>
+                            <span t-out="(doc.approved_date.strftime('%Y-%m-%d') if doc.approved_date else '')"/>
+                        </td>
+                    </tr>
+                    <tr>
+                        <td class="chemdoc-label">
+                            <t t-if="doc.lang == 'en_US'">Sign-off fingerprint</t>
+                            <t t-else="">签核指纹</t>
+                        </td>
+                        <td style="font-size:8pt; color:#555;">
+                            <span t-out="doc.fingerprint or ''"/>
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </template>
 </odoo>

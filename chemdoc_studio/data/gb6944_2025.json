@@ -1,0 +1,714 @@
+{
+  "meta": {
+    "standard": "GB 6944-2025",
+    "title": "危险货物分类和品名编号",
+    "source": "documents/GB6944-2025.pdf",
+    "note": "类别/项别、包装类别与危险性先后顺序通用规则；完整 UN 条目见 gb12268_2025.json。",
+    "precedence_table_source": "documents/GB6944-2025.pdf 第4.3.1条 表1（MinerU precision 解析）"
+  },
+  "classes": [
+    {
+      "class": "1",
+      "name": "爆炸品",
+      "divisions": [
+        {
+          "division": "1.1",
+          "name": "有整体爆炸危险的物质和物品"
+        },
+        {
+          "division": "1.2",
+          "name": "有迸射危险但无整体爆炸危险的物质和物品"
+        },
+        {
+          "division": "1.3",
+          "name": "有燃烧危险并有局部爆炸危险或局部迸射危险或兼有这两种危险，但无整体爆炸危险的物质和物品"
+        },
+        {
+          "division": "1.4",
+          "name": "不呈现重大危险的物质和物品"
+        },
+        {
+          "division": "1.5",
+          "name": "有整体爆炸危险的非常不敏感物质"
+        },
+        {
+          "division": "1.6",
+          "name": "无整体爆炸危险的极端不敏感物质"
+        }
+      ],
+      "compatibility_groups": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E",
+        "F",
+        "G",
+        "H",
+        "J",
+        "K",
+        "L",
+        "N",
+        "S"
+      ],
+      "packing_groups": []
+    },
+    {
+      "class": "2",
+      "name": "气体",
+      "divisions": [
+        {
+          "division": "2.1",
+          "name": "易燃气体"
+        },
+        {
+          "division": "2.2",
+          "name": "非易燃无毒气体"
+        },
+        {
+          "division": "2.3",
+          "name": "毒性气体"
+        }
+      ],
+      "packing_groups": []
+    },
+    {
+      "class": "3",
+      "name": "易燃液体",
+      "divisions": [],
+      "packing_groups": [
+        "I",
+        "II",
+        "III"
+      ]
+    },
+    {
+      "class": "4",
+      "name": "易燃固体、易于自燃的物质、遇水放出易燃气体的物质",
+      "divisions": [
+        {
+          "division": "4.1",
+          "name": "易燃固体、自反应物质、固态退敏爆炸品和聚合性物质"
+        },
+        {
+          "division": "4.2",
+          "name": "易于自燃的物质"
+        },
+        {
+          "division": "4.3",
+          "name": "遇水放出易燃气体的物质"
+        }
+      ],
+      "packing_groups": [
+        "I",
+        "II",
+        "III"
+      ]
+    },
+    {
+      "class": "5",
+      "name": "氧化性物质和有机过氧化物",
+      "divisions": [
+        {
+          "division": "5.1",
+          "name": "氧化性物质"
+        },
+        {
+          "division": "5.2",
+          "name": "有机过氧化物"
+        }
+      ],
+      "packing_groups": [
+        "I",
+        "II",
+        "III"
+      ]
+    },
+    {
+      "class": "6",
+      "name": "毒性物质和感染性物质",
+      "divisions": [
+        {
+          "division": "6.1",
+          "name": "毒性物质"
+        },
+        {
+          "division": "6.2",
+          "name": "感染性物质"
+        }
+      ],
+      "packing_groups": [
+        "I",
+        "II",
+        "III"
+      ]
+    },
+    {
+      "class": "7",
+      "name": "放射性物品",
+      "divisions": [],
+      "packing_groups": []
+    },
+    {
+      "class": "8",
+      "name": "腐蚀性物质",
+      "divisions": [],
+      "packing_groups": [
+        "I",
+        "II",
+        "III"
+      ]
+    },
+    {
+      "class": "9",
+      "name": "杂项危险物质和物品，包括危害环境物质",
+      "divisions": [],
+      "packing_groups": []
+    }
+  ],
+  "packing_groups": [
+    {
+      "pg": "I",
+      "name": "具有高度危险性的物质"
+    },
+    {
+      "pg": "II",
+      "name": "具有中等危险性的物质"
+    },
+    {
+      "pg": "III",
+      "name": "具有轻度危险性的物质"
+    }
+  ],
+  "packing_group_exceptions": [
+    "第1类、第2类、第7类、5.2项和6.2项物质，以及4.1项自反应物质，不按包装类别I/II/III划分。"
+  ],
+  "precedence": {
+    "general": [
+      "GB 6944-2025 表1规定不同危险性组合时的主危险性与次要危险性先后顺序。",
+      "4.3.2：名称未列入危险货物品名表且具有多种危险性的货物，最严格包装类别优先于其他包装类别。",
+      "4.3.3：第1类、第2类、第3类液态退敏爆炸品、4.1项自反应物质和固态退敏爆炸品、4.2项发火物质、5.2项物质、具有包装类别I吸入毒性的6.1项物质、6.2项物质、第7类物品的危险性总是优先，未列入表1。",
+      "4.3.4：具有其他危险性质的放射性物品划入第7类并确认次要危险性（例外包装件中的放射性物品除外）。",
+      "4.3.5：多种危险性的气体和气体混合物，2.3项优先于所有其他项；2.1项优先于2.2项。"
+    ],
+    "always_priority": [
+      "第1类物质和物品",
+      "第2类气体",
+      "第3类液态退敏爆炸品",
+      "4.1项自反应物质和固态退敏爆炸品",
+      "4.2项发火物质",
+      "5.2项物质",
+      "具有包装类别I吸入毒性的6.1项物质",
+      "6.2项物质",
+      "第7类物品"
+    ],
+    "gas_priority": [
+      "2.3 > 所有其他项",
+      "2.1 > 2.2"
+    ],
+    "table_html": "<table><tr><td rowspan=\"3\" colspan=\"3\">类或项和包装类别</td><td rowspan=\"3\">4.2</td><td rowspan=\"3\">4.3</td><td colspan=\"3\">5.1</td><td colspan=\"4\">6.1</td><td colspan=\"6\">8</td></tr><tr><td rowspan=\"2\">I</td><td rowspan=\"2\">II</td><td rowspan=\"2\">III</td><td colspan=\"2\">I</td><td rowspan=\"2\">II</td><td rowspan=\"2\">III</td><td colspan=\"2\">I</td><td colspan=\"2\">II</td><td colspan=\"2\">III</td></tr><tr><td>经皮</td><td>经口</td><td>液体</td><td>固体</td><td>液体</td><td>固体</td><td>液体</td><td>固体</td></tr><tr><td rowspan=\"3\">3</td><td colspan=\"2\"> $I^a$ </td><td></td><td>4.3</td><td></td><td></td><td></td><td>3</td><td>3</td><td>3</td><td>3</td><td>3</td><td>-</td><td>3</td><td>-</td><td>3</td><td>-</td></tr><tr><td colspan=\"2\"> $II^a$ </td><td></td><td>4.3</td><td></td><td></td><td></td><td>3</td><td>3</td><td>3</td><td>3</td><td>8</td><td>-</td><td>3</td><td>-</td><td>3</td><td>-</td></tr><tr><td colspan=\"2\"> $III^a$ </td><td></td><td>4.3</td><td></td><td></td><td></td><td>6.1</td><td>6.1</td><td>6.1</td><td> $3^b$ </td><td>8</td><td>-</td><td>8</td><td>-</td><td>3</td><td>-</td></tr><tr><td rowspan=\"2\">4.1</td><td colspan=\"2\"> $II^a$ </td><td>4.2</td><td>4.3</td><td>5.1</td><td>4.1</td><td>4.1</td><td>6.1</td><td>6.1</td><td>4.1</td><td>4.1</td><td>-</td><td>8</td><td>-</td><td>4.1</td><td>-</td><td>4.1</td></tr><tr><td colspan=\"2\"> $III^a$ </td><td>4.2</td><td>4.3</td><td>5.1</td><td>4.1</td><td>4.1</td><td>6.1</td><td>6.1</td><td>6.1</td><td>4.1</td><td>-</td><td>8</td><td>-</td><td>8</td><td>-</td><td>4.1</td></tr><tr><td rowspan=\"2\">4.2</td><td colspan=\"2\">II</td><td></td><td>4.3</td><td>5.1</td><td>4.2</td><td>4.2</td><td>6.1</td><td>6.1</td><td>4.2</td><td>4.2</td><td>8</td><td>8</td><td>4.2</td><td>4.2</td><td>4.2</td><td>4.2</td></tr><tr><td colspan=\"2\">III</td><td></td><td>4.3</td><td>5.1</td><td>5.1</td><td>4.2</td><td>6.1</td><td>6.1</td><td>6.1</td><td>4.2</td><td>8</td><td>8</td><td>8</td><td>8</td><td>4.2</td><td>4.2</td></tr><tr><td rowspan=\"3\">4.3</td><td colspan=\"2\">I</td><td></td><td></td><td>5.1</td><td>4.3</td><td>4.3</td><td>6.1</td><td>4.3</td><td>4.3</td><td>4.3</td><td>4.3</td><td>4.3</td><td>4.3</td><td>4.3</td><td>4.3</td><td>4.3</td></tr><tr><td colspan=\"2\">II</td><td></td><td></td><td>5.1</td><td>4.3</td><td>4.3</td><td>6.1</td><td>4.3</td><td>4.3</td><td>4.3</td><td>8</td><td>8</td><td>4.3</td><td>4.3</td><td>4.3</td><td>4.3</td></tr><tr><td colspan=\"2\">III</td><td></td><td></td><td>5.1</td><td>5.1</td><td>4.3</td><td>6.1</td><td>6.1</td><td>6.1</td><td>4.3</td><td>8</td><td>8</td><td>8</td><td>8</td><td>4.3</td><td>4.3</td></tr><tr><td rowspan=\"3\">5.1</td><td colspan=\"2\">I</td><td></td><td></td><td></td><td></td><td></td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td></tr><tr><td colspan=\"2\">II</td><td></td><td></td><td></td><td></td><td></td><td>6.1</td><td>5.1</td><td>5.1</td><td>5.1</td><td>8</td><td>8</td><td>5.1</td><td>5.1</td><td>5.1</td><td>5.1</td></tr><tr><td colspan=\"2\">III</td><td></td><td></td><td></td><td></td><td></td><td>6.1</td><td>6.1</td><td>6.1</td><td>5.1</td><td>8</td><td>8</td><td>8</td><td>8</td><td>5.1</td><td>5.1</td></tr><tr><td rowspan=\"6\">6.1</td><td rowspan=\"2\">I</td><td>经皮</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>8</td><td>6.1</td><td>6.1</td><td>6.1</td><td>6.1</td><td>6.1</td></tr><tr><td>经口</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>8</td><td>6.1</td><td>6.1</td><td>6.1</td><td>6.1</td><td>6.1</td></tr><tr><td rowspan=\"3\">II</td><td>吸入</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>8</td><td>6.1</td><td>6.1</td><td>6.1</td><td>6.1</td><td>6.1</td></tr><tr><td>经皮</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>8</td><td>6.1</td><td>8</td><td>6.1</td><td>6.1</td><td>6.1</td></tr><tr><td>经口</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>8</td><td>8</td><td>8</td><td>6.1</td><td>6.1</td><td>6.1</td></tr><tr><td colspan=\"2\">III</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td></td><td>8</td><td>8</td><td>8</td><td>8</td><td>8</td><td>8</td></tr><tr><td colspan=\"18\">注:一表示不可能组合。</td></tr><tr><td colspan=\"18\"> $^a$  自反应物质和固态退敏爆炸品以外的4.1项物质以及液态退敏爆炸品以外的第3类物质。 $^b$  农药为6.1项。</td></tr></table>",
+    "matrix": {
+      "columns": [
+        {
+          "class": "4.2",
+          "pg": "",
+          "route_or_state": ""
+        },
+        {
+          "class": "4.3",
+          "pg": "",
+          "route_or_state": ""
+        },
+        {
+          "class": "5.1",
+          "pg": "I",
+          "route_or_state": ""
+        },
+        {
+          "class": "5.1",
+          "pg": "II",
+          "route_or_state": ""
+        },
+        {
+          "class": "5.1",
+          "pg": "III",
+          "route_or_state": ""
+        },
+        {
+          "class": "6.1",
+          "pg": "I",
+          "route_or_state": "经皮"
+        },
+        {
+          "class": "6.1",
+          "pg": "I",
+          "route_or_state": "经口"
+        },
+        {
+          "class": "6.1",
+          "pg": "II",
+          "route_or_state": ""
+        },
+        {
+          "class": "6.1",
+          "pg": "III",
+          "route_or_state": ""
+        },
+        {
+          "class": "8",
+          "pg": "I",
+          "route_or_state": "液体"
+        },
+        {
+          "class": "8",
+          "pg": "I",
+          "route_or_state": "固体"
+        },
+        {
+          "class": "8",
+          "pg": "II",
+          "route_or_state": "液体"
+        },
+        {
+          "class": "8",
+          "pg": "II",
+          "route_or_state": "固体"
+        },
+        {
+          "class": "8",
+          "pg": "III",
+          "route_or_state": "液体"
+        },
+        {
+          "class": "8",
+          "pg": "III",
+          "route_or_state": "固体"
+        }
+      ],
+      "rows": [
+        {
+          "class": "3",
+          "pg": "I",
+          "route_or_state": "",
+          "values": [
+            "",
+            "4.3",
+            "",
+            "",
+            "",
+            "3",
+            "3",
+            "3",
+            "3",
+            "3",
+            "",
+            "3",
+            "",
+            "3",
+            ""
+          ]
+        },
+        {
+          "class": "3",
+          "pg": "II",
+          "route_or_state": "",
+          "values": [
+            "",
+            "4.3",
+            "",
+            "",
+            "",
+            "3",
+            "3",
+            "3",
+            "3",
+            "8",
+            "",
+            "3",
+            "",
+            "3",
+            ""
+          ]
+        },
+        {
+          "class": "3",
+          "pg": "III",
+          "route_or_state": "",
+          "values": [
+            "",
+            "4.3",
+            "",
+            "",
+            "",
+            "6.1",
+            "6.1",
+            "6.1",
+            "3",
+            "8",
+            "",
+            "8",
+            "",
+            "3",
+            ""
+          ]
+        },
+        {
+          "class": "4.1",
+          "pg": "II",
+          "route_or_state": "",
+          "values": [
+            "4.2",
+            "4.3",
+            "5.1",
+            "4.1",
+            "4.1",
+            "6.1",
+            "6.1",
+            "4.1",
+            "4.1",
+            "",
+            "8",
+            "",
+            "4.1",
+            "",
+            "4.1"
+          ]
+        },
+        {
+          "class": "4.1",
+          "pg": "III",
+          "route_or_state": "",
+          "values": [
+            "4.2",
+            "4.3",
+            "5.1",
+            "4.1",
+            "4.1",
+            "6.1",
+            "6.1",
+            "6.1",
+            "4.1",
+            "",
+            "8",
+            "",
+            "8",
+            "",
+            "4.1"
+          ]
+        },
+        {
+          "class": "4.2",
+          "pg": "II",
+          "route_or_state": "",
+          "values": [
+            "",
+            "4.3",
+            "5.1",
+            "4.2",
+            "4.2",
+            "6.1",
+            "6.1",
+            "4.2",
+            "4.2",
+            "8",
+            "8",
+            "4.2",
+            "4.2",
+            "4.2",
+            "4.2"
+          ]
+        },
+        {
+          "class": "4.2",
+          "pg": "III",
+          "route_or_state": "",
+          "values": [
+            "",
+            "4.3",
+            "5.1",
+            "5.1",
+            "4.2",
+            "6.1",
+            "6.1",
+            "6.1",
+            "4.2",
+            "8",
+            "8",
+            "8",
+            "8",
+            "4.2",
+            "4.2"
+          ]
+        },
+        {
+          "class": "4.3",
+          "pg": "I",
+          "route_or_state": "",
+          "values": [
+            "",
+            "",
+            "5.1",
+            "4.3",
+            "4.3",
+            "6.1",
+            "4.3",
+            "4.3",
+            "4.3",
+            "4.3",
+            "4.3",
+            "4.3",
+            "4.3",
+            "4.3",
+            "4.3"
+          ]
+        },
+        {
+          "class": "4.3",
+          "pg": "II",
+          "route_or_state": "",
+          "values": [
+            "",
+            "",
+            "5.1",
+            "4.3",
+            "4.3",
+            "6.1",
+            "4.3",
+            "4.3",
+            "4.3",
+            "8",
+            "8",
+            "4.3",
+            "4.3",
+            "4.3",
+            "4.3"
+          ]
+        },
+        {
+          "class": "4.3",
+          "pg": "III",
+          "route_or_state": "",
+          "values": [
+            "",
+            "",
+            "5.1",
+            "5.1",
+            "4.3",
+            "6.1",
+            "6.1",
+            "6.1",
+            "4.3",
+            "8",
+            "8",
+            "8",
+            "8",
+            "4.3",
+            "4.3"
+          ]
+        },
+        {
+          "class": "5.1",
+          "pg": "I",
+          "route_or_state": "",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1"
+          ]
+        },
+        {
+          "class": "5.1",
+          "pg": "II",
+          "route_or_state": "",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "6.1",
+            "5.1",
+            "5.1",
+            "5.1",
+            "8",
+            "8",
+            "5.1",
+            "5.1",
+            "5.1",
+            "5.1"
+          ]
+        },
+        {
+          "class": "5.1",
+          "pg": "III",
+          "route_or_state": "",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "6.1",
+            "6.1",
+            "6.1",
+            "5.1",
+            "8",
+            "8",
+            "8",
+            "8",
+            "5.1",
+            "5.1"
+          ]
+        },
+        {
+          "class": "6.1",
+          "pg": "I",
+          "route_or_state": "经皮",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "8",
+            "6.1",
+            "6.1",
+            "6.1",
+            "6.1",
+            "6.1"
+          ]
+        },
+        {
+          "class": "6.1",
+          "pg": "I",
+          "route_or_state": "经口",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "8",
+            "6.1",
+            "6.1",
+            "6.1",
+            "6.1",
+            "6.1"
+          ]
+        },
+        {
+          "class": "6.1",
+          "pg": "II",
+          "route_or_state": "吸入",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "8",
+            "6.1",
+            "6.1",
+            "6.1",
+            "6.1",
+            "6.1"
+          ]
+        },
+        {
+          "class": "6.1",
+          "pg": "II",
+          "route_or_state": "经皮",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "8",
+            "6.1",
+            "8",
+            "6.1",
+            "6.1",
+            "6.1"
+          ]
+        },
+        {
+          "class": "6.1",
+          "pg": "II",
+          "route_or_state": "经口",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "8",
+            "8",
+            "8",
+            "6.1",
+            "6.1",
+            "6.1"
+          ]
+        },
+        {
+          "class": "6.1",
+          "pg": "III",
+          "route_or_state": "III",
+          "values": [
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8",
+            "8"
+          ]
+        }
+      ]
+    }
+  },
+  "notes": [
+    "类别和项别的编号顺序并不是危险程度的顺序。",
+    "混合物或溶液的分类、类属条目和未另作规定条目的选择按 GB 6944-2025 第4章、第5章执行。"
+  ]
+}

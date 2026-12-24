@@ -4,8 +4,9 @@ Consistency rules (plan section 6, recommended values adopted 2026-12-23):
 - formula lines are the master data; the BOM is the production view;
 - BOM component qty = percent * base_qty / 100 (base_qty default 100 kg);
 - percent total must be 100% within +/-0.1 tolerance, otherwise blocked;
-- BOM-side add/remove/qty edits sync back to the formula;
-- last save wins per entry point (direction is explicit, caller-guarded).
+- sync is one-way formula -> BOM; BOM-side edits never write back to the
+  formula (and therefore never invalidate MSDS revisions);
+- the next formula sync overwrites BOM composition from the formula.
 """
 
 DEFAULT_BASE_QTY = 100.0
@@ -64,7 +65,9 @@ def plan_formula_to_bom(formula_lines, bom_lines, base_qty=DEFAULT_BASE_QTY):
 
 
 def plan_bom_to_formula(bom_lines, formula_lines, base_qty=DEFAULT_BASE_QTY):
-    """Diff BOM edits back into formula lines (percent = qty/base*100).
+    """Legacy helper retained for tests; no longer used by the addon.
+
+    Diff BOM lines against formula lines (percent = qty/base*100).
 
     bom_lines:     [{key, qty}]
     formula_lines: [{key, percent, id}]

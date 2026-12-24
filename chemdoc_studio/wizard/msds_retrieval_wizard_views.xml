@@ -1,0 +1,138 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="view_msds_retrieval_wizard_form" model="ir.ui.view">
+        <field name="name">msds.retrieval.wizard.form</field>
+        <field name="model">msds.retrieval.wizard</field>
+        <field name="arch" type="xml">
+            <form string="自动检索并生成 MSDS">
+                <group>
+                    <group string="生成对象">
+                        <field name="product_id" options="{'no_create': True}"/>
+                        <field name="lang"/>
+                        <field name="show_all_components"/>
+                    </group>
+                    <group string="检索选项">
+                        <field name="use_cache"/>
+                        <field name="use_external_sources"/>
+                        <field name="oel_source_mode"/>
+                        <field name="oel_custom_sources" invisible="oel_source_mode != 'custom'"/>
+                        <field name="transport_mode"/>
+                    </group>
+                </group>
+                <group string="补充实测数据（仅本次生成使用）">
+                    <group>
+                        <field name="measured_appearance"/>
+                        <field name="measured_odor"/>
+                        <field name="measured_ph"/>
+                        <field name="measured_physical_state"/>
+                    </group>
+                    <group>
+                        <field name="measured_flash_point_c"/>
+                        <field name="measured_boiling_point_c"/>
+                        <field name="measured_relative_density"/>
+                        <field name="measured_solubility"/>
+                    </group>
+                </group>
+                <group string="混合物试验数据（仅本次生成使用，优先于成分加和法）">
+                    <group string="皮肤 / 眼 / 急性毒理">
+                        <field name="measured_mixture_skin_corr"/>
+                        <field name="measured_mixture_skin_irrit"/>
+                        <field name="measured_mixture_eye_dam"/>
+                        <field name="measured_mixture_eye_irrit"/>
+                        <field name="measured_mixture_ld50_oral"/>
+                        <field name="measured_mixture_ld50_dermal"/>
+                        <field name="measured_mixture_lc50_inhalation"/>
+                        <field name="measured_mixture_inhalation_form"/>
+                    </group>
+                    <group string="物理危害试验">
+                        <field name="measured_flammable_gas_category"/>
+                        <field name="measured_lower_flame_limit"/>
+                        <field name="measured_upper_flame_limit"/>
+                        <field name="measured_aerosol_category"/>
+                        <field name="measured_gas_under_pressure"/>
+                        <field name="measured_flammable_solid_category"/>
+                        <field name="measured_oxidizing_category"/>
+                        <field name="measured_oxidizing_form"/>
+                        <field name="measured_pyrophoric_liquid"/>
+                        <field name="measured_pyrophoric_solid"/>
+                        <field name="measured_self_heating_category"/>
+                        <field name="measured_water_reactive_category"/>
+                        <field name="measured_corrosive_to_metals"/>
+                    </group>
+                    <group string="爆炸物 / 自反应 / 有机过氧化物">
+                        <field name="measured_explosive_division"/>
+                        <field name="measured_explosive_compatibility_group"/>
+                        <field name="measured_desensitized_explosive_category"/>
+                        <field name="measured_self_reactive_category"/>
+                        <field name="measured_organic_peroxide_category"/>
+                    </group>
+                    <group string="其他健康危害 / 生态毒理">
+                        <field name="measured_mixture_stot_se_category"/>
+                        <field name="measured_mixture_stot_re_category"/>
+                        <field name="measured_mixture_skin_sens_category"/>
+                        <field name="measured_mixture_resp_sens_category"/>
+                        <field name="measured_mixture_carc_category"/>
+                        <field name="measured_mixture_muta_category"/>
+                        <field name="measured_mixture_repr_category"/>
+                        <field name="measured_mixture_aspiration_category"/>
+                        <field name="measured_mixture_ec50_acute"/>
+                        <field name="measured_mixture_noec_chronic"/>
+                    </group>
+                </group>
+                <group string="试验证据元数据（用于审核与追溯）">
+                    <group>
+                        <field name="measured_data_source"/>
+                        <field name="measured_test_method"/>
+                        <field name="measured_test_date"/>
+                        <field name="measured_test_report_no"/>
+                    </group>
+                    <group>
+                        <field name="measured_lab"/>
+                        <field name="measured_notes"/>
+                    </group>
+                </group>
+                <div class="mt-2 mb-2">
+                    <button name="action_preview" type="object"
+                            string="刷新检索预览" class="btn-secondary"/>
+                    <span invisible="not preview_done" class="text-success ms-2">
+                        预览已生成，请核对下方结果后点击「确认生成 MSDS」。
+                    </span>
+                </div>
+                <group string="检索摘要" invisible="not preview_done">
+                    <field name="preview_summary" readonly="1" nolabel="1"/>
+                </group>
+                <group string="GHS 分类与成分危险判定预览" invisible="not preview_done">
+                    <field name="preview_classification" readonly="1" nolabel="1"/>
+                </group>
+                <group string="OEL 职业接触限值预览" invisible="not preview_done">
+                    <field name="preview_oel" readonly="1" nolabel="1"/>
+                </group>
+                <group string="DNEL / PNEC 预览" invisible="not preview_done">
+                    <field name="preview_exposure" readonly="1" nolabel="1"/>
+                </group>
+                <group string="理化特性预览" invisible="not preview_done">
+                    <field name="preview_physical" readonly="1" nolabel="1"/>
+                </group>
+                <group string="运输信息预览" invisible="not preview_done">
+                    <field name="preview_transport" readonly="1" nolabel="1"/>
+                </group>
+                <group string="待确认 / 数据缺口" invisible="not preview_done">
+                    <field name="preview_pending" readonly="1" nolabel="1"/>
+                </group>
+                <footer>
+                    <button name="action_confirm_generate" type="object"
+                            string="确认生成 MSDS" class="btn-primary"
+                            invisible="not preview_done"/>
+                    <button string="取消" class="btn-secondary" special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="action_msds_retrieval_wizard" model="ir.actions.act_window">
+        <field name="name">自动检索并生成 MSDS</field>
+        <field name="res_model">msds.retrieval.wizard</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+    </record>
+</odoo>

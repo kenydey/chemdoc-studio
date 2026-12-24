@@ -2,6 +2,7 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ..services import coa as coa_logic
+from ..services import access
 
 
 class CoaTemplateLine(models.Model):
@@ -69,10 +70,7 @@ class CoaDocument(models.Model):
                 doc.line_ids.mapped("verdict"))
 
     def _check_technician(self):
-        if not self.env.user.has_group(
-                "chemdoc_studio.group_msds_technician"):
-            raise UserError("Only ChemDoc technicians/administrators may "
-                            "create or publish COA documents.")
+        access.check_edit(self.env, "coa")
 
     def action_load_template(self):
         """One click: bring product COA template lines into this COA."""
@@ -108,6 +106,7 @@ class CoaDocument(models.Model):
 
     def action_print_coa(self):
         self.ensure_one()
+        access.check_download(self.env, "coa")
         return self.env.ref(
             "chemdoc_studio.action_report_coa").report_action(self)
 

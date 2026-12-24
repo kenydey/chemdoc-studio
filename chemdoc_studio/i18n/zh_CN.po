@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261201\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-23 15:56+0000\n"
-"PO-Revision-Date: 2026-12-23 15:56+0000\n"
+"POT-Creation-Date: 2026-12-24 04:47+0000\n"
+"PO-Revision-Date: 2026-12-24 04:47+0000\n"
 "Last-Translator: Hermes Agent\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -19,32 +19,43 @@ msgstr ""
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__ghs_label_template__size_preset__100x100
 msgid "100 x 100 mm"
-msgstr ""
+msgstr "100 × 100 毫米"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__ghs_label_template__size_preset__100x150
 msgid "100 x 150 mm"
-msgstr ""
+msgstr "100 × 150 毫米"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__ghs_label_template__size_preset__50x30
 msgid "50 x 30 mm"
-msgstr ""
+msgstr "50 × 30 毫米"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__ghs_label_template__size_preset__70x50
 msgid "70 x 50 mm"
-msgstr ""
+msgstr "70 × 50 毫米"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__ghs_label_template__size_preset__80x50
 msgid "80 x 50 mm"
+msgstr "80 × 50 毫米"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid ""
+"<span invisible=\"not preview_done\" class=\"text-success ms-2\">\n"
+"                        预览已生成，请核对下方结果后点击「确认生成 MSDS」。\n"
+"                    </span>"
 msgstr ""
+"<span invisible=\"not preview_done\" class=\"text-success ms-2\">\n"
+"                        预览已生成，请核对下方结果后点击「确认生成 MSDS」。\n"
+"                    </span>"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemical_transport__mode__adr
 msgid "ADR"
-msgstr ""
+msgstr "ADR（欧洲公路运输协定）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_coa_document__message_needaction
@@ -52,7 +63,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_needaction
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_needaction
 msgid "Action Needed"
-msgstr ""
+msgstr "需处理"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__active
@@ -110,7 +121,12 @@ msgstr "归档原料产品；其主数据提供 CAS 号。"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_attachment_count
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_attachment_count
 msgid "Attachment Count"
-msgstr ""
+msgstr "附件数量"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_document_form
+msgid "Auto Retrieval / 自动检索审核"
+msgstr "Auto Retrieval / 自动检索审核"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_product_product__formula_base_qty
@@ -193,7 +209,6 @@ msgstr "CAS 匹配"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__cas
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_substance__cas
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom_line__cas_number
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__cas_number
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__cas_number
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__cas_number
 msgid "CAS Number"
@@ -205,11 +220,27 @@ msgid "CAS Numbers (parsed)"
 msgstr "CAS 号（解析）"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__cas_number
+msgid "CAS 号"
+msgstr "CAS 号"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "CAS 登记号"
+msgstr "CAS 登记号"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "CAS-No."
+msgstr "CAS-No."
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "CAS:"
 msgstr "CAS："
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_coa
 #: model:ir.model.fields,field_description:chemdoc_studio.field_delivery_package_wizard__include_coa
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_detail_list
 msgid "COA"
@@ -258,7 +289,7 @@ msgstr "COA 检验项目"
 #. module: chemdoc_studio
 #: model:ir.actions.report,name:chemdoc_studio.action_report_coa
 msgid "COA （检验报告单）"
-msgstr ""
+msgstr "COA（检验报告单）"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_cas_match_wizard_form
@@ -275,7 +306,7 @@ msgstr "候选"
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_template_form_chemdoc
 msgid "ChemDoc"
-msgstr ""
+msgstr "ChemDoc"
 
 #. module: chemdoc_studio
 #: model:res.groups,name:chemdoc_studio.group_msds_admin
@@ -283,9 +314,44 @@ msgid "ChemDoc Administrator"
 msgstr "ChemDoc 管理员"
 
 #. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_coa_downloader
+msgid "ChemDoc COA 下载（自动）"
+msgstr "ChemDoc COA 下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_coa_editor
+msgid "ChemDoc COA 编辑（自动）"
+msgstr "ChemDoc COA 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_coa_user
+msgid "ChemDoc COA（自动）"
+msgstr "ChemDoc COA（自动）"
+
+#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_res_company__chemdoc_emergency_phone
 msgid "ChemDoc Emergency Phone"
 msgstr "ChemDoc 应急电话"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_ghs_downloader
+msgid "ChemDoc GHS 标签下载（自动）"
+msgstr "ChemDoc GHS 标签下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_msds_downloader
+msgid "ChemDoc MSDS 下载（自动）"
+msgstr "ChemDoc MSDS 下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_msds_editor
+msgid "ChemDoc MSDS 编辑（自动）"
+msgstr "ChemDoc MSDS 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_msds_user
+msgid "ChemDoc MSDS（自动）"
+msgstr "ChemDoc MSDS（自动）"
 
 #. module: chemdoc_studio
 #: model:res.groups,name:chemdoc_studio.group_msds_sales
@@ -302,7 +368,7 @@ msgstr "ChemDoc 签章图片"
 #: model:res.groups.privilege,name:chemdoc_studio.res_groups_privilege_chemdoc
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.res_config_settings_view_form_chemdoc
 msgid "ChemDoc Studio"
-msgstr ""
+msgstr "ChemDoc 化工文档"
 
 #. module: chemdoc_studio
 #: model:ir.module.module,shortdesc:base.module_chemdoc_studio
@@ -317,11 +383,83 @@ msgid ""
 "MSDS, COA, TDS, GHS labels, delivery packages, supplier SDS import, "
 "consistency checks and review reminders."
 msgstr ""
+"ChemDoc Studio：支持 BOM 行与产品主数据的 CAS 自动匹配，内置 13 万条化学物质数据库；支持 PubChem "
+"备用检索；由配方驱动生成 16 节 MSDS、COA、TDS、GHS 标签、交付包、供应商 SDS 导入、一致性检查与到期复审提醒。"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_tds_downloader
+msgid "ChemDoc TDS 下载（自动）"
+msgstr "ChemDoc TDS 下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_tds_editor
+msgid "ChemDoc TDS 编辑（自动）"
+msgstr "ChemDoc TDS 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_tds_user
+msgid "ChemDoc TDS（自动）"
+msgstr "ChemDoc TDS（自动）"
 
 #. module: chemdoc_studio
 #: model:res.groups,name:chemdoc_studio.group_msds_technician
 msgid "ChemDoc Technician"
 msgstr "ChemDoc 技术员"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_downloader
+msgid "ChemDoc 下载（自动）"
+msgstr "ChemDoc 下载（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups.privilege,name:chemdoc_studio.res_groups_privilege_chemdoc_markers
+msgid "ChemDoc 内部标记（自动维护）"
+msgstr "ChemDoc 内部标记（自动维护）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_rawmat_editor
+msgid "ChemDoc 原材料资料编辑（自动）"
+msgstr "ChemDoc 原材料资料编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_rawmat_user
+msgid "ChemDoc 原材料资料（自动）"
+msgstr "ChemDoc 原材料资料（自动）"
+
+#. module: chemdoc_studio
+#: model:ir.model,name:chemdoc_studio.model_chemdoc_access_role
+msgid "ChemDoc 权限角色"
+msgstr "ChemDoc 权限角色"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_bom_editor
+msgid "ChemDoc 材料清单编辑（自动）"
+msgstr "ChemDoc 材料清单编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_bom_user
+msgid "ChemDoc 材料清单（自动）"
+msgstr "ChemDoc 材料清单（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_user
+msgid "ChemDoc 用户（自动）"
+msgstr "ChemDoc 用户（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_editor
+msgid "ChemDoc 编辑（自动）"
+msgstr "ChemDoc 编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_formula_editor
+msgid "ChemDoc 配方表编辑（自动）"
+msgstr "ChemDoc 配方表编辑（自动）"
+
+#. module: chemdoc_studio
+#: model:res.groups,name:chemdoc_studio.group_chemdoc_formula_user
+msgid "ChemDoc 配方表（自动）"
+msgstr "ChemDoc 配方表（自动）"
 
 #. module: chemdoc_studio
 #: model:ir.actions.server,name:chemdoc_studio.cron_msds_review_reminder_ir_actions_server
@@ -331,7 +469,6 @@ msgstr "ChemDoc：MSDS 到期复审提醒"
 #. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_chemical_substance
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom_line__substance_id
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__substance_id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__substance_id
 msgid "Chemical Substance"
@@ -360,7 +497,7 @@ msgstr "中文名称"
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_msds_document__lang
 msgid "Chinese and English templates (batch 3)."
-msgstr ""
+msgstr "中英文模板（批次 3）。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__classification_json
@@ -388,6 +525,7 @@ msgid ""
 "h_codes: [...], acute_endpoints: [...], m_factor: ...}. Filled manually now;"
 " batch 2.5 auto-retrieval writes it."
 msgstr ""
+"GB 30000 分类引擎使用的成分 GHS 数据（危险性分类、H 代码、急性毒性终点、M 因子等）。可手工填写；生成 MSDS 时自动检索会写入。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__show_components
@@ -437,6 +575,7 @@ msgstr "每产品份数"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_cas_match_wizard__create_uid
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_oel__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__create_uid
@@ -451,15 +590,17 @@ msgstr "每产品份数"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__create_uid
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_import_wizard__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__create_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_spec_line__create_uid
 msgid "Created by"
-msgstr ""
+msgstr "创建人"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_cas_match_wizard__create_date
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_oel__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__create_date
@@ -474,12 +615,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__create_date
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_import_wizard__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__create_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_spec_line__create_date
 msgid "Created on"
-msgstr ""
+msgstr "创建时间"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__product_template__msds_status__current
@@ -514,6 +656,16 @@ msgid "DNEL / PNEC Exposure Value"
 msgstr "DNEL / PNEC 暴露值"
 
 #. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "DNEL / PNEC 预览"
+msgstr "DNEL / PNEC 预览"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__preview_exposure
+msgid "DNEL/PNEC 预览"
+msgstr "DNEL/PNEC 预览"
+
+#. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_chemical_transport
 msgid "Dangerous Goods Transport Entry"
 msgstr "危险货物运输条目"
@@ -523,7 +675,7 @@ msgstr "危险货物运输条目"
 msgid ""
 "Data gaps / 待确认 items from the classification engine; must be reviewed "
 "before publishing."
-msgstr ""
+msgstr "分类引擎给出的数据缺口 / 待确认项；发布前必须复核。"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
@@ -545,6 +697,7 @@ msgstr "交付包"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_cas_match_wizard__display_name
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_oel__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__display_name
@@ -557,10 +710,12 @@ msgstr "交付包"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_print_log__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_print_wizard__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__display_name
+#: model:ir.model.fields,field_description:chemdoc_studio.field_ir_actions_report__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom_line__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__display_name
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_res_company__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_res_config_settings__display_name
@@ -571,7 +726,7 @@ msgstr "交付包"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__display_name
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_spec_line__display_name
 msgid "Display Name"
-msgstr ""
+msgstr "显示名称"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_coa_line__document_id
@@ -585,11 +740,6 @@ msgstr "单据"
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__tds_document__state__draft
 msgid "Draft"
 msgstr "草稿"
-
-#. module: chemdoc_studio
-#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "Draft / Unpublished"
-msgstr "草稿 / 未发布"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__product_template__coa_status__draft
@@ -670,6 +820,7 @@ msgstr "启用 chemicals 库备用检索"
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__delivery_package_wizard__lang__en_us
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__ghs_label_template__lang__en_us
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_document__lang__en_us
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__lang__en_us
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__tds_document__lang__en_us
 msgid "English"
 msgstr "英文"
@@ -718,17 +869,12 @@ msgid "Fingerprint:"
 msgstr "指纹："
 
 #. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__product_tmpl_id
-msgid "Finished Product"
-msgstr "成品"
-
-#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_coa_document__message_follower_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__message_follower_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_follower_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_follower_ids
 msgid "Followers"
-msgstr ""
+msgstr "关注者"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_coa_document__message_partner_ids
@@ -736,7 +882,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_partner_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_partner_ids
 msgid "Followers (Partners)"
-msgstr ""
+msgstr "关注者（联系人）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__font_size
@@ -755,8 +901,8 @@ msgstr "配方占比 %"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_template_form_chemdoc
-msgid "Formula (master data; BOM is the production view)"
-msgstr "配方（主数据；BOM 为生产视图）"
+msgid "Formula (master data; one-way sync to BOM)"
+msgstr "配方表（主数据；单向同步到材料清单）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__formula_base_qty
@@ -772,12 +918,6 @@ msgid "Formula Fingerprint"
 msgstr "配方指纹"
 
 #. module: chemdoc_studio
-#: model:ir.model,name:chemdoc_studio.model_msds_formula_line
-msgid "Formula Line"
-msgstr "配方行"
-
-#. module: chemdoc_studio
-#: model:ir.actions.act_window,name:chemdoc_studio.action_msds_formula_line
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__formula_line_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__formula_line_ids
 msgid "Formula Lines"
@@ -794,7 +934,7 @@ msgstr "配方合计 %"
 msgid ""
 "Formula/BOM-driven MSDS (SDS), COA and GHS label generation for chemical "
 "industry"
-msgstr ""
+msgstr "面向化工行业的配方/BOM 驱动 MSDS（SDS）、COA 与 GHS 标签生成"
 
 #. module: chemdoc_studio
 #: model:ir.ui.menu,name:chemdoc_studio.menu_msds_formula_line
@@ -802,14 +942,9 @@ msgid "Formulas"
 msgstr "配方"
 
 #. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__function
-msgid "Function"
-msgstr "作用"
-
-#. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemical_transport__mode__gb12268
 msgid "GB 12268"
-msgstr ""
+msgstr "GB 12268（危险货物品名表）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_substance__ghs_json
@@ -838,6 +973,11 @@ msgstr "GHS 标签模板"
 #: model:ir.ui.menu,name:chemdoc_studio.menu_ghs_label_template
 msgid "GHS Label Templates"
 msgstr "GHS 标签模板"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_ghs_label
+msgid "GHS 标签"
+msgstr "GHS 标签"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__product_template__measured_physical_state__gas
@@ -899,6 +1039,7 @@ msgstr "高度（mm）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_cas_match_wizard__id
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_oel__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__id
@@ -911,10 +1052,12 @@ msgstr "高度（mm）"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_print_log__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_print_wizard__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__id
+#: model:ir.model.fields,field_description:chemdoc_studio.field_ir_actions_report__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom_line__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__id
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_res_company__id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_res_config_settings__id
@@ -930,7 +1073,7 @@ msgstr "ID"
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemical_transport__mode__imdg
 msgid "IMDG"
-msgstr ""
+msgstr "IMDG（国际海运危险货物规则）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_coa_document__message_needaction
@@ -938,7 +1081,7 @@ msgstr ""
 #: model:ir.model.fields,help:chemdoc_studio.field_supplier_sds_document__message_needaction
 #: model:ir.model.fields,help:chemdoc_studio.field_tds_document__message_needaction
 msgid "If checked, new messages require your attention."
-msgstr ""
+msgstr "勾选后，新消息需要您处理。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_coa_document__message_has_error
@@ -950,7 +1093,7 @@ msgstr ""
 #: model:ir.model.fields,help:chemdoc_studio.field_tds_document__message_has_error
 #: model:ir.model.fields,help:chemdoc_studio.field_tds_document__message_has_sms_error
 msgid "If checked, some messages have a delivery error."
-msgstr ""
+msgstr "勾选后，部分消息发送失败。"
 
 #. module: chemdoc_studio
 #: model:ir.actions.act_window,name:chemdoc_studio.action_supplier_sds_import_wizard
@@ -982,7 +1125,7 @@ msgstr "检验员"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_is_follower
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_is_follower
 msgid "Is Follower"
-msgstr ""
+msgstr "是否关注"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_spec_line__item_name
@@ -992,7 +1135,7 @@ msgstr "项目"
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemical_transport__mode__jtt617
 msgid "JT/T 617"
-msgstr ""
+msgstr "JT/T 617（道路运输危险货物规则）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__kind
@@ -1038,6 +1181,7 @@ msgstr "大"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_cas_match_wizard__write_uid
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_oel__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__write_uid
@@ -1052,15 +1196,17 @@ msgstr "大"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__write_uid
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_import_wizard__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__write_uid
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_spec_line__write_uid
 msgid "Last Updated by"
-msgstr ""
+msgstr "最后更新人"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_cas_match_wizard__write_date
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_oel__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__write_date
@@ -1075,12 +1221,13 @@ msgstr ""
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__write_date
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_import_wizard__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__write_date
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_spec_line__write_date
 msgid "Last Updated on"
-msgstr ""
+msgstr "最后更新时间"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__product_template__coa_status__fail
@@ -1129,10 +1276,17 @@ msgid "Lot/Serial"
 msgstr "批次/序列号"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_msds
 #: model:ir.model.fields,field_description:chemdoc_studio.field_delivery_package_wizard__include_msds
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_detail_list
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_template_form_chemdoc
 msgid "MSDS"
-msgstr ""
+msgstr "MSDS"
+
+#. module: chemdoc_studio
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_base_data
+msgid "MSDS Base Data"
+msgstr "MSDS 基础资料"
 
 #. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_msds_document
@@ -1171,7 +1325,7 @@ msgstr "MSDS v"
 #. module: chemdoc_studio
 #: model:ir.actions.report,name:chemdoc_studio.action_report_msds
 msgid "MSDS （化学品安全技术说明书）"
-msgstr ""
+msgstr "MSDS（化学品安全技术说明书）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemical_substance__source__manual
@@ -1257,7 +1411,7 @@ msgstr "消息"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_has_error
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_has_error
 msgid "Message Delivery error"
-msgstr ""
+msgstr "消息发送错误"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_coa_document__message_ids
@@ -1265,7 +1419,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_ids
 msgid "Messages"
-msgstr ""
+msgstr "消息"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_delivery_package_wizard__missing_text
@@ -1314,6 +1468,7 @@ msgstr "净含量"
 
 #. module: chemdoc_studio
 #: model:res.groups.privilege,placeholder:chemdoc_studio.res_groups_privilege_chemdoc
+#: model:res.groups.privilege,placeholder:chemdoc_studio.res_groups_privilege_chemdoc_markers
 msgid "No"
 msgstr "否"
 
@@ -1343,7 +1498,7 @@ msgstr "备注"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_needaction_counter
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_needaction_counter
 msgid "Number of Actions"
-msgstr ""
+msgstr "待处理数量"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_coa_document__message_has_error_counter
@@ -1351,7 +1506,7 @@ msgstr ""
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_has_error_counter
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_has_error_counter
 msgid "Number of errors"
-msgstr ""
+msgstr "错误数量"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_coa_document__message_needaction_counter
@@ -1359,7 +1514,7 @@ msgstr ""
 #: model:ir.model.fields,help:chemdoc_studio.field_supplier_sds_document__message_needaction_counter
 #: model:ir.model.fields,help:chemdoc_studio.field_tds_document__message_needaction_counter
 msgid "Number of messages requiring action"
-msgstr ""
+msgstr "需要处理的消息数量"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_coa_document__message_has_error_counter
@@ -1367,14 +1522,29 @@ msgstr ""
 #: model:ir.model.fields,help:chemdoc_studio.field_supplier_sds_document__message_has_error_counter
 #: model:ir.model.fields,help:chemdoc_studio.field_tds_document__message_has_error_counter
 msgid "Number of messages with delivery error"
-msgstr ""
+msgstr "发送失败的消息数量"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_coa_template_line__spec_range
 msgid ""
 "Numeric range (5.0-7.0, <=10, >=95%) auto-judges; text specification is "
 "judged manually."
-msgstr ""
+msgstr "数值范围（如 5.0-7.0、<=10、>=95%）自动判定；文本规格需人工判定。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__oel_source_mode
+msgid "OEL 来源筛选"
+msgstr "OEL 来源筛选"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "OEL 职业接触限值预览"
+msgstr "OEL 职业接触限值预览"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__preview_oel
+msgid "OEL 预览"
+msgstr "OEL 预览"
 
 #. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_chemical_oel
@@ -1395,12 +1565,12 @@ msgstr "气味"
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_supplier_sds_document__product_tmpl_id
 msgid "Optional link to the raw-material product this SDS belongs to."
-msgstr ""
+msgstr "可选：此 SDS 对应的原料产品。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_ghs_label_print_wizard__lot_id
 msgid "Optional; printed on the label when the template shows the lot number."
-msgstr ""
+msgstr "可选；模板启用批号时会打印在标签上。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_import_wizard__pasted_text
@@ -1493,12 +1663,7 @@ msgstr "待确认项目"
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_document_form
 msgid "Pending Items （待确认）"
-msgstr ""
-
-#. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__percent
-msgid "Percent %"
-msgstr "占比 %"
+msgstr "待确认项目"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__measured_physical_state
@@ -1519,8 +1684,8 @@ msgstr "象形图"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "Prepared / Approved (seal):"
-msgstr "编制 / 审核（签章）："
+msgid "Prepared / Approved (seal)"
+msgstr "Prepared / Approved (seal)"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_ghs_label_print_wizard_form
@@ -1561,7 +1726,7 @@ msgstr "打印人"
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_res_company__chemdoc_seal_image
 msgid "Printed in the sign-off area of MSDS and COA reports."
-msgstr ""
+msgstr "打印在 MSDS 和 COA 报告的签章区域。"
 
 #. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_product_template
@@ -1572,6 +1737,11 @@ msgstr ""
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__product_tmpl_id
 msgid "Product"
 msgstr "产品"
+
+#. module: chemdoc_studio
+#: model:ir.ui.menu,name:chemdoc_studio.menu_product_detail
+msgid "Product Catalog"
+msgstr "产品目录"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__categ_id
@@ -1591,7 +1761,7 @@ msgstr "产品明细（批量）"
 
 #. module: chemdoc_studio
 #: model:ir.actions.act_window,name:chemdoc_studio.action_product_detail
-#: model:ir.ui.menu,name:chemdoc_studio.menu_product_detail
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_products
 msgid "Product Documents"
 msgstr "产品文档"
 
@@ -1626,7 +1796,7 @@ msgstr "产品"
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemical_substance__source__pubchem
 msgid "PubChem"
-msgstr ""
+msgstr "PubChem"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_res_config_settings__chemdoc_pubchem_base_url
@@ -1662,7 +1832,7 @@ msgstr "已发布"
 msgid ""
 "Published MSDS review-due date = approval + this many years; daily cron "
 "creates reminder activities."
-msgstr ""
+msgstr "已发布 MSDS 的复审到期日 = 审核日期 + 此年数；每日计划任务会创建提醒活动。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__show_qr_code
@@ -1678,7 +1848,11 @@ msgid "Ratings"
 msgstr "评分"
 
 #. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__raw_product_id
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_raw_docs
+msgid "Raw Material Documents"
+msgstr "原材料文档"
+
+#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__product_tmpl_id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_import_wizard__product_tmpl_id
 msgid "Raw Material Product"
@@ -1689,7 +1863,7 @@ msgstr "原料产品"
 msgid ""
 "Refuse to build when any requested document is missing; otherwise missing "
 "items are listed in MANIFEST.txt."
-msgstr ""
+msgstr "勾选后，只要缺失任一所需文档就拒绝生成；否则缺失项会列在 MANIFEST.txt 中。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_oel__region
@@ -1705,6 +1879,11 @@ msgstr "退回"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_document_form
 msgid "Reject to Draft"
 msgstr "退回草稿"
+
+#. module: chemdoc_studio
+#: model:ir.model,name:chemdoc_studio.model_ir_actions_report
+msgid "Report Action"
+msgstr "报表动作"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_delivery_package_wizard__require_complete
@@ -1732,11 +1911,6 @@ msgid "Revision Date (parsed)"
 msgstr "修订日期（解析）"
 
 #. module: chemdoc_studio
-#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__function
-msgid "Role in the formula, e.g. solvent, resin, additive."
-msgstr ""
-
-#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__detail
 msgid "Route / Compartment"
 msgstr "途径 / 隔室"
@@ -1752,7 +1926,7 @@ msgstr "SDS 文件（可复制文本的 PDF / .txt）"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_has_sms_error
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__message_has_sms_error
 msgid "SMS Delivery error"
-msgstr ""
+msgstr "短信发送错误"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
@@ -1763,6 +1937,11 @@ msgstr "安全数据表（SDS）"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_cas_match_wizard_form
 msgid "Search Local"
 msgstr "本地检索"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "Section"
+msgstr "Section"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__sections_json
@@ -1789,12 +1968,12 @@ msgstr "序号"
 msgid ""
 "Set to Needs Update automatically when the formula changes after an MSDS was"
 " published (document model lands in batch 2)."
-msgstr ""
+msgstr "MSDS 发布后若配方发生变化，会自动变为“需更新”。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,help:chemdoc_studio.field_ghs_label_template__paperformat_id
 msgid "Set to the label size; seeded presets ship with the module."
-msgstr ""
+msgstr "设置为标签尺寸；模块自带预设纸张格式。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__shelf_life
@@ -1809,8 +1988,8 @@ msgstr "签核指纹"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "Sign-off fingerprint:"
-msgstr "签核指纹："
+msgid "Sign-off fingerprint"
+msgstr "Sign-off fingerprint"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__show_signal_word
@@ -1960,9 +2139,10 @@ msgid "Supplier SDS (Imported)"
 msgstr "供应商 SDS（导入）"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_tds
 #: model:ir.model.fields,field_description:chemdoc_studio.field_delivery_package_wizard__include_tds
 msgid "TDS"
-msgstr ""
+msgstr "TDS"
 
 #. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_tds_document
@@ -1985,7 +2165,7 @@ msgstr "TDS 指标行"
 #. module: chemdoc_studio
 #: model:ir.actions.report,name:chemdoc_studio.action_report_tds
 msgid "TDS （技术数据表）"
-msgstr ""
+msgstr "TDS（技术数据表）"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_cas_match_wizard__target_id
@@ -2082,7 +2262,6 @@ msgstr "判定"
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__version
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__version
-#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
 msgid "Version"
 msgstr "版本"
 
@@ -2091,7 +2270,7 @@ msgstr "版本"
 msgid ""
 "When set, the COA for this lot is preferred and the lot number is printed on"
 " the label."
-msgstr ""
+msgstr "设置后，优先使用该批次的 COA，并把批号打印在标签上。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__width_mm
@@ -2114,191 +2293,806 @@ msgid "custom mm"
 msgstr "自定义 mm"
 
 #. module: chemdoc_studio
-#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_ph
+msgid "pH"
+msgstr "pH"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "v"
 msgstr "v"
 
 #. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "一个用户可属于多个角色，按最高权限生效。交付包本身是打包下载，只读不可下载等同无访问。"
+msgstr "一个用户可属于多个角色，按最高权限生效。交付包本身是打包下载，只读不可下载等同无访问。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__lang__zh_cn
+msgid "中文"
+msgstr "中文"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_name_zh
+msgid "中文名称"
+msgstr "中文名称"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_access_role
+msgid "为每个角色设置可访问的文档类型及权限：无访问、只读不可下载、只读可下载、可编辑可下载。新建角色会自动创建配套 Odoo 权限组。"
+msgstr "为每个角色设置可访问的文档类型及权限：无访问、只读不可下载、只读可下载、可编辑可下载。新建角色会自动创建配套 Odoo 权限组。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_delivery
+msgid "交付包"
+msgstr "交付包"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__product_id
+msgid "产品"
+msgstr "产品"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "产品 Product"
-msgstr ""
+msgstr "产品"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "产品说明 Description"
-msgstr ""
+msgstr "产品说明"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__oel_source_mode__cn
+msgid "仅中国标准（GBZ / GB）"
+msgstr "仅中国标准（GBZ / GB）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__oel_source_mode__foreign
+msgid "仅国外标准"
+msgstr "仅国外标准"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_retrieval_wizard__use_cache
+msgid "优先使用原料已有的 GHS 缓存与检索缓存；取消勾选会尝试重新调用外部数据源。"
+msgstr "优先使用原料已有的 GHS 缓存与检索缓存；取消勾选会尝试重新调用外部数据源。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__function
+msgid "作用"
+msgstr "作用"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__use_external_sources
+msgid "使用外部数据源"
+msgstr "使用外部数据源"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "使用方法 Usage"
-msgstr ""
+msgstr "使用方法"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__use_cache
+msgid "使用检索缓存"
+msgstr "使用检索缓存"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_supplier_sds
+msgid "供应商 SDS"
+msgstr "供应商 SDS"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "保质期 Shelf life:"
-msgstr ""
+msgstr "保质期："
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_layout
+msgid "修订日期："
+msgstr "修订日期："
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "储存 Storage"
-msgstr ""
+msgstr "储存"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__oel_source_mode__all
+msgid "全部来源（中国标准优先）"
+msgstr "全部来源（中国标准优先）"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "全部组分"
+msgstr "全部组分"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_document__transport_mode__all
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__transport_mode__all
+msgid "全部运输方式"
+msgstr "全部运输方式"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_document__transport_mode__road
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__transport_mode__road
+msgid "公路（ADR）"
+msgstr "公路（ADR）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_document__show_all_components
+msgid "关闭：MSDS 第 3 部分只显示危险组分（Generator 默认）；开启：显示配方全部成分，浓度仍按范围显示。"
+msgstr "关闭：MSDS 第 3 部分只显示危险组分（Generator 默认）；开启：显示配方全部成分，浓度仍按范围显示。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_retrieval_wizard__show_all_components
+msgid "关闭：第 3 部分只显示危险组分；开启：显示全部成分。"
+msgstr "关闭：第 3 部分只显示危险组分；开启：显示全部成分。"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "净含量:"
-msgstr ""
+msgstr "净含量："
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "判定 Verdict"
-msgstr ""
+msgstr "判定"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "刷新检索预览"
+msgstr "刷新检索预览"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "包装 Packaging"
-msgstr ""
+msgstr "包装"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "化学品安全技术说明书"
-msgstr ""
+msgid "化学品类型"
+msgstr "化学品类型"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_id
+msgid "化学物质"
+msgstr "化学物质"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "单位 Unit"
-msgstr ""
+msgstr "单位"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "危险组分"
+msgstr "危险组分"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__raw_product_id
+msgid "原料产品"
+msgstr "原料产品"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_raw_material
+msgid "原材料资料"
+msgstr "原材料资料"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "取消"
+msgstr "取消"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__read_no_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__read_no_download
+msgid "只读（不可下载）"
+msgstr "只读（不可下载）"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "只读（不可下载）：可查看已发布文档，不能修改、打印或下载 PDF。"
+msgstr "只读（不可下载）：可查看已发布文档，不能修改、打印或下载 PDF。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__read_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__read_download
+msgid "只读（可下载）"
+msgstr "只读（可下载）"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "只读（可下载）：可查看已发布文档，可打印/下载 PDF，不能修改。"
+msgstr "只读（可下载）：可查看已发布文档，可打印/下载 PDF，不能修改。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__edit_download
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__edit_download
+msgid "可编辑（可下载）"
+msgstr "可编辑（可下载）"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "可编辑（可下载）：可新建、编辑、审批发布、打印/下载。"
+msgstr "可编辑（可下载）：可新建、编辑、审批发布、打印/下载。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_layout
+msgid "品名："
+msgstr "品名："
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__measured_physical_state__solid
+msgid "固体"
+msgstr "固体"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_msds_formula_line
+msgid "在列表中选择成品、原料产品或输入 CAS 号，系统会自动匹配化学物质并带出中文名称、英文名称和 CAS 号。"
+msgstr "在列表中选择成品、原料产品或输入 CAS 号，系统会自动匹配化学物质并带出中文名称、英文名称和 CAS 号。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "备注"
+msgstr "备注"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_appearance
+msgid "外观"
+msgstr "外观"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "安全技术说明书"
+msgstr "安全技术说明书"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "实测 Result"
-msgstr ""
+msgstr "实测值"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__preview_done
+msgid "已预览"
+msgstr "已预览"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "应急电话:"
-msgstr ""
+msgstr "应急电话："
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "应用 Application"
-msgstr ""
+msgstr "应用"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "待确认 / 数据缺口"
+msgstr "待确认 / 数据缺口"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__preview_pending
+msgid "待确认/数据缺口"
+msgstr "待确认/数据缺口"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "成分"
-msgstr ""
+msgstr "成分"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_retrieval_wizard__use_external_sources
+msgid "成分缺少 GHS 数据或刷新缓存时，按系统设置调用 PubChem / EPA CTX / ECHA / chemicals 外部数据源。"
+msgstr "成分缺少 GHS 数据或刷新缓存时，按系统设置调用 PubChem / EPA CTX / ECHA / chemicals 外部数据源。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__product_tmpl_id
+msgid "成品"
+msgstr "成品"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "批号 Batch"
-msgstr ""
+msgstr "批号"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "批号 Lot:"
-msgstr ""
+msgstr "批号："
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "技术指标 Specifications"
-msgstr ""
+msgstr "技术指标"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "技术数据表 Technical Data Sheet"
-msgstr ""
+msgstr "技术数据表"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "指标 Specification"
-msgstr ""
+msgstr "指标"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "指纹（签核）:"
-msgstr ""
+msgid "数值"
+msgstr "数值"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "文档类型与权限"
+msgstr "文档类型与权限"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "文档访问权限"
+msgstr "文档访问权限"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "方法 Method"
-msgstr ""
+msgstr "方法"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "无"
+msgstr "无"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_bom__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_coa__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_delivery__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_formula__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_ghs_label__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_msds__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_raw_material__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_supplier_sds__none
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemdoc_access_role__access_tds__none
+msgid "无访问"
+msgstr "无访问"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "无访问：看不到该文档菜单与记录。"
+msgstr "无访问：看不到该文档菜单与记录。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "无资料"
+msgstr "无资料"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "无资料 / 待确认"
+msgstr "无资料 / 待确认"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
 msgid "日期："
-msgstr ""
+msgstr "日期："
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__show_all_components
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__show_all_components
+msgid "显示全部成分"
+msgstr "显示全部成分"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__group_id
+msgid "权限组"
+msgstr "权限组"
+
+#. module: chemdoc_studio
+#: model:ir.actions.act_window,name:chemdoc_studio.action_chemdoc_access_role
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_access_role
+msgid "权限设置"
+msgstr "权限设置"
+
+#. module: chemdoc_studio
+#: model:ir.actions.act_window,name:chemdoc_studio.action_chemdoc_material_list
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_bom
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_material_list
+msgid "材料清单"
+msgstr "材料清单"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_material_list
+msgid "材料清单（BOM）"
+msgstr "材料清单（BOM）"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "来源"
+msgstr "来源"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__substance_id
+msgid "根据 CAS 号或原料产品自动填写，也可手动选择。"
+msgstr "根据 CAS 号或原料产品自动填写，也可手动选择。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__preview_summary
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "检索摘要"
+msgstr "检索摘要"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__retrieval_summary_json
+msgid "检索摘要 (JSON)"
+msgstr "检索摘要 (JSON)"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__retrieval_reviewed_by
+msgid "检索确认人"
+msgstr "检索确认人"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__retrieval_reviewed_at
+msgid "检索确认时间"
+msgstr "检索确认时间"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "检索选项"
+msgstr "检索选项"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__retrieval_options_json
+msgid "检索选项 (JSON)"
+msgstr "检索选项 (JSON)"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "检验员 Inspector："
-msgstr ""
+msgstr "检验员："
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "检验报告单 Certificate of Analysis"
-msgstr ""
+msgstr "检验报告单"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "检验日期 Test Date"
-msgstr ""
+msgstr "检验日期"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "检验项目 Item"
-msgstr ""
+msgstr "检验项目"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__measured_physical_state__gas
+msgid "气体"
+msgstr "气体"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_odor
+msgid "气味"
+msgstr "气味"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_boiling_point_c
+msgid "沸点 (℃)"
+msgstr "沸点 (℃)"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "版本"
-msgstr ""
+msgid "浓度（%）或浓度范围"
+msgstr "浓度（%）或浓度范围"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_document__transport_mode__sea
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__transport_mode__sea
+msgid "海运（IMDG）"
+msgstr "海运（IMDG）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__measured_physical_state__liquid
+msgid "液体"
+msgstr "液体"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_solubility
+msgid "溶解性"
+msgstr "溶解性"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "版本 Version"
-msgstr ""
+msgstr "版本"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_physical_state
+msgid "物理状态"
+msgstr "物理状态"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__preview_physical
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "理化特性预览"
+msgstr "理化特性预览"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "生产日期:"
+msgstr "生产日期："
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "生成对象"
+msgstr "生成对象"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__user_ids
+msgid "用户"
+msgstr "用户"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_retrieval_wizard__oel_custom_sources
+msgid "用逗号分隔，匹配来源或地区，例如：EH40, NIOSH"
+msgstr "用逗号分隔，匹配来源或地区，例如：EH40, NIOSH"
+
+#. module: chemdoc_studio
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_bom_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_bom_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_coa_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_coa_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_coa_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_formula_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_formula_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_ghs_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_msds_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_msds_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_msds_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_rawmat_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_rawmat_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_tds_downloader
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_tds_editor
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_tds_user
+#: model:res.groups,comment:chemdoc_studio.group_chemdoc_user
+msgid "由 ChemDoc 权限角色自动维护，请勿手动分配。"
+msgstr "由 ChemDoc 权限角色自动维护，请勿手动分配。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_material_list
+msgid ""
+"由配方表单向同步生成的生产用料清单。BOM 中的修改只影响生产，不会回写配方表；下次配方同步时会按配方表更新 BOM 组成。访问权限由 ChemDoc "
+"权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
 msgstr ""
+"由配方表单向同步生成的生产用料清单。BOM 中的修改只影响生产，不会回写配方表；下次配方同步时会按配方表更新 BOM 组成。访问权限由 ChemDoc "
+"权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__percent
+msgid "百分比"
+msgstr "百分比"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_relative_density
+msgid "相对密度"
+msgstr "相对密度"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "确认生成 MSDS"
+msgstr "确认生成 MSDS"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "第"
+msgstr "第"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_layout
+msgid "第 <span class=\"page\"/> 页"
+msgstr "第 <span class=\"page\"/> 页"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "签核指纹"
+msgstr "签核指纹"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "签章 Seal：____________________"
-msgstr ""
+msgstr "签章：____________________"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "编制/审核签章："
-msgstr ""
+msgid "类型"
+msgstr "类型"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__is_system
+msgid "系统默认角色"
+msgstr "系统默认角色"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
-msgid "草稿/未发布"
+msgid "组分名称"
+msgstr "组分名称"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "终点"
+msgstr "终点"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "编制/审核签章"
+msgstr "编制/审核签章"
+
+#. module: chemdoc_studio
+#: model:ir.actions.act_window,name:chemdoc_studio.action_msds_retrieval_wizard
+#: model:ir.model,name:chemdoc_studio.model_msds_retrieval_wizard
+#: model:ir.ui.menu,name:chemdoc_studio.menu_msds_retrieval_wizard
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_product_template_form_chemdoc
+msgid "自动检索并生成 MSDS"
+msgstr "自动检索并生成 MSDS"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__oel_custom_sources
+msgid "自定义 OEL 来源"
+msgstr "自定义 OEL 来源"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__oel_source_mode__custom
+msgid "自定义来源（包含匹配）"
+msgstr "自定义来源（包含匹配）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_document__transport_mode__air
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__transport_mode__air
+msgid "航空（IATA）"
+msgstr "航空（IATA）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_name_en
+msgid "英文名称"
+msgstr "英文名称"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "补充实测数据（仅本次生成使用）"
+msgstr "补充实测数据（仅本次生成使用）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__name
+msgid "角色名称"
+msgstr "角色名称"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_access_role
+msgid "设置 ChemDoc 文档访问角色"
+msgstr "设置 ChemDoc 文档访问角色"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__lang
+msgid "语言"
+msgstr "语言"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid "说明"
+msgstr "说明"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__cas_number
+msgid "输入 CAS 号后自动匹配化学物质并带出中文名称、英文名称；也可直接选择化学物质或原料产品。"
+msgstr "输入 CAS 号后自动匹配化学物质并带出中文名称、英文名称；也可直接选择化学物质或原料产品。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__preview_transport
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_msds_retrieval_wizard_form
+msgid "运输信息预览"
+msgstr "运输信息预览"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__transport_mode
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__transport_mode
+msgid "运输方式"
+msgstr "运输方式"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_msds_formula_line
+msgid "还没有配方行"
+msgstr "还没有配方行"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "部分"
+msgstr "部分"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__function
+msgid "配方中的作用，例如溶剂、树脂、助剂。"
+msgstr "配方中的作用，例如溶剂、树脂、助剂。"
+
+#. module: chemdoc_studio
+#: model:ir.actions.act_window,name:chemdoc_studio.action_msds_formula_line
+#: model:ir.model,name:chemdoc_studio.model_msds_formula_line
+msgid "配方行"
+msgstr "配方行"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_formula
+msgid "配方表"
+msgstr "配方表"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
+msgid ""
+"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（由配方表单向同步，BOM 修改不回写配方；受 Odoo 原生 "
+"MRP 权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
 msgstr ""
+"配方表：产品配方行、CAS 匹配、实测数据与同步 BOM；材料清单：Odoo BOM（由配方表单向同步，BOM 修改不回写配方；受 Odoo 原生 "
+"MRP 权限另行约束）；原材料资料：化学物质库、OEL/DNEL/运输资料；MSDS：MSDS 文档本身。"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_document__transport_mode__rail
+#: model:ir.model.fields.selection,name:chemdoc_studio.selection__msds_retrieval_wizard__transport_mode__rail
+msgid "铁路（JTT617 / GB 12268）"
+msgstr "铁路（JTT617 / GB 12268）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_retrieval_wizard__measured_flash_point_c
+msgid "闪点 (℃)"
+msgstr "闪点 (℃)"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "防范说明见 SDS 全文 / See SDS for full precautionary statements."
-msgstr ""
+msgstr "防范说明见 SDS 全文。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
+msgid "限值"
+msgstr "限值"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "项目 Item"
-msgstr ""
+msgstr "项目"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "（未发布 Draft）"
-msgstr ""
+msgstr "（未发布）"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "（草稿/未发布 Draft）"
-msgstr ""
+msgstr "（草稿/未发布）"

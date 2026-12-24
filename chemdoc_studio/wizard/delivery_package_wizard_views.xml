@@ -7,12 +7,16 @@
             <form string="Delivery Package">
                 <group>
                     <field name="product_ids" widget="many2many_tags"/>
+                    <div class="text-muted small" colspan="2">产品留空 = 所有拥有 MSDS/TDS/COA 的产品；日期筛选按已发布文档的批准/检测日期。</div>
                     <field name="lang"/><field name="lot_id"/>
                     <group string="Include">
                         <field name="include_msds"/><field name="include_coa"/>
                         <field name="include_tds"/><field name="include_label"/>
                     </group>
                     <field name="require_complete"/>
+                    <field name="latest_only"/>
+                    <field name="date_from"/><field name="date_to"/>
+                    <field name="include_manifest_pdf"/>
                     <field name="missing_text" readonly="1"
                            invisible="not missing_text"/>
                     <field name="package_file" filename="package_filename"

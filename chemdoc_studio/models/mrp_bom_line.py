@@ -6,52 +6,9 @@ from ..services import formula_sync
 class MrpBom(models.Model):
     _inherit = "mrp.bom"
 
-    def _chemdoc_sync_to_formula(self):
-        """BOM-side edits sync back to the formula master data.
-
-        Only for BOMs whose finished product already has a formula (the
-        formula table is the master; a plain production BOM without a
-        formula is left untouched). Percent = qty / base qty x 100, total
-        validated, MSDS fingerprint/status updated. Guarded by the
-        chemdoc_syncing context to prevent sync loops.
-        """
-        if self.env.context.get("chemdoc_syncing"):
-            return
-        FormulaLine = self.env["msds.formula.line"].with_context(
-            chemdoc_syncing=True)
-        for bom in self:
-            product = bom.product_tmpl_id
-            if not product or not product.formula_line_ids:
-                continue
-            base_qty = product.formula_base_qty or bom.product_qty
-            bom_lines = [{"key": bl.product_id.product_tmpl_id.id,
-                          "qty": bl.product_qty} for bl in bom.bom_line_ids]
-            formula_lines = [{"key": line.raw_product_id.id or None,
-                              "percent": line.percent, "id": line.id}
-                             for line in product.formula_line_ids]
-            plan = formula_sync.plan_bom_to_formula(
-                bom_lines, formula_lines, base_qty)
-            for item in plan["create"]:
-                raw = self.env["product.template"].browse(item["key"])
-                FormulaLine.create({
-                    "product_tmpl_id": product.id,
-                    "raw_product_id": raw.id,
-                    "substance_id": raw.substance_id.id or False,
-                    "percent": item["percent"],
-                })
-            for item in plan["update"]:
-                FormulaLine.browse(item["id"]).write(
-                    {"percent": item["percent"]})
-            if plan["delete"]:
-                FormulaLine.browse(plan["delete"]).unlink()
-            # keep BOM line percent fields in step, then validate + mark
-            for bl in bom.bom_line_ids:
-                percent = formula_sync.qty_to_percent(bl.product_qty, base_qty)
-                if bl.percent != percent:
-                    bl.with_context(chemdoc_syncing=True).write(
-                        {"percent": percent})
-            product._chemdoc_validate_total()
-            product._chemdoc_update_fingerprint()
+    # Formula -> BOM synchronisation is one-way (see
+    # product.template._chemdoc_sync_to_bom). BOM edits never write back to
+    # the ChemDoc formula table or invalidate MSDS revisions.
 
 
 class MrpBomLine(models.Model):
@@ -88,26 +45,32 @@ class MrpBomLine(models.Model):
                         "default_target_id": self.id},
         }
 
-    # -- BOM -> formula sync triggers --------------------------------------
-    def _chemdoc_after_change(self, boms):
+    def _chemdoc_refresh_percent(self):
+        """Keep the BOM-line Formula % display in step with its own quantity.
+
+        One-way contract: this only updates the BOM line, never the formula
+        table. Formula % = BOM qty / formula base qty x 100.
+        """
         if self.env.context.get("chemdoc_syncing"):
             return
-        boms._chemdoc_sync_to_formula()
+        for line in self:
+            product = line.bom_id.sudo().product_tmpl_id
+            base = (product.formula_base_qty
+                    or line.bom_id.product_qty
+                    or formula_sync.DEFAULT_BASE_QTY)
+            percent = formula_sync.qty_to_percent(line.product_qty, base)
+            if abs((line.percent or 0.0) - percent) > 1e-9:
+                line.with_context(chemdoc_syncing=True).write(
+                    {"percent": percent})
 
     @api.model_create_multi
     def create(self, vals_list):
         lines = super().create(vals_list)
-        lines._chemdoc_after_change(lines.mapped("bom_id"))
+        lines._chemdoc_refresh_percent()
         return lines
 
     def write(self, vals):
         res = super().write(vals)
-        if {"product_qty", "product_id"} & set(vals):
-            self._chemdoc_after_change(self.mapped("bom_id"))
-        return res
-
-    def unlink(self):
-        boms = self.mapped("bom_id")
-        res = super().unlink()
-        self._chemdoc_after_change(boms)
+        if {"product_qty", "product_id", "bom_id"} & set(vals):
+            self._chemdoc_refresh_percent()
         return res

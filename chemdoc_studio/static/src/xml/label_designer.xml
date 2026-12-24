@@ -1,0 +1,384 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="chemdoc_studio.LabelDesigner">
+        <div class="o_action o_chemdoc_label_designer h-100 d-flex flex-column">
+            <div class="o_label_toolbar d-flex flex-wrap align-items-center gap-2 p-2 border-bottom bg-light">
+                <span class="fw-bold me-2">GHS 标签设计器</span>
+                <label class="mb-0 small">产品
+                    <select class="form-select form-select-sm d-inline-block w-auto ms-1"
+                            t-att-value="this.state.productId"
+                            t-on-change="(ev) => this.onProductChange(ev)">
+                        <option value="">-- 选择产品 --</option>
+                        <option t-foreach="this.state.products" t-as="p" t-key="p.id"
+                                t-att-value="p.id"
+                                t-att-selected="p.id === this.state.productId"
+                                t-out="p.name"/>
+                    </select>
+                </label>
+                <label class="mb-0 small">模板
+                    <select class="form-select form-select-sm d-inline-block w-auto ms-1"
+                            t-att-value="this.state.templateId"
+                            t-on-change="(ev) => this.onTemplateChange(ev)">
+                        <option t-foreach="this.state.templates" t-as="tpl" t-key="tpl.id"
+                                t-att-value="tpl.id"
+                                t-att-selected="tpl.id === this.state.templateId"
+                                t-out="tpl.name"/>
+                    </select>
+                </label>
+                <label class="mb-0 small">MSDS
+                    <select class="form-select form-select-sm d-inline-block w-auto ms-1"
+                            t-att-value="this.state.msdsId"
+                            t-on-change="(ev) => this.onMsdsChange(ev)">
+                        <option value="">自动（优先已发布）</option>
+                        <option t-foreach="this.state.msdsOptions" t-as="m" t-key="m.id"
+                                t-att-value="m.id"
+                                t-att-selected="m.id === this.state.msdsId"
+                                t-out="m.name"/>
+                    </select>
+                </label>
+                <button class="btn btn-sm btn-outline-secondary"
+                        t-on-click="() => this.refreshFromMsds()">从当前 MSDS 同步</button>
+                <span t-if="this.state.isDraft" class="badge text-bg-warning">草稿预览（PDF 带水印）</span>
+                <span t-if="this.state.error" class="text-danger small" t-out="this.state.error"/>
+                <div class="ms-auto d-flex flex-wrap gap-2">
+                    <button class="btn btn-sm btn-primary"
+                            t-att-disabled="this.state.saving || !this.state.allowEdit"
+                            t-on-click="() => this.saveTemplate()">保存模板</button>
+                    <button class="btn btn-sm btn-outline-primary"
+                            t-att-disabled="this.state.saving || !this.state.allowEdit"
+                            t-on-click="() => this.saveAsNewTemplate()">另存新模板</button>
+                    <button class="btn btn-sm btn-success"
+                            t-att-disabled="this.state.saving || !this.state.productId"
+                            t-on-click="() => this.saveToLibrary()">保存到标签库</button>
+                    <button class="btn btn-sm btn-secondary"
+                            t-att-disabled="!this.state.productId"
+                            t-on-click="() => this.openPreview()">预览 / 导出 PDF</button>
+                    <button class="btn btn-sm btn-secondary"
+                            t-att-disabled="!this.state.productId"
+                            t-on-click="() => this.openPreviewPng()">导出 PNG</button>
+                    <button class="btn btn-sm btn-outline-secondary"
+                            t-on-click="() => this.exportJsonFile()">导出 JSON</button>
+                    <label class="btn btn-sm btn-outline-secondary mb-0">
+                        导入 JSON
+                        <input type="file" accept=".json,application/json"
+                               style="display:none"
+                               t-on-change="(ev) => this.onImportJson(ev)"/>
+                    </label>
+                </div>
+            </div>
+
+            <div class="o_label_body d-flex flex-grow-1 overflow-hidden">
+                <div class="o_label_toolbox border-end p-2">
+                    <div class="fw-bold mb-2 small">工具箱（拖拽或点击添加）</div>
+                    <button class="btn btn-sm btn-primary w-100 mb-2"
+                            t-on-click="() => this.openAutoLayout()">智能排版</button>
+                    <div t-foreach="this.toolItems" t-as="tool" t-key="tool.label"
+                         class="o_label_tool btn btn-sm btn-outline-secondary w-100 text-start mb-1"
+                         draggable="true"
+                         t-on-click="() => this.addTool(tool)"
+                         t-on-dragstart="(ev) => this.onToolDragStart(ev, tool)">
+                        <span t-out="tool.label"/>
+                    </div>
+                    <label class="btn btn-sm btn-outline-secondary w-100 text-start mt-1">
+                        添加图片
+                        <input type="file" accept="image/*" style="display:none"
+                               t-on-change="(ev) => this.onImageFile(ev)"/>
+                    </label>
+                </div>
+
+                <div class="o_label_canvas_area flex-grow-1 overflow-auto p-4"
+                     t-on-click="(ev) => this.onCanvasClick(ev)">
+                    <div class="o_label_canvas_outer"
+                         t-att-style="this.canvasOuterStyle()">
+                        <div class="o_label_canvas" t-att-style="this.canvasStyle()"
+                             t-on-click="(ev) => this.onCanvasClick(ev)"
+                             t-on-dragover="(ev) => this.onCanvasDragOver(ev)"
+                             t-on-drop="(ev) => this.onCanvasDrop(ev)">
+                            <div t-if="this.state.showGrid" class="o_label_grid"/>
+                            <t t-foreach="this.state.scene.items" t-as="item" t-key="item.id">
+                                <div t-att-class="this.itemClass(item)"
+                                     t-att-style="this.itemWrapperStyle(item)"
+                                     t-on-mousedown="(ev) => this.onItemMouseDown(ev, item)"
+                                     t-on-dblclick="(ev) => this.onItemDblClick(ev, item)">
+                                    <t t-if="item.type === 'text'">
+                                        <div class="o_label_text" t-att-style="this.textStyle(item)"
+                                             t-out="this.itemText(item)"/>
+                                    </t>
+                                    <t t-elif="item.type === 'pictogram'">
+                                        <div class="o_label_pictos d-flex flex-wrap align-content-start">
+                                            <t t-if="this.pictogramCodes(item).length">
+                                                <img t-foreach="this.pictogramCodes(item)" t-as="pic"
+                                                     t-key="pic"
+                                                     t-att-src="this.pictogramUrl(pic)"
+                                                     t-att-alt="pic"
+                                                     t-att-style="this.pictogramStyle(item)"/>
+                                            </t>
+                                            <span t-else="" class="text-muted small">无象形图</span>
+                                        </div>
+                                    </t>
+                                    <t t-elif="item.type === 'logo'">
+                                        <img t-if="this.state.logoUrl" t-att-src="this.state.logoUrl"
+                                             class="o_label_img"/>
+                                        <span t-else="" class="text-muted small">无 Logo</span>
+                                    </t>
+                                    <t t-elif="item.type === 'qr'">
+                                        <img t-att-src="this.qrSrc(item)" class="o_label_img"/>
+                                    </t>
+                                    <t t-elif="item.type === 'image'">
+                                        <img t-if="item.src" t-att-src="item.src" class="o_label_img"/>
+                                        <span t-else="" class="text-muted small">图片</span>
+                                    </t>
+                                    <t t-elif="item.type === 'divider'">
+                                        <div t-att-style="this.dividerStyle(item)"/>
+                                    </t>
+                                    <span t-if="item.id === this.state.selectedId and item.type !== 'border'"
+                                          class="o_label_resize"
+                                          t-on-mousedown="(ev) => this.startResize(ev, item)"/>
+                                </div>
+                            </t>
+                            <div t-if="this.state.guides.v !== null" class="o_label_guide o_label_guide_v"
+                                 t-att-style="'left:' + this.state.guides.v + 'mm'"/>
+                            <div t-if="this.state.guides.h !== null" class="o_label_guide o_label_guide_h"
+                                 t-att-style="'top:' + this.state.guides.h + 'mm'"/>
+                            <div t-if="this.state.isDraft" class="o_label_watermark">
+                                草稿预览 DRAFT PREVIEW
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="o_label_props border-start p-2 overflow-auto">
+                    <div class="fw-bold small mb-1">标签设置</div>
+                    <div class="row g-1 mb-2 small">
+                        <label class="col-6">宽 (mm)
+                            <input type="number" class="form-control form-control-sm"
+                                   t-att-value="this.state.scene.canvas.width_mm"
+                                   t-on-change="(ev) => this.onCanvasSize('width_mm', ev)"/>
+                        </label>
+                        <label class="col-6">高 (mm)
+                            <input type="number" class="form-control form-control-sm"
+                                   t-att-value="this.state.scene.canvas.height_mm"
+                                   t-on-change="(ev) => this.onCanvasSize('height_mm', ev)"/>
+                        </label>
+                    </div>
+                    <div class="small mb-1">缩放
+                        <input type="range" min="25" max="150" step="5"
+                               t-att-value="this.state.zoom * 100"
+                               t-on-input="(ev) => this.onZoom(ev)"/>
+                        <button class="btn btn-sm btn-link p-0"
+                                t-on-click="() => this.fitView()">适应窗口</button>
+                    </div>
+                    <label class="small mb-2 d-block">
+                        <input type="checkbox" t-att-checked="this.state.showGrid"
+                               t-on-change="(ev) => this.onShowGrid(ev)"/> 显示对齐网格
+                    </label>
+
+                    <div class="fw-bold small mb-1">元素属性
+                        <span t-if="this.selected" class="text-muted" t-out="this.selected.id"/>
+                    </div>
+                    <t t-if="this.selected">
+                        <div class="row g-1 mb-2 small">
+                            <label class="col-6">X (mm)
+                                <input type="number" step="0.5" class="form-control form-control-sm"
+                                       t-att-value="this.selected.x_mm"
+                                       t-on-change="(ev) => this.setSelectedNumber('x_mm', ev.target.value)"/>
+                            </label>
+                            <label class="col-6">Y (mm)
+                                <input type="number" step="0.5" class="form-control form-control-sm"
+                                       t-att-value="this.selected.y_mm"
+                                       t-on-change="(ev) => this.setSelectedNumber('y_mm', ev.target.value)"/>
+                            </label>
+                            <label class="col-6">宽 (mm)
+                                <input type="number" step="0.5" class="form-control form-control-sm"
+                                       t-att-value="this.selected.width_mm"
+                                       t-on-change="(ev) => this.setSelectedNumber('width_mm', ev.target.value)"/>
+                            </label>
+                            <label class="col-6">高 (mm)
+                                <input type="number" step="0.5" class="form-control form-control-sm"
+                                       t-att-value="this.selected.height_mm"
+                                       t-on-change="(ev) => this.setSelectedNumber('height_mm', ev.target.value)"/>
+                            </label>
+                            <label class="col-6">Z 顺序
+                                <input type="number" class="form-control form-control-sm"
+                                       t-att-value="this.selected.z"
+                                       t-on-change="(ev) => this.setSelectedInt('z', ev.target.value)"/>
+                            </label>
+                            <label class="col-6 d-flex align-items-end">
+                                <input type="checkbox" t-att-checked="this.selected.visible !== false"
+                                       t-on-change="(ev) => this.setSelectedBool('visible', ev)"/>
+                                <span class="ms-1">显示</span>
+                            </label>
+                        </div>
+                        <t t-if="this.selected.type === 'text'">
+                            <label class="small d-block mb-1">绑定字段
+                                <select class="form-select form-select-sm"
+                                        t-att-value="this.selected.role"
+                                        t-on-change="(ev) => this.onRoleChange(ev)">
+                                    <option t-foreach="this.roleOptions" t-as="opt"
+                                            t-key="opt[0]" t-att-value="opt[0]"
+                                            t-att-selected="this.selected.role === opt[0]"
+                                            t-out="opt[1]"/>
+                                </select>
+                            </label>
+                            <label class="small d-block mb-1">自定义显示内容（留空使用绑定字段）
+                                <textarea class="form-control form-control-sm" rows="2"
+                                          t-att-value="this.selected.custom_content || ''"
+                                          t-on-change="(ev) => this.onCustomContentInput(ev)"/>
+                            </label>
+                            <label class="small d-block mb-1">
+                                <input type="checkbox"
+                                       t-att-checked="this.selected.show_role_label"
+                                       t-on-change="(ev) => this.setSelectedBool('show_role_label', ev)"/>
+                                显示【字段名】前缀
+                            </label>
+                            <div class="row g-1 mb-1 small">
+                                <label class="col-7">字体
+                                    <input class="form-control form-control-sm"
+                                           t-att-value="this.selected.font_family"
+                                           t-on-change="(ev) => this.onFontFamilyChange(ev)"/>
+                                </label>
+                                <label class="col-5">字号(pt)
+                                    <input type="number" step="0.5" class="form-control form-control-sm"
+                                           t-att-value="this.selected.font_size_pt"
+                                           t-on-change="(ev) => this.setSelectedNumber('font_size_pt', ev.target.value)"/>
+                                </label>
+                                <label class="col-6">颜色
+                                    <input type="color" class="form-control form-control-sm"
+                                           t-att-value="this.selected.color"
+                                           t-on-change="(ev) => this.onColorChange(ev)"/>
+                                </label>
+                                <label class="col-6">对齐
+                                    <select class="form-select form-select-sm"
+                                            t-att-value="this.selected.align"
+                                            t-on-change="(ev) => this.onAlignChange(ev)">
+                                        <option value="left" t-att-selected="this.selected.align === 'left'">左对齐</option>
+                                        <option value="center" t-att-selected="this.selected.align === 'center'">居中</option>
+                                        <option value="right" t-att-selected="this.selected.align === 'right'">右对齐</option>
+                                    </select>
+                                </label>
+                                <label class="col-12">
+                                    <input type="checkbox" t-att-checked="this.selected.bold"
+                                           t-on-change="(ev) => this.setSelectedBool('bold', ev)"/> 加粗
+                                </label>
+                            </div>
+                        </t>
+                        <t t-elif="this.selected.type === 'qr'">
+                            <label class="small d-block mb-1">二维码内容（留空使用 MSDS 摘要）
+                                <input class="form-control form-control-sm"
+                                       t-att-value="this.selected.qr_text"
+                                       t-on-change="(ev) => this.onQrTextInput(ev)"/>
+                            </label>
+                        </t>
+                        <t t-elif="this.selected.type === 'pictogram'">
+                            <label class="small d-block mb-1">象形图代码
+                                <select class="form-select form-select-sm"
+                                        t-att-value="this.selected.pictogram_code || ''"
+                                        t-on-change="(ev) => this.onPictogramCodeChange(ev)">
+                                    <option t-foreach="this.pictogramCodeOptions" t-as="opt"
+                                            t-key="opt.value" t-att-value="opt.value"
+                                            t-att-selected="(this.selected.pictogram_code || '') === opt.value"
+                                            t-out="opt.label"/>
+                                </select>
+                            </label>
+                            <label class="small d-block mb-1">象形图间距 (mm)
+                                <input type="number" step="0.5" class="form-control form-control-sm"
+                                       t-att-value="this.selected.gap_mm"
+                                       t-on-change="(ev) => this.setSelectedNumber('gap_mm', ev.target.value)"/>
+                            </label>
+                            <button t-if="!this.selected.pictogram_code"
+                                    class="btn btn-sm btn-outline-primary w-100 mb-1"
+                                    t-on-click="() => this.splitPictograms()">拆分为独立象形图</button>
+                        </t>
+                        <t t-elif="this.selected.type === 'border'">
+                            <div class="row g-1 small mb-1">
+                                <label class="col-6">边线宽 (mm)
+                                    <input type="number" step="0.1" class="form-control form-control-sm"
+                                           t-att-value="this.selected.border_width_mm"
+                                           t-on-change="(ev) => this.setSelectedNumber('border_width_mm', ev.target.value)"/>
+                                </label>
+                                <label class="col-6">颜色
+                                    <input type="color" class="form-control form-control-sm"
+                                           t-att-value="this.selected.color"
+                                           t-on-change="(ev) => this.onColorChange(ev)"/>
+                                </label>
+                                <label class="col-12">线型
+                                    <select class="form-select form-select-sm"
+                                            t-att-value="this.selected.line_style"
+                                            t-on-change="(ev) => this.onLineStyleChange(ev)">
+                                        <option value="solid" t-att-selected="this.selected.line_style === 'solid'">实线</option>
+                                        <option value="dashed" t-att-selected="this.selected.line_style === 'dashed'">虚线</option>
+                                        <option value="dotted" t-att-selected="this.selected.line_style === 'dotted'">点线</option>
+                                    </select>
+                                </label>
+                            </div>
+                        </t>
+                        <t t-elif="this.selected.type === 'divider'">
+                            <div class="row g-1 small mb-1">
+                                <label class="col-6">方向
+                                    <select class="form-select form-select-sm"
+                                            t-att-value="this.selected.orientation"
+                                            t-on-change="(ev) => this.onOrientationChange(ev)">
+                                        <option value="horizontal" t-att-selected="(this.selected.orientation || 'horizontal') === 'horizontal'">水平</option>
+                                        <option value="vertical" t-att-selected="this.selected.orientation === 'vertical'">垂直</option>
+                                    </select>
+                                </label>
+                                <label class="col-6">粗细 (mm)
+                                    <input type="number" step="0.1" class="form-control form-control-sm"
+                                           t-att-value="this.selected.thickness_mm"
+                                           t-on-change="(ev) => this.setSelectedNumber('thickness_mm', ev.target.value)"/>
+                                </label>
+                                <label class="col-12">颜色
+                                    <input type="color" class="form-control form-control-sm"
+                                           t-att-value="this.selected.color"
+                                           t-on-change="(ev) => this.onColorChange(ev)"/>
+                                </label>
+                            </div>
+                        </t>
+                        <t t-elif="this.selected.type === 'image'">
+                            <label class="small d-block mb-1">图片地址或 Data URL
+                                <input class="form-control form-control-sm"
+                                       t-att-value="this.selected.src"
+                                       t-on-change="(ev) => this.onImageSrcInput(ev)"/>
+                            </label>
+                        </t>
+                        <button class="btn btn-sm btn-outline-danger mt-2"
+                                t-on-click="() => this.removeSelected()">删除元素</button>
+                    </t>
+                    <t t-else="">
+                        <div class="text-muted small mb-2">点击画布中的元素可修改位置、字体、颜色与显示内容。</div>
+                    </t>
+
+                    <div class="fw-bold small mb-1 mt-2">手动字段（实时预览）</div>
+                    <div class="row g-1 small">
+                        <label class="col-6">净重
+                            <input class="form-control form-control-sm" t-att-value="this.state.manual.net_weight"
+                                   t-on-input="(ev) => this.updateManual('net_weight', ev)"/>
+                        </label>
+                        <label class="col-6">毛重
+                            <input class="form-control form-control-sm" t-att-value="this.state.manual.gross_weight"
+                                   t-on-input="(ev) => this.updateManual('gross_weight', ev)"/>
+                        </label>
+                        <label class="col-6">生产日期
+                            <input class="form-control form-control-sm" t-att-value="this.state.manual.production_date"
+                                   t-on-input="(ev) => this.updateManual('production_date', ev)"/>
+                        </label>
+                        <label class="col-6">生产批号
+                            <input class="form-control form-control-sm" t-att-value="this.state.manual.production_batch"
+                                   t-on-input="(ev) => this.updateManual('production_batch', ev)"/>
+                        </label>
+                        <label class="col-6">保质期
+                            <input class="form-control form-control-sm" t-att-value="this.state.manual.shelf_life"
+                                   t-on-input="(ev) => this.updateManual('shelf_life', ev)"/>
+                        </label>
+                        <label class="col-6">净含量
+                            <input class="form-control form-control-sm" t-att-value="this.state.manual.net_content"
+                                   t-on-input="(ev) => this.updateManual('net_content', ev)"/>
+                        </label>
+                    </div>
+                    <button class="btn btn-sm btn-link p-0 mt-2"
+                            t-on-click="() => this.resetToDefault()">重置数据（保留模板布局）</button>
+                </div>
+            </div>
+        </div>
+    </t>
+</templates>

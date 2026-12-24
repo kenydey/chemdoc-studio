@@ -22,11 +22,74 @@ SECTION_TITLES_EN = [
 ]
 
 TEXT_EN = {
+    "公司": "Company", "地址": "Address", "电话": "Telephone",
+    "Email": "Email",
+    "灭火方法和灭火剂": "Extinguishing Media and Agents",
+    "特殊灭火方法": "Special Fire-Fighting Methods",
+    "保护消防人员特殊的防护装备":
+        "Special Protective Equipment for Fire-Fighters",
+    "作业人员防护措施、防护装备和应急处置程序":
+        "Personal Precautions, Protective Equipment and Emergency Procedures",
+    "环境保护措施、泄露处置方法":
+        "Environmental Precautions and Spill Clean-Up Methods",
+    "防止发生次生危害的预防措施":
+        "Preventive Measures against Secondary Hazards",
+    "操作处置": "Handling", "储存": "Storage",
+    "皮肤和身体防护": "Skin and Body Protection",
+    "外观": "Appearance", "pH值": "pH",
+    "沸点/初沸点": "Boiling Point / Initial Boiling Point",
+    "蒸发速率": "Evaporation Rate",
+    "易燃性(固体、液体、气体)": "Flammability (solid, gas, liquid)",
+    "爆炸上限/下限": "Upper / Lower Explosive Limits",
+    "蒸气压": "Vapour Pressure", "蒸气密度": "Vapour Density",
+    "辛醇/水分配系数": "Octanol/Water Partition Coefficient",
+    "自燃温度": "Auto-Ignition Temperature",
+    "分解温度": "Decomposition Temperature",
+    "黏度": "Viscosity", "颗粒特性": "Particle Characteristics",
+    "危险反应性": "Hazardous Reactivity",
+    "不相容的物质": "Incompatible Materials",
+    "呼吸或皮肤过敏": "Respiratory or Skin Sensitisation",
+    "生殖细胞突变性": "Germ Cell Mutagenicity",
+    "生殖毒性": "Reproductive Toxicity",
+    "特异性靶器官系统毒性一次接触": "STOT – Single Exposure",
+    "特异性靶器官系统毒性反复接触": "STOT – Repeated Exposure",
+    "吸入危害": "Aspiration Hazard",
+    "生物累积性": "Bioaccumulation",
+    "废弃处置前应参阅法规": "Consult Regulations before Disposal",
+    "废弃物的性质": "Properties of Waste",
+    "残余废弃物": "Residual Waste",
+    "受污染的容器和包装": "Contaminated Containers and Packaging",
+    "联合国危险货物编号(UN号)": "UN Number",
+    "联合国危险性分类": "UN Hazard Classification",
+    "包装标志": "Packaging Labels", "包装方法": "Packing Method",
+    "海洋污染物(是/否)": "Marine Pollutant (Yes/No)",
+    "IATA包装说明": "IATA Packing Instruction",
+    "IMDG信息": "IMDG Information",
+    "适用法规": "Applicable Regulations",
+    "参考文献": "References",
+    "编写和修订信息": "Revision Information",
+    "缩略语和首字母缩写": "Abbreviations",
     "产品名称": "Product Name", "CAS 号": "CAS Number",
     "混合物，无单一 CAS 号": "Mixture; no single CAS number",
     "推荐用途": "Recommended Use", "企业名称": "Company Name",
     "企业地址": "Company Address", "联系电话": "Telephone",
     "应急咨询电话": "Emergency Telephone",
+    "电子邮件": "Email",
+    "紧急情况概述": "Emergency Overview",
+    "标签要素": "Label Elements",
+    "对医生的特别提示": "Special Advice for Doctors",
+    "对症支持治疗。如有特异性解毒剂，请遵医嘱使用。":
+        "Treat symptomatically. Use specific antidotes if available "
+        "under medical advice.",
+    "生物限值": "Biological Limit Values",
+    "监测方法": "Monitoring Methods",
+    "特殊条件下的特殊防护措施":
+        "Special Protection under Special Conditions",
+    "高浓度或密闭空间作业须使用自给式呼吸器。":
+        "Use self-contained breathing apparatus for high concentrations "
+        "or confined-space work.",
+    "不适用": "Not applicable",
+    "DNEL/PNEC": "DNEL / PNEC",
     "GHS 危险性类别": "GHS Hazard Classes", "信号词": "Signal Word",
     "象形图": "Pictograms", "危险性说明": "Hazard Statements",
     "防范说明": "Precautionary Statements", "其他危害": "Other Hazards",
@@ -114,6 +177,20 @@ TEXT_EN = {
     "眼睛刺激或腐蚀": "Eye Irritation / Corrosion",
     "致癌性": "Carcinogenicity",
     "生态毒性": "Ecotoxicity",
+    "水生环境危害（急性加和）": "Aquatic Hazard (Acute Additivity)",
+    "水生环境危害（慢性加和）": "Aquatic Hazard (Chronic Additivity)",
+    "水生环境分类结果": "Aquatic Hazard Classification Result",
+    "其他不良效应": "Other Adverse Effects",
+    "特殊规定": "Special Provisions",
+    "有限数量": "Limited Quantities",
+    "例外数量": "Excepted Quantities",
+    "特殊包装规定": "Special Packaging Provisions",
+    "可移动罐柜规定": "Portable Tank Instructions",
+    "可移动罐柜特殊规定": "Portable Tank Special Provisions",
+    "JT/T 617 包装说明": "JT/T 617 Packing Instructions",
+    "JT/T 617 危险性识别号": "JT/T 617 Hazard Identification Number",
+    "JT/T 617 隧道限制": "JT/T 617 Tunnel Restriction",
+    "运输注意事项": "Transport Precautions",
     "持久性和降解性": "Persistence and Degradability",
     "潜在的生物累积性": "Bioaccumulative Potential",
     "土壤中的迁移性": "Mobility in Soil",
@@ -198,7 +275,37 @@ def translate_sections(sections, components=None, assessment=None):
                 if name_en:
                     new_row[0] = name_en
             rows.append(new_row)
-        out.append({"number": number,
-                    "title": SECTION_TITLES_EN[number - 1],
-                    "rows": rows})
+        blocks = []
+        for block in section.get("blocks") or [{"type": "rows", "rows": rows}]:
+            b = dict(block)
+            if b.get("type") == "rows":
+                brows = []
+                for row in b.get("rows") or []:
+                    new_row = [_translate_value(cell) for cell in row]
+                    if number == 2 and len(row) == 2:
+                        if row[0] == "危险性说明":
+                            new_row[1] = h_en
+                        elif row[0] == "防范说明":
+                            new_row[1] = p_en
+                        elif row[0] == "紧急情况概述":
+                            new_row[1] = (
+                                "This product/mixture is classified under GHS as: %s. "
+                                "Follow the hazard and precautionary statements."
+                                % "; ".join(label.get("classification_texts") or label.get("classifications") or [])
+                                if (label.get("classification_texts") or label.get("classifications"))
+                                else "Based on available information.")
+                        elif row[0] == "标签要素":
+                            new_row[1] = (
+                                "Signal word: %s\nGHS hazard classes: %s"
+                                % (_translate_value(label.get("signal_word") or "无"),
+                                   "; ".join(label.get("classification_texts") or label.get("classifications") or []) or "None"))
+                    brows.append(new_row)
+                b["rows"] = brows
+            blocks.append(b)
+        entry = {"number": number,
+                 "title": SECTION_TITLES_EN[number - 1],
+                 "rows": rows, "blocks": blocks}
+        if number == 2:
+            entry["pictograms"] = section.get("pictograms") or []
+        out.append(entry)
     return out
