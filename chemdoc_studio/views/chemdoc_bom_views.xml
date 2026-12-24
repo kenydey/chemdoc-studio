@@ -11,9 +11,9 @@
     </record>
     <record id="menu_chemdoc_material_list" model="ir.ui.menu">
         <field name="name">材料清单</field>
-        <field name="parent_id" ref="menu_chemdoc_root"/>
+        <field name="parent_id" ref="menu_chemdoc_products"/>
         <field name="action" ref="action_chemdoc_material_list"/>
-        <field name="sequence">15</field>
-        <field name="active" eval="False"/>
+        <field name="sequence">25</field>
+        <field name="active" eval="True"/>
     </record>
 </odoo>
