@@ -23,9 +23,11 @@
                         <list editable="bottom">
                             <field name="sequence" widget="handle"/>
                             <field name="raw_product_id"/>
-                            <field name="substance_id"/>
-                            <field name="cas_number" readonly="1"/>
+                            <field name="substance_name_zh" readonly="1"/>
+                            <field name="substance_name_en" readonly="1"/>
+                            <field name="cas_number"/>
                             <field name="percent"/>
+                            <field name="substance_id"/>
                             <field name="function"/>
                         </list>
                     </field>

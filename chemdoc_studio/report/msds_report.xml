@@ -38,27 +38,27 @@
                     <t t-else="">化学品安全技术说明书</t>
                 </h2>
                 <p style="text-align:center;">
-                    <span t-esc="doc.product_tmpl_id.name"/>
+                    <span t-out="doc.product_tmpl_id.name"/>
                     · <t t-if="doc.lang == 'en_US'">Version</t>
-                      <t t-else="">版本</t> v<span t-esc="doc.version"/>
+                      <t t-else="">版本</t> v<span t-out="doc.version"/>
                     <t t-if="doc.state != 'published'">
                         · <strong>
                             <t t-if="doc.lang == 'en_US'">Draft / Unpublished</t>
                             <t t-else="">草稿/未发布</t>
-                            (<span t-esc="doc.state"/>)</strong>
+                            (<span t-out="doc.state"/>)</strong>
                     </t>
                 </p>
                 <t t-foreach="doc.get_sections()" t-as="section">
                     <h4 style="background:#e8e8e8; padding:4px;">
-                        <span t-esc="section['number']"/>.
-                        <span t-esc="section['title']"/>
+                        <span t-out="section['number']"/>.
+                        <span t-out="section['title']"/>
                     </h4>
                     <table class="table table-sm table-bordered">
                         <t t-foreach="section['rows']" t-as="row">
                             <tr>
                                 <t t-foreach="row" t-as="cell">
                                     <td t-att-style="'width:28%; font-weight:bold;' if cell_index == 0 and len(row) == 2 else ''">
-                                        <span t-esc="cell"
+                                        <span t-out="cell"
                                               style="white-space: pre-line;"/>
                                     </td>
                                 </t>
@@ -76,12 +76,12 @@
                     <t t-else="">____________________</t>
                     <t t-if="doc.lang == 'en_US'">Date:</t>
                     <t t-else="">日期：</t>
-                    <span t-esc="doc.approved_date or ''"/>
+                    <span t-out="doc.approved_date or ''"/>
                 </p>
                 <p style="font-size:10px; color:#666;">
                     <t t-if="doc.lang == 'en_US'">Sign-off fingerprint:</t>
                     <t t-else="">指纹（签核）:</t>
-                    <span t-esc="doc.fingerprint or ''"/>
+                    <span t-out="doc.fingerprint or ''"/>
                 </p>
             </div>
         </t>

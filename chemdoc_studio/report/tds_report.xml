@@ -17,30 +17,30 @@
                         <h2 style="text-align:center;">技术数据表 Technical Data Sheet</h2>
                         <table class="table table-sm table-bordered">
                             <tr><td style="width:28%; font-weight:bold;">产品 Product</td>
-                                <td><span t-esc="doc.product_tmpl_id.name"/></td>
+                                <td><span t-out="doc.product_tmpl_id.name"/></td>
                                 <td style="width:20%; font-weight:bold;">版本 Version</td>
-                                <td>v<span t-esc="doc.version"/>
+                                <td>v<span t-out="doc.version"/>
                                     <t t-if="doc.state != 'published'">（未发布 Draft）</t></td></tr>
                         </table>
-                        <h4>产品说明 Description</h4><p t-esc="doc.description or ''"/>
-                        <h4>应用 Application</h4><p t-esc="doc.application or ''"/>
-                        <h4>使用方法 Usage</h4><p t-esc="doc.usage or ''"/>
+                        <h4>产品说明 Description</h4><p t-out="doc.description or ''"/>
+                        <h4>应用 Application</h4><p t-out="doc.application or ''"/>
+                        <h4>使用方法 Usage</h4><p t-out="doc.usage or ''"/>
                         <h4>技术指标 Specifications</h4>
                         <table class="table table-sm table-bordered">
                             <thead><tr><th>项目 Item</th><th>指标 Specification</th>
                             <th>单位 Unit</th><th>方法 Method</th></tr></thead>
                             <tbody><t t-foreach="doc.spec_line_ids" t-as="line"><tr>
-                                <td><span t-esc="line.item_name"/></td>
-                                <td><span t-esc="line.spec_range"/></td>
-                                <td><span t-esc="line.unit or ''"/></td>
-                                <td><span t-esc="line.method or ''"/></td>
+                                <td><span t-out="line.item_name"/></td>
+                                <td><span t-out="line.spec_range"/></td>
+                                <td><span t-out="line.unit or ''"/></td>
+                                <td><span t-out="line.method or ''"/></td>
                             </tr></t></tbody>
                         </table>
-                        <h4>储存 Storage</h4><p t-esc="doc.storage or ''"/>
-                        <h4>包装 Packaging</h4><p t-esc="doc.packaging or ''"/>
-                        <p>保质期 Shelf life: <span t-esc="doc.shelf_life or ''"/></p>
+                        <h4>储存 Storage</h4><p t-out="doc.storage or ''"/>
+                        <h4>包装 Packaging</h4><p t-out="doc.packaging or ''"/>
+                        <p>保质期 Shelf life: <span t-out="doc.shelf_life or ''"/></p>
                         <p style="color:#888; font-size:10px;">Fingerprint:
-                            <span t-esc="doc.fingerprint or ''"/></p>
+                            <span t-out="doc.fingerprint or ''"/></p>
                     </div>
                 </t>
             </t>

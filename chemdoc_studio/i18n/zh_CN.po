@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261201\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:39+0000\n"
-"PO-Revision-Date: 2026-12-24 01:39+0000\n"
+"POT-Creation-Date: 2026-12-24 03:52+0000\n"
+"PO-Revision-Date: 2026-12-24 03:52+0000\n"
 "Last-Translator: Hermes Agent\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -193,7 +193,6 @@ msgstr "CAS 匹配"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_retrieval_cache__cas
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_substance__cas
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom_line__cas_number
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__cas_number
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__cas_number
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__cas_number
 msgid "CAS Number"
@@ -203,6 +202,11 @@ msgstr "CAS 号"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__cas_numbers
 msgid "CAS Numbers (parsed)"
 msgstr "CAS 号（解析）"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__cas_number
+msgid "CAS 号"
+msgstr "CAS 号"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
@@ -439,7 +443,6 @@ msgstr "ChemDoc：MSDS 到期复审提醒"
 #. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_chemical_substance
 #: model:ir.model.fields,field_description:chemdoc_studio.field_mrp_bom_line__substance_id
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__substance_id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__substance_id
 msgid "Chemical Substance"
@@ -831,11 +834,6 @@ msgid "Fingerprint:"
 msgstr "指纹："
 
 #. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__product_tmpl_id
-msgid "Finished Product"
-msgstr "成品"
-
-#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_coa_document__message_follower_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_document__message_follower_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__message_follower_ids
@@ -885,12 +883,6 @@ msgid "Formula Fingerprint"
 msgstr "配方指纹"
 
 #. module: chemdoc_studio
-#: model:ir.model,name:chemdoc_studio.model_msds_formula_line
-msgid "Formula Line"
-msgstr "配方行"
-
-#. module: chemdoc_studio
-#: model:ir.actions.act_window,name:chemdoc_studio.action_msds_formula_line
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__formula_line_ids
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__formula_line_ids
 msgid "Formula Lines"
@@ -913,11 +905,6 @@ msgstr "面向化工行业的配方/BOM 驱动 MSDS（SDS）、COA 与 GHS 标�
 #: model:ir.ui.menu,name:chemdoc_studio.menu_msds_formula_line
 msgid "Formulas"
 msgstr "配方"
-
-#. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__function
-msgid "Function"
-msgstr "作用"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields.selection,name:chemdoc_studio.selection__chemical_transport__mode__gb12268
@@ -1626,11 +1613,6 @@ msgid "Pending Items （待确认）"
 msgstr "待确认项目"
 
 #. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__percent
-msgid "Percent %"
-msgstr "占比 %"
-
-#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_product__measured_physical_state
 #: model:ir.model.fields,field_description:chemdoc_studio.field_product_template__measured_physical_state
 msgid "Physical State"
@@ -1818,7 +1800,6 @@ msgid "Raw Material Documents"
 msgstr "原材料文档"
 
 #. module: chemdoc_studio
-#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__raw_product_id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__product_tmpl_id
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_import_wizard__product_tmpl_id
 msgid "Raw Material Product"
@@ -1875,11 +1856,6 @@ msgstr "复审到期日"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_supplier_sds_document__revision_date_text
 msgid "Revision Date (parsed)"
 msgstr "修订日期（解析）"
-
-#. module: chemdoc_studio
-#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__function
-msgid "Role in the formula, e.g. solvent, resin, additive."
-msgstr "在配方中的作用，例如溶剂、树脂、助剂。"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemical_exposure__detail
@@ -2271,6 +2247,11 @@ msgid "一个用户可属于多个角色，按最高权限生效。交付包本�
 msgstr "一个用户可属于多个角色，按最高权限生效。交付包本身是打包下载，只读不可下载等同无访问。"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_name_zh
+msgid "中文名称"
+msgstr "中文名称"
+
+#. module: chemdoc_studio
 #: model_terms:ir.actions.act_window,help:chemdoc_studio.action_chemdoc_access_role
 msgid "为每个角色设置可访问的文档类型及权限：无访问、只读不可下载、只读可下载、可编辑可下载。新建角色会自动创建配套 Odoo 权限组。"
 msgstr "为每个角色设置可访问的文档类型及权限：无访问、只读不可下载、只读可下载、可编辑可下载。新建角色会自动创建配套 Odoo 权限组。"
@@ -2290,6 +2271,11 @@ msgstr "产品"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "产品说明 Description"
 msgstr "产品说明"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__function
+msgid "作用"
+msgstr "作用"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
@@ -2332,10 +2318,20 @@ msgid "化学品安全技术说明书"
 msgstr "化学品安全技术说明书"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_id
+msgid "化学物质"
+msgstr "化学物质"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_tds_document
 msgid "单位 Unit"
 msgstr "单位"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__raw_product_id
+msgid "原料产品"
+msgstr "原料产品"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_raw_material
@@ -2397,6 +2393,11 @@ msgid "可编辑（可下载）：可新建、编辑、审批发布、打印/下
 msgstr "可编辑（可下载）：可新建、编辑、审批发布、打印/下载。"
 
 #. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_msds_formula_line
+msgid "在列表中选择成品、原料产品或输入 CAS 号，系统会自动匹配化学物质并带出中文名称、英文名称和 CAS 号。"
+msgstr "在列表中选择成品、原料产品或输入 CAS 号，系统会自动匹配化学物质并带出中文名称、英文名称和 CAS 号。"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "实测 Result"
 msgstr "实测值"
@@ -2415,6 +2416,11 @@ msgstr "应用"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_ghs_label_page
 msgid "成分"
 msgstr "成分"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__product_tmpl_id
+msgid "成品"
+msgstr "成品"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
@@ -2510,6 +2516,11 @@ msgid "材料清单（BOM）"
 msgstr "材料清单（BOM）"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__substance_id
+msgid "根据 CAS 号或原料产品自动填写，也可手动选择。"
+msgstr "根据 CAS 号或原料产品自动填写，也可手动选择。"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "检验员 Inspector："
 msgstr "检验员："
@@ -2582,6 +2593,11 @@ msgstr ""
 "权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。"
 
 #. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__percent
+msgid "百分比"
+msgstr "百分比"
+
+#. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_coa_page
 msgid "签章 Seal：____________________"
 msgstr "签章：____________________"
@@ -2595,6 +2611,11 @@ msgstr "系统默认角色"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
 msgid "编制/审核签章："
 msgstr "编制/审核签章："
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__substance_name_en
+msgid "英文名称"
+msgstr "英文名称"
 
 #. module: chemdoc_studio
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.report_msds_page
@@ -2615,6 +2636,27 @@ msgstr "设置 ChemDoc 文档访问角色"
 #: model_terms:ir.ui.view,arch_db:chemdoc_studio.view_chemdoc_access_role_form
 msgid "说明"
 msgstr "说明"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__cas_number
+msgid "输入 CAS 号后自动匹配化学物质并带出中文名称、英文名称；也可直接选择化学物质或原料产品。"
+msgstr "输入 CAS 号后自动匹配化学物质并带出中文名称、英文名称；也可直接选择化学物质或原料产品。"
+
+#. module: chemdoc_studio
+#: model_terms:ir.actions.act_window,help:chemdoc_studio.action_msds_formula_line
+msgid "还没有配方行"
+msgstr "还没有配方行"
+
+#. module: chemdoc_studio
+#: model:ir.model.fields,help:chemdoc_studio.field_msds_formula_line__function
+msgid "配方中的作用，例如溶剂、树脂、助剂。"
+msgstr "配方中的作用，例如溶剂、树脂、助剂。"
+
+#. module: chemdoc_studio
+#: model:ir.actions.act_window,name:chemdoc_studio.action_msds_formula_line
+#: model:ir.model,name:chemdoc_studio.model_msds_formula_line
+msgid "配方行"
+msgstr "配方行"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_chemdoc_access_role__access_formula

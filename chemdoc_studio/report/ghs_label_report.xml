@@ -65,14 +65,14 @@
              t-att-style="'font-family: Noto Sans CJK SC, sans-serif; border: 1.5px solid #000; padding: 4mm; page-break-after: always; font-size: '
                           + ('9px' if label['font_size'] == 'small' else '13px' if label['font_size'] == 'large' else '11px')">
             <div style="display: flex; justify-content: space-between;">
-                <h3 style="margin: 0;"><span t-esc="label['product_name']"/></h3>
+                <h3 style="margin: 0;"><span t-out="label['product_name']"/></h3>
                 <t t-if="label.get('logo')">
                     <img t-att-src="image_data_uri(label['logo'])"
                          style="max-height: 12mm;"/>
                 </t>
             </div>
             <t t-if="label['cas_number']">
-                <div>CAS: <span t-esc="label['cas_number']"/></div>
+                <div>CAS: <span t-out="label['cas_number']"/></div>
             </t>
             <t t-if="label['pictograms']">
                 <div>
@@ -85,30 +85,30 @@
             <t t-if="label['signal_word']">
                 <div style="font-weight: bold; font-size: 1.4em;">
                     <t t-if="label['lang'] == 'en_US'">
-                        <span t-esc="label['signal_word_en']"/>
+                        <span t-out="label['signal_word_en']"/>
                     </t>
                     <t t-elif="label['lang'] == 'bilingual'">
-                        <span t-esc="label['signal_word']"/> /
-                        <span t-esc="label['signal_word_en']"/>
+                        <span t-out="label['signal_word']"/> /
+                        <span t-out="label['signal_word_en']"/>
                     </t>
-                    <t t-else=""><span t-esc="label['signal_word']"/></t>
+                    <t t-else=""><span t-out="label['signal_word']"/></t>
                 </div>
             </t>
             <t t-if="label['layout'] == 'transport' and label['transport']">
                 <div>
                     <t t-foreach="label['transport'].items()" t-as="kv">
-                        <div><span t-esc="kv[0]"/>: <span t-esc="kv[1]"/></div>
+                        <div><span t-out="kv[0]"/>: <span t-out="kv[1]"/></div>
                     </t>
                 </div>
             </t>
             <t t-if="label['h_statements']">
                 <div>
                     <t t-foreach="label['h_statements']" t-as="line">
-                        <div><span t-esc="line"/></div>
+                        <div><span t-out="line"/></div>
                     </t>
                     <t t-if="label['lang'] == 'bilingual'">
                         <t t-foreach="label['h_statements_en']" t-as="line">
-                            <div><span t-esc="line"/></div>
+                            <div><span t-out="line"/></div>
                         </t>
                     </t>
                 </div>
@@ -116,11 +116,11 @@
             <t t-if="label['p_statements']">
                 <div>
                     <t t-foreach="label['p_statements']" t-as="line">
-                        <div><span t-esc="line"/></div>
+                        <div><span t-out="line"/></div>
                     </t>
                     <t t-if="label['lang'] == 'bilingual'">
                         <t t-foreach="label['p_statements_en']" t-as="line">
-                            <div><span t-esc="line"/></div>
+                            <div><span t-out="line"/></div>
                         </t>
                     </t>
                 </div>
@@ -133,29 +133,29 @@
                     <tr><th>成分</th><th>CAS</th><th>%</th></tr>
                     <t t-foreach="label['components']" t-as="comp">
                         <tr>
-                            <td><span t-esc="comp['name']"/></td>
-                            <td><span t-esc="comp['cas']"/></td>
-                            <td><span t-esc="comp['percent']"/></td>
+                            <td><span t-out="comp['name']"/></td>
+                            <td><span t-out="comp['cas']"/></td>
+                            <td><span t-out="comp['percent']"/></td>
                         </tr>
                     </t>
                 </table>
             </t>
             <t t-if="label['lot_number']">
-                <div>批号 Lot: <span t-esc="label['lot_number']"/></div>
+                <div>批号 Lot: <span t-out="label['lot_number']"/></div>
             </t>
             <t t-if="label['production_date']">
-                <div>生产日期: <span t-esc="label['production_date']"/></div>
+                <div>生产日期: <span t-out="label['production_date']"/></div>
             </t>
             <t t-if="label['net_content']">
-                <div>净含量: <span t-esc="label['net_content']"/></div>
+                <div>净含量: <span t-out="label['net_content']"/></div>
             </t>
             <t t-if="label['supplier']">
                 <div>
-                    <span t-esc="label['supplier'].get('name', '')"/>
-                    <span t-esc="label['supplier'].get('address', '')"/>
-                    <span t-esc="label['supplier'].get('phone', '')"/>
+                    <span t-out="label['supplier'].get('name', '')"/>
+                    <span t-out="label['supplier'].get('address', '')"/>
+                    <span t-out="label['supplier'].get('phone', '')"/>
                     <t t-if="label['supplier'].get('emergency_phone')">
-                        应急电话: <span t-esc="label['supplier']['emergency_phone']"/>
+                        应急电话: <span t-out="label['supplier']['emergency_phone']"/>
                     </t>
                 </div>
             </t>
@@ -164,7 +164,7 @@
                      style="height: 18mm;"/>
             </t>
             <div style="color: #555;">
-                MSDS v<span t-esc="label['msds_version']"/>
+                MSDS v<span t-out="label['msds_version']"/>
             </div>
         </div>
     </template>

@@ -11,32 +11,101 @@ class MsdsFormulaLine(models.Model):
     raw product before MSDS publishing (enforced in batch 2).
     """
     _name = "msds.formula.line"
-    _description = "Formula Line"
+    _description = "配方行"
     _order = "product_tmpl_id, sequence, id"
 
     product_tmpl_id = fields.Many2one(
-        "product.template", "Finished Product", required=True,
+        "product.template", "成品", required=True,
         ondelete="cascade", index=True)
     sequence = fields.Integer(default=10)
     raw_product_id = fields.Many2one(
-        "product.template", "Raw Material Product",
+        "product.template", "原料产品",
         help="Archived raw material; its master data provides the CAS number.")
-    substance_id = fields.Many2one("chemical.substance", "Chemical Substance")
-    cas_number = fields.Char("CAS Number", compute="_compute_cas", store=True)
-    percent = fields.Float("Percent %", digits=(16, 4), required=True)
-    function = fields.Char("Function",
-                           help="Role in the formula, e.g. solvent, resin, additive.")
+    substance_name_zh = fields.Char(
+        "中文名称", related="substance_id.name_zh", store=True, readonly=True)
+    substance_name_en = fields.Char(
+        "英文名称", related="substance_id.name_en", store=True, readonly=True)
+    cas_number = fields.Char(
+        "CAS 号", index=True,
+        help="输入 CAS 号后自动匹配化学物质并带出中文名称、英文名称；也可直接选择化学物质或原料产品。")
+    substance_id = fields.Many2one(
+        "chemical.substance", "化学物质", index=True,
+        help="根据 CAS 号或原料产品自动填写，也可手动选择。")
+    percent = fields.Float("百分比", digits=(16, 4), required=True)
+    function = fields.Char(
+        "作用", help="配方中的作用，例如溶剂、树脂、助剂。")
 
-    @api.depends("raw_product_id.substance_id", "substance_id")
-    def _compute_cas(self):
-        for line in self:
-            substance = line.raw_product_id.substance_id or line.substance_id
-            line.cas_number = substance.cas if substance else False
+    @api.model
+    def _find_substance_by_cas(self, cas):
+        cas = (cas or "").strip()
+        if not cas:
+            return self.env["chemical.substance"]
+        return self.env["chemical.substance"].sudo().search(
+            [("cas", "=ilike", cas)], limit=1)
+
+    @api.model
+    def _prepare_identity_vals(self, vals):
+        """Fill CAS / chemical substance / names from whichever is entered."""
+        vals = dict(vals)
+        cas = vals.get("cas_number")
+        if isinstance(cas, str):
+            cas = cas.strip()
+            vals["cas_number"] = cas or False
+        if vals.get("cas_number"):
+            sub = self._find_substance_by_cas(vals["cas_number"])
+            if sub:
+                vals["substance_id"] = sub.id
+                vals["cas_number"] = sub.cas
+            else:
+                vals["substance_id"] = False
+            return vals
+        if "substance_id" in vals:
+            if vals.get("substance_id"):
+                sub = self.env["chemical.substance"].sudo().browse(
+                    vals["substance_id"])
+                if sub.exists():
+                    vals["cas_number"] = sub.cas or False
+            return vals
+        if "cas_number" in vals and not vals.get("cas_number"):
+            vals["substance_id"] = False
+            return vals
+        if vals.get("raw_product_id"):
+            raw = self.env["product.template"].sudo().browse(
+                vals["raw_product_id"])
+            if raw.substance_id:
+                vals["substance_id"] = raw.substance_id.id
+                vals["cas_number"] = raw.substance_id.cas or False
+        return vals
 
     @api.onchange("raw_product_id")
-    def _onchange_raw_product(self):
+    def _onchange_raw_product_id(self):
         if self.raw_product_id and self.raw_product_id.substance_id:
             self.substance_id = self.raw_product_id.substance_id
+            self.cas_number = self.substance_id.cas
+
+    @api.onchange("substance_id")
+    def _onchange_substance_id(self):
+        if self.substance_id:
+            self.cas_number = self.substance_id.cas
+
+    @api.onchange("cas_number")
+    def _onchange_cas_number(self):
+        cas = (self.cas_number or "").strip()
+        if not cas:
+            return
+        if (self.substance_id
+                and (self.substance_id.cas or "").strip().lower() == cas.lower()):
+            return
+        sub = self._find_substance_by_cas(cas)
+        if sub:
+            self.substance_id = sub
+            self.cas_number = sub.cas
+        else:
+            self.substance_id = False
+            return {"warning": {
+                "title": "未找到化学物质",
+                "message": "CAS 号 %s 未在化学物质库中匹配到记录，请检查 CAS 号，或手动选择化学物质。" % cas,
+            }}
 
     @api.constrains("percent")
     def _check_percent(self):
@@ -58,12 +127,14 @@ class MsdsFormulaLine(models.Model):
 
     @api.model_create_multi
     def create(self, vals_list):
+        vals_list = [self._prepare_identity_vals(v) for v in vals_list]
         lines = super().create(vals_list)
         lines._after_change(lines.mapped("product_tmpl_id"))
         return lines
 
     def write(self, vals):
         parents = self.mapped("product_tmpl_id")
+        vals = self._prepare_identity_vals(vals)
         res = super().write(vals)
         self._after_change(parents | self.mapped("product_tmpl_id"))
         return res
