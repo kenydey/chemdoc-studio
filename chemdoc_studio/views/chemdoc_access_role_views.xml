@@ -7,6 +7,7 @@
             <list>
                 <field name="name"/>
                 <field name="user_ids" widget="many2many_tags"/>
+                <field name="product_category_ids" widget="many2many_tags" optional="show"/>
                 <field name="access_formula"/>
                 <field name="access_bom"/>
                 <field name="access_msds"/>
@@ -32,6 +33,14 @@
                         <field name="user_ids" widget="many2many_tags"/>
                         <field name="is_system" readonly="1" invisible="not is_system"/>
                         <field name="group_id" invisible="1"/>
+                    </group>
+                    <separator string="产品类别可见范围"/>
+                    <group>
+                        <field name="product_category_ids" widget="many2many_tags"
+                               options="{'no_create': True}"/>
+                        <div class="text-muted" colspan="2">
+                            留空表示可查看全部产品类别；选择后该角色的用户只能查看所选产品类别及其子类别下的产品（包括产品目录、BOM 材料清单中的产品）。多个角色并存时取并集；管理员角色留空即可查看全部。
+                        </div>
                     </group>
                     <separator string="文档访问权限"/>
                     <group>
@@ -68,7 +77,7 @@
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
             <p class="o_view_nocontent_smiling_face">设置 ChemDoc 文档访问角色</p>
-            <p>为每个角色设置可访问的文档类型及权限：无访问、只读不可下载、只读可下载、可编辑可下载。新建角色会自动创建配套 Odoo 权限组。</p>
+            <p>为每个角色设置可访问的文档类型及权限：无访问、只读不可下载、只读可下载、可编辑可下载；并可按产品类别限制可见产品范围。新建角色会自动创建配套 Odoo 权限组。</p>
         </field>
     </record>
 

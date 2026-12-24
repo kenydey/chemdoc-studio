@@ -230,6 +230,10 @@ class ChemdocAccessRole(models.Model):
     access_delivery = fields.Selection(
         ACCESS_SELECTION, string="交付包", default=ACCESS_NONE,
         required=True)
+    product_category_ids = fields.Many2many(
+        "product.category", string="可见产品类别",
+        help="留空表示可见全部产品类别；设置后该角色只能查看所选类别及其子类别下的产品。"
+             "多个角色并存时取并集；管理员角色留空即可查看全部。")
 
     @api.depends("group_id.user_ids")
     def _compute_user_ids(self):
@@ -240,6 +244,7 @@ class ChemdocAccessRole(models.Model):
         for role in self:
             role.group_id.sudo().write({
                 "user_ids": [(6, 0, role.user_ids.ids)]})
+        self._sync_all()
 
     def _effective_levels(self):
         levels = {}
@@ -341,6 +346,66 @@ class ChemdocAccessRole(models.Model):
                     ids.append(role.group_id.id)
             report.write({"group_ids": [(6, 0, sorted(set(ids)))]})
 
+        self._sync_category_restrictions(roles, env)
+
+    def _sync_category_restrictions(self, roles, env):
+        """Apply product-category visibility as global read restrictions.
+
+        Odoo 20 permissions (group accesses) are OR-ed; a group-scoped
+        permission cannot narrow standard product permissions.  Use a
+        conditional global restriction that is TRUE for unrestricted users
+        and filters `categ_id` only for users belonging to restricted
+        ChemDoc roles.
+        """
+        Access = env["ir.access"].sudo()
+        Access.search([
+            ("name", "=like", "ChemDoc Category Visibility: %"),
+        ]).unlink()
+
+        user_roles = {}
+        for role in roles:
+            group = role.group_id.sudo()
+            for user in group.user_ids:
+                user_roles.setdefault(user.id, []).append(role)
+        restricted = {}
+        for uid, user_roles_list in user_roles.items():
+            # Any role with a blank category list means "all categories".
+            if any(not role.product_category_ids for role in user_roles_list):
+                continue
+            ids = set()
+            for role in user_roles_list:
+                ids.update(role.product_category_ids.ids)
+            if ids:
+                restricted[uid] = tuple(sorted(ids))
+        if not restricted:
+            return
+        by_allowed = {}
+        for uid, allowed_ids in restricted.items():
+            by_allowed.setdefault(allowed_ids, []).append(uid)
+
+        model_templates = [
+            ("product.template", "[('categ_id', 'child_of', %r)]"),
+            ("product.product", "[('categ_id', 'child_of', %r)]"),
+            ("mrp.bom.line", "[('product_id.categ_id', 'child_of', %r)]"),
+        ]
+        for model_name, template in model_templates:
+            model = env["ir.model"].sudo()._get(model_name)
+            if not model:
+                continue
+            for allowed_ids, uids in by_allowed.items():
+                domain_expr = (
+                    "[(1, '=', 1)] if user.id not in %r else %s"
+                    % (sorted(uids), template % (list(allowed_ids),))
+                )
+                Access.create({
+                    "name": "ChemDoc Category Visibility: %s [%s]"
+                            % (model_name, ",".join(str(x) for x in sorted(uids))),
+                    "model_id": model.id,
+                    "group_id": False,
+                    "operation": "crud",
+                    "domain": domain_expr,
+                })
+
     @api.model
     def action_ensure_default_roles(self):
         return self._ensure_default_roles()
@@ -418,7 +483,8 @@ class ChemdocAccessRole(models.Model):
             for role in self:
                 role.group_id.sudo().write({"name": vals["name"]})
         res = super().write(vals)
-        if set(vals) & ({"name", "group_id"} | set(DOC_FIELDS.values())):
+        if set(vals) & ({"name", "group_id", "product_category_ids"}
+                        | set(DOC_FIELDS.values())):
             self._sync_all()
         return res
 
