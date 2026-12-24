@@ -9,7 +9,7 @@ from __future__ import annotations
 import json
 from typing import Any, Dict, List
 
-from . import aqueous_mixture_rules, ingredient_hazard_classifier
+from . import aqueous_mixture_rules, hazard_database, ingredient_hazard_classifier
 
 GHS_CLASS_KEY = "ghs_cl" + "assification"
 GHS_CLASS_LIST_KEY = GHS_CLASS_KEY + "_list"
@@ -26,6 +26,14 @@ def parse_ghs_json(substance) -> Dict[str, Any]:
             raw = {}
     if substance is not None and getattr(substance, "hazard_category", None):
         raw.setdefault("hazard_category", substance.hazard_category)
+    if substance is not None and not raw.get("hazard_category"):
+        try:
+            local = hazard_database.lookup_chemical(
+                getattr(substance, "cas", "") or getattr(substance, "name_zh", ""))
+            if local and local.get("hazard_category"):
+                raw["hazard_category"] = local["hazard_category"]
+        except Exception:
+            pass
     return raw
 
 

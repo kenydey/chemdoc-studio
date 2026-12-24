@@ -64,6 +64,35 @@ class MsdsRetrievalWizard(models.TransientModel):
     measured_physical_state = fields.Selection(
         [("liquid", "液体"), ("solid", "固体"), ("gas", "气体")],
         string="物理状态")
+    measured_mixture_skin_corr = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("1C", "类别 1C")],
+        string="混合物皮肤腐蚀试验")
+    measured_mixture_skin_irrit = fields.Selection(
+        [("2", "类别 2")], string="混合物皮肤刺激试验")
+    measured_mixture_eye_dam = fields.Selection(
+        [("1", "类别 1")], string="混合物严重眼损伤试验")
+    measured_mixture_eye_irrit = fields.Selection(
+        [("2", "类别 2")], string="混合物眼刺激试验")
+    measured_mixture_ld50_oral = fields.Float("混合物经口 LD50 (mg/kg)")
+    measured_mixture_ld50_dermal = fields.Float("混合物经皮 LD50 (mg/kg)")
+    measured_mixture_lc50_inhalation = fields.Float("混合物吸入 LC50 (mg/L)")
+    measured_mixture_inhalation_form = fields.Selection(
+        [("gas", "气体"), ("vapor", "蒸气"), ("dust_mist", "粉尘/烟雾")],
+        string="混合物吸入形态")
+    measured_oxidizing_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="混合物氧化性试验")
+    measured_oxidizing_form = fields.Selection(
+        [("gas", "气体"), ("liquid", "液体"), ("solid", "固体")],
+        string="氧化性试验形态")
+    measured_corrosive_to_metals = fields.Boolean("混合物金属腐蚀性试验")
+    measured_flammable_solid_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")], string="混合物易燃固体试验")
+    measured_self_heating_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")], string="混合物自热试验")
+    measured_water_reactive_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="混合物遇水反应试验")
 
     preview_done = fields.Boolean("已预览", readonly=True, copy=False)
     preview_summary = fields.Text("检索摘要", readonly=True, copy=False)
@@ -72,6 +101,7 @@ class MsdsRetrievalWizard(models.TransientModel):
     preview_physical = fields.Text("理化特性预览", readonly=True, copy=False)
     preview_transport = fields.Text("运输信息预览", readonly=True, copy=False)
     preview_pending = fields.Text("待确认/数据缺口", readonly=True, copy=False)
+    preview_classification = fields.Text("GHS 分类预览", readonly=True, copy=False)
 
     @api.onchange("product_id")
     def _onchange_product_id(self):
@@ -85,6 +115,21 @@ class MsdsRetrievalWizard(models.TransientModel):
             self.measured_relative_density = product.measured_relative_density or 0.0
             self.measured_solubility = product.measured_solubility or ""
             self.measured_physical_state = product.measured_physical_state or False
+            for name in (
+                "measured_mixture_skin_corr", "measured_mixture_skin_irrit",
+                "measured_mixture_eye_dam", "measured_mixture_eye_irrit",
+                "measured_mixture_inhalation_form",
+                "measured_oxidizing_category", "measured_oxidizing_form",
+                "measured_flammable_solid_category",
+                "measured_self_heating_category",
+                "measured_water_reactive_category"):
+                self[name] = product[name] or False
+            for name in (
+                "measured_mixture_ld50_oral", "measured_mixture_ld50_dermal",
+                "measured_mixture_lc50_inhalation"):
+                self[name] = product[name] or 0.0
+            self.measured_corrosive_to_metals = (
+                product.measured_corrosive_to_metals or False)
         self._clear_preview()
 
     @api.onchange("lang", "show_all_components", "use_cache",
@@ -93,7 +138,17 @@ class MsdsRetrievalWizard(models.TransientModel):
                   "measured_appearance", "measured_odor", "measured_ph",
                   "measured_flash_point_c", "measured_boiling_point_c",
                   "measured_relative_density", "measured_solubility",
-                  "measured_physical_state")
+                  "measured_physical_state",
+                  "measured_mixture_skin_corr", "measured_mixture_skin_irrit",
+                  "measured_mixture_eye_dam", "measured_mixture_eye_irrit",
+                  "measured_mixture_ld50_oral", "measured_mixture_ld50_dermal",
+                  "measured_mixture_lc50_inhalation",
+                  "measured_mixture_inhalation_form",
+                  "measured_oxidizing_category", "measured_oxidizing_form",
+                  "measured_corrosive_to_metals",
+                  "measured_flammable_solid_category",
+                  "measured_self_heating_category",
+                  "measured_water_reactive_category")
     def _onchange_options(self):
         self._clear_preview()
 
@@ -105,6 +160,7 @@ class MsdsRetrievalWizard(models.TransientModel):
         self.preview_physical = False
         self.preview_transport = False
         self.preview_pending = False
+        self.preview_classification = False
 
     def _build_options(self, reviewed=False):
         self.ensure_one()
@@ -170,8 +226,21 @@ class MsdsRetrievalWizard(models.TransientModel):
                "启用" if self.use_external_sources else "禁用"),
             "待确认/数据缺口：%d 项" % len(pending),
         ]
+        sec2 = sections[1]["rows"] if len(sections) > 1 else []
+        sec2_map = {r[0]: r[1] for r in sec2 if len(r) > 1}
+        class_preview = "\n".join([
+            "GHS 危险性类别：%s" % sec2_map.get("GHS 危险性类别", "无数据"),
+            "信号词：%s" % sec2_map.get("信号词", "无"),
+            "危险性说明：%s" % str(sec2_map.get("危险性说明", "无")).replace("\n", "；")[:600],
+            "其他危害：%s" % sec2_map.get("其他危害", "无数据"),
+            "成分危险判定：%s" % "；".join(
+                "%s=%s" % (h.get("name_zh") or h.get("cas"),
+                          "危险" if h.get("status") == "hazardous" else ("非危" if h.get("status") == "non_hazardous" else "未知"))
+                for h in (assessment.get("ingredient_hazard_status") or [])),
+        ])
         self.write({
             "preview_summary": "\n".join(lines),
+            "preview_classification": class_preview,
             "preview_oel": self._format_rows(
                 ["组分", "CAS", "限值", "类型", "备注"],
                 [[r.get("component"), r.get("cas"), r.get("limit"),

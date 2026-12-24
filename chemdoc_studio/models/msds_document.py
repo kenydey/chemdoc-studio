@@ -8,7 +8,7 @@ from ..services import (auto_retrieval, consistency, enrichment,
                         hp_statements, measured_data,
                         msds_sections,
                         review_reminder,
-                        msds_workflow, pubchem)
+                        msds_workflow, pubchem, transport_engine)
 from ..services import access
 from ..services.classification import assess_mixture
 
@@ -253,10 +253,12 @@ class MsdsDocument(models.Model):
             comp["hazard_reason"] = result.get("reason") or ""
             raw = comp.get("ghs")
             if isinstance(raw, dict):
-                if (result.get("classification")
-                        and not raw.get(hazard_classification.GHS_CLASS_KEY)
-                        and not raw.get(hazard_classification.GHS_CLASS_LIST_KEY)):
+                if result.get("classification"):
+                    # Same as Generator: local table / hazard status
+                    # classification feeds mixture classification input.
                     raw[hazard_classification.GHS_CLASS_KEY] = list(
+                        result["classification"])
+                    raw[hazard_classification.GHS_CLASS_LIST_KEY] = list(
                         result["classification"])
                 per_data[idx]["raw"] = raw
             line_vals = {}
@@ -284,18 +286,34 @@ class MsdsDocument(models.Model):
         errors = measured_data.validate_measured(measured)
         if errors:
             raise UserError(" ".join(errors))
+        mixture_props = measured_data.mixture_properties(measured) or None
         assessment = assess_mixture(
             ingredients, per_data,
-            mixture_properties=measured_data.mixture_properties(measured)
-            or None)
+            mixture_properties=mixture_props)
         assessment_dict = assessment.to_dict()
         assessment_dict["ingredient_hazard_status"] = ingredient_hazards
+        assessment_dict["mixture_test_input"] = mixture_props or {}
+        retrieval_options = dict(options)
+        retrieval_options["transport_engine"] = "new"
         enriched = auto_retrieval.build_retrieval_preview(
-            components, assessment_dict, options=options)
+            components, assessment_dict, options=retrieval_options)
         assessment_dict.update({
             k: v for k, v in enriched.items()
             if k != "retrieval_summary"
         })
+        # Stage 3: Generator transport classification engine
+        try:
+            tinfo = transport_engine.build_transport_info(
+                assessment, per_data, mixture_props,
+                transport_mode=options.get("transport_mode") or "all")
+        except Exception as exc:  # noqa: BLE001 - do not block generation
+            tinfo = {"notes": "运输分类引擎异常：%s: %s"
+                              % (type(exc).__name__, exc)}
+        assessment_dict["transport"] = tinfo
+        transport_pending = list(tinfo.get("pending_items") or [])
+        if isinstance(enriched.get("retrieval_summary"), dict):
+            enriched["retrieval_summary"]["has_transport"] = bool(
+                tinfo.get("un_number") or tinfo.get("notes"))
         company = self.env.company
         sections = msds_sections.build_sections(
             {"name": product.name,
@@ -311,7 +329,8 @@ class MsdsDocument(models.Model):
             components, assessment_dict, lang=lang)
         pending = (list(assessment.unresolved)
                    + list(assessment.warnings)
-                   + list(enriched.get("pending_items") or []))
+                   + list(enriched.get("pending_items") or [])
+                   + list(transport_pending))
         if retrieval_attempts:
             pending.append("外部检索记录：" + "；".join(retrieval_attempts))
         if not assessment.input_valid:

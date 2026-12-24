@@ -53,6 +53,26 @@
                         <field name="measured_test_date"/>
                         <field name="measured_test_method"/>
                     </group>
+                    <group string="Mixture Test Data (overrides additivity)" groups="chemdoc_studio.group_chemdoc_formula_user">
+                        <group>
+                            <field name="measured_mixture_skin_corr"/>
+                            <field name="measured_mixture_skin_irrit"/>
+                            <field name="measured_mixture_eye_dam"/>
+                            <field name="measured_mixture_eye_irrit"/>
+                            <field name="measured_corrosive_to_metals"/>
+                            <field name="measured_flammable_solid_category"/>
+                            <field name="measured_self_heating_category"/>
+                            <field name="measured_water_reactive_category"/>
+                        </group>
+                        <group>
+                            <field name="measured_mixture_ld50_oral"/>
+                            <field name="measured_mixture_ld50_dermal"/>
+                            <field name="measured_mixture_lc50_inhalation"/>
+                            <field name="measured_mixture_inhalation_form"/>
+                            <field name="measured_oxidizing_category"/>
+                            <field name="measured_oxidizing_form"/>
+                        </group>
+                    </group>
 
                     <group string="MSDS" groups="chemdoc_studio.group_chemdoc_msds_user">
                         <field name="msds_status" readonly="1"/>

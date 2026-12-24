@@ -1,0 +1,810 @@
+{
+  "source": "ADR 2025 Part 2, 2.2.1–2.2.9",
+  "version": "ADR 2025",
+  "note": "阈值/条件为可审计索引；Class 1/5.2/6.2/7 及试验型类别仍需专门数据或主管机关批准。",
+  "classes": {
+    "1": {
+      "class": "1",
+      "paragraph_prefix": "2.2.1",
+      "start_page": 131,
+      "end_page": 144,
+      "paragraph_count": 27,
+      "packing_group": false,
+      "thresholds": [
+        {
+          "criterion": "test_series",
+          "value": "1-8",
+          "source_paragraph": "2.2.1.1.1",
+          "note": "爆炸品分类依赖试验系列；不能由名称或普通理化数据推断。"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.1",
+        "2.2.1.1",
+        "2.2.1.1.1",
+        "2.2.1.1.2",
+        "2.2.1.1.3",
+        "2.2.1.1.4",
+        "2.2.1.1.5",
+        "2.2.1.1.6",
+        "2.2.1.1.7",
+        "2.2.1.1.7.1",
+        "2.2.1.1.7.2",
+        "2.2.1.1.7.3",
+        "2.2.1.1.7.4",
+        "2.2.1.1.7.5",
+        "2.2.1.1.8",
+        "2.2.1.1.8.1",
+        "2.2.1.1.8.2",
+        "2.2.1.1.9",
+        "2.2.1.1.9.1",
+        "2.2.1.1.9.2",
+        "2.2.1.1.9.3",
+        "2.2.1.1.9.4",
+        "2.2.1.2",
+        "2.2.1.2.1",
+        "2.2.1.2.2",
+        "2.2.1.3",
+        "2.2.1.4"
+      ]
+    },
+    "2": {
+      "class": "2",
+      "paragraph_prefix": "2.2.2",
+      "start_page": 156,
+      "end_page": 162,
+      "paragraph_count": 13,
+      "packing_group": false,
+      "thresholds": [
+        {
+          "criterion": "flammable_gas_lower_limit",
+          "operator": "<=",
+          "value": 13,
+          "unit": "vol%",
+          "source_paragraph": "2.2.2.1.5"
+        },
+        {
+          "criterion": "flammable_range",
+          "operator": ">=",
+          "value": 12,
+          "unit": "percentage points",
+          "source_paragraph": "2.2.2.1.5"
+        },
+        {
+          "criterion": "oxidizing_power",
+          "operator": ">",
+          "value": 23.5,
+          "unit": "%",
+          "source_paragraph": "2.2.2.1.5"
+        },
+        {
+          "criterion": "toxic_gas_lc50",
+          "operator": "<=",
+          "value": 5000,
+          "unit": "ml/m3 (ppm)",
+          "source_paragraph": "2.2.2.1.5"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.2",
+        "2.2.2.1",
+        "2.2.2.1.1",
+        "2.2.2.1.2",
+        "2.2.2.1.3",
+        "2.2.2.1.4",
+        "2.2.2.1.5",
+        "2.2.2.1.6",
+        "2.2.2.1.7",
+        "2.2.2.2",
+        "2.2.2.2.1",
+        "2.2.2.2.2",
+        "2.2.2.3"
+      ]
+    },
+    "3": {
+      "class": "3",
+      "paragraph_prefix": "2.2.3",
+      "start_page": 166,
+      "end_page": 170,
+      "paragraph_count": 17,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "initial_boiling_point_c",
+          "operator": "<=",
+          "value": 35,
+          "packing_group": "I",
+          "source_paragraph": "2.2.3.1.3"
+        },
+        {
+          "criterion": "flash_point_c",
+          "operator": "<",
+          "value": 23,
+          "packing_group": "II",
+          "source_paragraph": "2.2.3.1.3"
+        },
+        {
+          "criterion": "initial_boiling_point_c",
+          "operator": ">",
+          "value": 35,
+          "packing_group": "II",
+          "source_paragraph": "2.2.3.1.3"
+        },
+        {
+          "criterion": "flash_point_c",
+          "operator": ">=",
+          "value": 23,
+          "packing_group": "III",
+          "source_paragraph": "2.2.3.1.3"
+        },
+        {
+          "criterion": "flash_point_c",
+          "operator": "<=",
+          "value": 60,
+          "packing_group": "III",
+          "source_paragraph": "2.2.3.1.3"
+        },
+        {
+          "criterion": "initial_boiling_point_c",
+          "operator": ">",
+          "value": 35,
+          "packing_group": "III",
+          "source_paragraph": "2.2.3.1.3"
+        },
+        {
+          "criterion": "viscous_liquid",
+          "value": true,
+          "note": "闪点<23℃的黏性液体可按 32.3 试验判 PG III；见 2.2.3.1.4。",
+          "source_paragraph": "2.2.3.1.4"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.3",
+        "2.2.3.1",
+        "2.2.3.1.1",
+        "2.2.3.1.2",
+        "2.2.3.1.3",
+        "2.2.3.1.4",
+        "2.2.3.1.5",
+        "2.2.3.1.5.1",
+        "2.2.3.1.5.2",
+        "2.2.3.1.6",
+        "2.2.3.1.7",
+        "2.2.3.2",
+        "2.2.3.2.1",
+        "2.2.3.2.2",
+        "2.2.3.2.3",
+        "2.2.3.3",
+        "2.2.3.3"
+      ]
+    },
+    "4.1": {
+      "class": "4.1",
+      "paragraph_prefix": "2.2.41",
+      "start_page": 171,
+      "end_page": 178,
+      "paragraph_count": 30,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "burning_time_s",
+          "operator": "<",
+          "value": 45,
+          "unit": "s per 100 mm",
+          "packing_group": "II/III",
+          "source_paragraph": "2.2.41.1.8"
+        },
+        {
+          "criterion": "metal_powder_spread_time_min",
+          "operator": "<=",
+          "value": 5,
+          "packing_group": "II",
+          "source_paragraph": "2.2.41.1.8"
+        },
+        {
+          "criterion": "metal_powder_spread_time_min",
+          "operator": ">",
+          "value": 5,
+          "packing_group": "III",
+          "source_paragraph": "2.2.41.1.8"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.41",
+        "2.2.41.1",
+        "2.2.41.1.1",
+        "2.2.41.1.2",
+        "2.2.41.1.3",
+        "2.2.41.1.4",
+        "2.2.41.1.5",
+        "2.2.41.1.6",
+        "2.2.41.1.7",
+        "2.2.41.1.8",
+        "2.2.41.1.9",
+        "2.2.41.1.10",
+        "2.2.41.1.11",
+        "2.2.41.1.12",
+        "2.2.41.1.13",
+        "2.2.41.1.14",
+        "2.2.41.1.15",
+        "2.2.41.1.16",
+        "2.2.41.1.17",
+        "2.2.41.1.18",
+        "2.2.41.1.19",
+        "2.2.41.1.20",
+        "2.2.41.1.21",
+        "2.2.41.2",
+        "2.2.41.2.1",
+        "2.2.41.2.2",
+        "2.2.41.2.3",
+        "2.2.41.3",
+        "2.2.41.3",
+        "2.2.41.4"
+      ]
+    },
+    "4.2": {
+      "class": "4.2",
+      "paragraph_prefix": "2.2.42",
+      "start_page": 181,
+      "end_page": 184,
+      "paragraph_count": 12,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "pyrophoric",
+          "value": true,
+          "packing_group": "I",
+          "source_paragraph": "2.2.42.1.8"
+        },
+        {
+          "criterion": "self_heating_2_5cm_at_140c",
+          "value": true,
+          "packing_group": "II",
+          "source_paragraph": "2.2.42.1.8"
+        },
+        {
+          "criterion": "self_heating_10cm_at_140c",
+          "value": true,
+          "packing_group": "III",
+          "source_paragraph": "2.2.42.1.8"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.42",
+        "2.2.42.1",
+        "2.2.42.1.1",
+        "2.2.42.1.2",
+        "2.2.42.1.3",
+        "2.2.42.1.4",
+        "2.2.42.1.5",
+        "2.2.42.1.6",
+        "2.2.42.1.7",
+        "2.2.42.1.8",
+        "2.2.42.2",
+        "2.2.42.3"
+      ]
+    },
+    "4.3": {
+      "class": "4.3",
+      "paragraph_prefix": "2.2.43",
+      "start_page": 185,
+      "end_page": 187,
+      "paragraph_count": 12,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "flammable_gas_rate",
+          "operator": ">=",
+          "value": 10,
+          "unit": "L/kg per minute",
+          "packing_group": "I",
+          "source_paragraph": "2.2.43.1.8"
+        },
+        {
+          "criterion": "flammable_gas_rate",
+          "operator": ">=",
+          "value": 20,
+          "unit": "L/kg per hour",
+          "packing_group": "II",
+          "source_paragraph": "2.2.43.1.8"
+        },
+        {
+          "criterion": "flammable_gas_rate",
+          "operator": ">",
+          "value": 1,
+          "unit": "L/kg per hour",
+          "packing_group": "III",
+          "source_paragraph": "2.2.43.1.8"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.43",
+        "2.2.43.1",
+        "2.2.43.1.1",
+        "2.2.43.1.2",
+        "2.2.43.1.3",
+        "2.2.43.1.4",
+        "2.2.43.1.5",
+        "2.2.43.1.6",
+        "2.2.43.1.7",
+        "2.2.43.1.8",
+        "2.2.43.2",
+        "2.2.43.3"
+      ]
+    },
+    "5.1": {
+      "class": "5.1",
+      "paragraph_prefix": "2.2.51",
+      "start_page": 188,
+      "end_page": 191,
+      "paragraph_count": 16,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "oxidizing_solid_test",
+          "value": "O.1/O.3",
+          "packing_group": "I/II/III",
+          "source_paragraph": "2.2.51.1.8",
+          "note": "按与标准混合物燃烧时间比较，不是简单数值阈值。"
+        },
+        {
+          "criterion": "oxidizing_liquid_test",
+          "value": "O.2",
+          "packing_group": "I/II/III",
+          "source_paragraph": "2.2.51.1.10",
+          "note": "按压力上升时间与标准混合物比较。"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.51",
+        "2.2.51.1",
+        "2.2.51.1.1",
+        "2.2.51.1.2",
+        "2.2.51.1.3",
+        "2.2.51.1.4",
+        "2.2.51.1.5",
+        "2.2.51.1.6",
+        "2.2.51.1.7",
+        "2.2.51.1.8",
+        "2.2.51.1.9",
+        "2.2.51.1.10",
+        "2.2.51.2",
+        "2.2.51.2.1",
+        "2.2.51.2.2",
+        "2.2.51.3"
+      ]
+    },
+    "5.2": {
+      "class": "5.2",
+      "paragraph_prefix": "2.2.52",
+      "start_page": 192,
+      "end_page": 195,
+      "paragraph_count": 22,
+      "packing_group": false,
+      "thresholds": [
+        {
+          "criterion": "organic_peroxide_type",
+          "value": "A-G",
+          "source_paragraph": "2.2.52.1.1",
+          "note": "无常规 PG；需提供 SADT、控制温度和应急温度等试验/配方数据。"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.52",
+        "2.2.52.1",
+        "2.2.52.1.1",
+        "2.2.52.1.2",
+        "2.2.52.1.3",
+        "2.2.52.1.4",
+        "2.2.52.1.5",
+        "2.2.52.1.6",
+        "2.2.52.1.7",
+        "2.2.52.1.8",
+        "2.2.52.1.9",
+        "2.2.52.1.10",
+        "2.2.52.1.11",
+        "2.2.52.1.12",
+        "2.2.52.4",
+        "2.2.52.1.13",
+        "2.2.52.1.14",
+        "2.2.52.1.15",
+        "2.2.52.1.16",
+        "2.2.52.2",
+        "2.2.52.3",
+        "2.2.52.4"
+      ]
+    },
+    "6.1": {
+      "class": "6.1",
+      "paragraph_prefix": "2.2.61",
+      "start_page": 161,
+      "end_page": 217,
+      "paragraph_count": 38,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "oral_ld50_mg_kg",
+          "operator": "<=",
+          "value": 5,
+          "packing_group": "I",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "oral_ld50_mg_kg",
+          "operator": ">",
+          "value": 5,
+          "packing_group": "II",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "oral_ld50_mg_kg",
+          "operator": "<=",
+          "value": 50,
+          "packing_group": "II",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "oral_ld50_mg_kg",
+          "operator": ">",
+          "value": 50,
+          "packing_group": "III",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "oral_ld50_mg_kg",
+          "operator": "<=",
+          "value": 300,
+          "packing_group": "III",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "dermal_ld50_mg_kg",
+          "operator": "<=",
+          "value": 50,
+          "packing_group": "I",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "dermal_ld50_mg_kg",
+          "operator": ">",
+          "value": 50,
+          "packing_group": "II",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "dermal_ld50_mg_kg",
+          "operator": "<=",
+          "value": 200,
+          "packing_group": "II",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "dermal_ld50_mg_kg",
+          "operator": ">",
+          "value": 200,
+          "packing_group": "III",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "dermal_ld50_mg_kg",
+          "operator": "<=",
+          "value": 1000,
+          "packing_group": "III",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "inhalation_dust_mist_lc50_mg_l",
+          "operator": "<=",
+          "value": 0.2,
+          "packing_group": "I",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "inhalation_dust_mist_lc50_mg_l",
+          "operator": ">",
+          "value": 0.2,
+          "packing_group": "II",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "inhalation_dust_mist_lc50_mg_l",
+          "operator": "<=",
+          "value": 2,
+          "packing_group": "II",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "inhalation_dust_mist_lc50_mg_l",
+          "operator": ">",
+          "value": 2,
+          "packing_group": "III",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "inhalation_dust_mist_lc50_mg_l",
+          "operator": "<=",
+          "value": 4,
+          "packing_group": "III",
+          "source_paragraph": "2.2.61.1.7"
+        },
+        {
+          "criterion": "inhalation_vapor_lc50_ppmv",
+          "operator": "<=",
+          "value": 1000,
+          "packing_group": "I",
+          "source_paragraph": "2.2.61.1.8"
+        },
+        {
+          "criterion": "inhalation_vapor_lc50_ppmv",
+          "operator": "<=",
+          "value": 3000,
+          "packing_group": "II",
+          "source_paragraph": "2.2.61.1.8"
+        },
+        {
+          "criterion": "inhalation_vapor_lc50_ppmv",
+          "operator": "<=",
+          "value": 5000,
+          "packing_group": "III",
+          "source_paragraph": "2.2.61.1.8"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.61",
+        "2.2.61",
+        "2.2.61.1",
+        "2.2.61.1.1",
+        "2.2.61.1.2",
+        "2.2.61.1.3",
+        "2.2.61.1.4",
+        "2.2.61.1.5",
+        "2.2.61.1.6",
+        "2.2.61.1.7",
+        "2.2.61.1.7.1",
+        "2.2.61.1.7.2",
+        "2.2.61.1.7.3",
+        "2.2.61.1.8",
+        "2.2.61.1.9",
+        "2.2.61.1.9.1",
+        "2.2.61.1.9.2",
+        "2.2.61.1.9.3",
+        "2.2.61.1.9.4",
+        "2.2.61.1.9.5",
+        "2.2.61.1.10",
+        "2.2.61.1.10.1",
+        "2.2.61.1.10.2",
+        "2.2.61.1.11",
+        "2.2.61.1.11.1",
+        "2.2.61.1.11.2",
+        "2.2.61.1.12",
+        "2.2.61.1.13",
+        "2.2.61.1.14",
+        "2.2.61.2",
+        "2.2.61.2.1",
+        "2.2.61.2.2",
+        "2.2.61.3",
+        "2.2.61.1.7",
+        "2.2.61.3",
+        "2.2.61.3",
+        "2.2.61.3",
+        "2.2.61.3"
+      ]
+    },
+    "6.2": {
+      "class": "6.2",
+      "paragraph_prefix": "2.2.62",
+      "start_page": 218,
+      "end_page": 224,
+      "paragraph_count": 31,
+      "packing_group": false,
+      "thresholds": [
+        {
+          "criterion": "infectious_category",
+          "value": "A/B",
+          "source_paragraph": "2.2.62.1.1",
+          "note": "Category A 对应 UN 2814/2900；Category B 对应 UN 3373；需病原体/培养物信息。"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.62",
+        "2.2.62.1",
+        "2.2.62.1.1",
+        "2.2.62.1.2",
+        "2.2.62.1.3",
+        "2.2.62.1.4",
+        "2.2.62.1.4.1",
+        "2.2.62.1.4.2",
+        "2.2.62.1.5",
+        "2.2.62.1.5.1",
+        "2.2.62.1.5.2",
+        "2.2.62.1.5.3",
+        "2.2.62.1.5.4",
+        "2.2.62.1.5.5",
+        "2.2.62.1.5.6",
+        "2.2.62.1.5.7",
+        "2.2.62.1.5.8",
+        "2.2.62.1.5.9",
+        "2.2.62.1.6",
+        "2.2.62.1.9",
+        "2.2.62.1.10",
+        "2.2.62.1.11",
+        "2.2.62.1.11.1",
+        "2.2.62.1.11.2",
+        "2.2.62.1.11.3",
+        "2.2.62.1.11.4",
+        "2.2.62.1.12",
+        "2.2.62.1.12.1",
+        "2.2.62.1.12.2",
+        "2.2.62.2",
+        "2.2.62.3"
+      ]
+    },
+    "7": {
+      "class": "7",
+      "paragraph_prefix": "2.2.7",
+      "start_page": 225,
+      "end_page": 248,
+      "paragraph_count": 31,
+      "packing_group": false,
+      "thresholds": [
+        {
+          "criterion": "radionuclide_activity",
+          "value": "activity concentration and total activity",
+          "source_paragraph": "2.2.7.1.1",
+          "note": "需要核素、活度、包装类型和运输指数，不能由普通 GHS 数据判定。"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.7",
+        "2.2.7.1",
+        "2.2.7.1.1",
+        "2.2.7.1.2",
+        "2.2.7.1.3",
+        "2.2.7.2.2.1",
+        "2.2.7.2",
+        "2.2.7.2.1",
+        "2.2.7.2.1.1",
+        "2.2.7.2.2",
+        "2.2.7.2.2.1",
+        "2.2.7.2.2.2",
+        "2.2.7.2.2.3",
+        "2.2.7.2.2.4",
+        "2.2.7.2.2.5",
+        "2.2.7.2.2.6",
+        "2.2.7.2.3",
+        "2.2.7.2.3.1",
+        "2.2.7.2.3.2",
+        "2.2.7.2.3.3",
+        "2.2.7.2.3.4",
+        "2.2.7.2.3.5",
+        "2.2.7.2.3.6",
+        "2.2.7.2.4",
+        "2.2.7.2.4.1",
+        "2.2.7.2.4.2",
+        "2.2.7.2.4.3",
+        "2.2.7.2.4.4",
+        "2.2.7.2.4.5",
+        "2.2.7.2.4.6",
+        "2.2.7.2.5"
+      ]
+    },
+    "8": {
+      "class": "8",
+      "paragraph_prefix": "2.2.8",
+      "start_page": 249,
+      "end_page": 256,
+      "paragraph_count": 25,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "skin_corrosion_exposure_min",
+          "operator": "<=",
+          "value": 3,
+          "packing_group": "I",
+          "source_paragraph": "2.2.8.1.5.3"
+        },
+        {
+          "criterion": "skin_corrosion_exposure_min",
+          "operator": ">",
+          "value": 3,
+          "packing_group": "II",
+          "source_paragraph": "2.2.8.1.5.3"
+        },
+        {
+          "criterion": "skin_corrosion_exposure_min",
+          "operator": "<=",
+          "value": 60,
+          "packing_group": "II",
+          "source_paragraph": "2.2.8.1.5.3"
+        },
+        {
+          "criterion": "skin_corrosion_exposure_min",
+          "operator": ">",
+          "value": 60,
+          "packing_group": "III",
+          "source_paragraph": "2.2.8.1.5.3"
+        },
+        {
+          "criterion": "skin_corrosion_exposure_min",
+          "operator": "<=",
+          "value": 240,
+          "packing_group": "III",
+          "source_paragraph": "2.2.8.1.5.3"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.8",
+        "2.2.8.1",
+        "2.2.8.1.1",
+        "2.2.8.1.2",
+        "2.2.8.1.3",
+        "2.2.8.1.4",
+        "2.2.8.1.4.1",
+        "2.2.8.1.4.2",
+        "2.2.8.1.4.3",
+        "2.2.8.1.4.4",
+        "2.2.8.1.4.5",
+        "2.2.8.1.5",
+        "2.2.8.1.5.1",
+        "2.2.8.1.5.2",
+        "2.2.8.1.5.3",
+        "2.2.8.1.6",
+        "2.2.8.1.6.1",
+        "2.2.8.1.6.2",
+        "2.2.8.1.6.3",
+        "2.2.8.1.7",
+        "2.2.8.1.8",
+        "2.2.8.2",
+        "2.2.8.2.1",
+        "2.2.8.2.2",
+        "2.2.8.3"
+      ]
+    },
+    "9": {
+      "class": "9",
+      "paragraph_prefix": "2.2.9",
+      "start_page": 258,
+      "end_page": 275,
+      "paragraph_count": 28,
+      "packing_group": true,
+      "thresholds": [
+        {
+          "criterion": "aquatic_environment",
+          "value": "Acute 1 / Chronic 1 / Chronic 2",
+          "source_paragraph": "2.2.9.1.10.3",
+          "note": "按 ADR 2.2.9.1.10 的水生环境标准；PG 为 II/III（见 2.2.9.1.15）。"
+        }
+      ],
+      "criteria_paragraph_ids": [
+        "2.2.9",
+        "2.2.9.1",
+        "2.2.9.1.1",
+        "2.2.9.1.2",
+        "2.2.9.1.3",
+        "2.2.9.1.4",
+        "2.2.9.1.5",
+        "2.2.9.1.6",
+        "2.2.9.1.7",
+        "2.2.9.1.7.1",
+        "2.2.9.1.7.2",
+        "2.2.9.1.8",
+        "2.2.9.1.9",
+        "2.2.9.1.10",
+        "2.2.9.1.10.1",
+        "2.2.9.1.10.2",
+        "2.2.9.1.10.3",
+        "2.2.9.1.10.4",
+        "2.2.9.1.10.5",
+        "2.2.9.1.10.6",
+        "2.2.9.1.11",
+        "2.2.9.1.12",
+        "2.2.9.1.13",
+        "2.2.9.1.14",
+        "2.2.9.1.15",
+        "2.2.9.2",
+        "2.2.9.3",
+        "2.2.9.3"
+      ]
+    }
+  }
+}

@@ -33,6 +33,26 @@
                         <field name="measured_solubility"/>
                     </group>
                 </group>
+                <group string="混合物试验数据（仅本次生成使用，优先于成分加和法）">
+                    <group>
+                        <field name="measured_mixture_skin_corr"/>
+                        <field name="measured_mixture_skin_irrit"/>
+                        <field name="measured_mixture_eye_dam"/>
+                        <field name="measured_mixture_eye_irrit"/>
+                        <field name="measured_corrosive_to_metals"/>
+                        <field name="measured_flammable_solid_category"/>
+                        <field name="measured_self_heating_category"/>
+                        <field name="measured_water_reactive_category"/>
+                    </group>
+                    <group>
+                        <field name="measured_mixture_ld50_oral"/>
+                        <field name="measured_mixture_ld50_dermal"/>
+                        <field name="measured_mixture_lc50_inhalation"/>
+                        <field name="measured_mixture_inhalation_form"/>
+                        <field name="measured_oxidizing_category"/>
+                        <field name="measured_oxidizing_form"/>
+                    </group>
+                </group>
                 <div class="mt-2 mb-2">
                     <button name="action_preview" type="object"
                             string="刷新检索预览" class="btn-secondary"/>
@@ -42,6 +62,9 @@
                 </div>
                 <group string="检索摘要" invisible="not preview_done">
                     <field name="preview_summary" readonly="1" nolabel="1"/>
+                </group>
+                <group string="GHS 分类与成分危险判定预览" invisible="not preview_done">
+                    <field name="preview_classification" readonly="1" nolabel="1"/>
                 </group>
                 <group string="OEL 职业接触限值预览" invisible="not preview_done">
                     <field name="preview_oel" readonly="1" nolabel="1"/>

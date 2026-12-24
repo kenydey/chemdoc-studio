@@ -1,0 +1,74 @@
+{
+  "source": "ADR 2025 2.2.9.1.10.4.2 Table 2.2.9.1.10.4.2",
+  "version": "ADR 2025",
+  "acute": [
+    {
+      "min_exclusive": 0.1,
+      "max_inclusive": 1,
+      "m": 1,
+      "raw": "0.1 < L(E)C50 <= 1"
+    },
+    {
+      "min_exclusive": 0.01,
+      "max_inclusive": 0.1,
+      "m": 10,
+      "raw": "0.01 < L(E)C50 <= 0.1"
+    },
+    {
+      "min_exclusive": 0.001,
+      "max_inclusive": 0.01,
+      "m": 100,
+      "raw": "0.001 < L(E)C50 <= 0.01"
+    },
+    {
+      "min_exclusive": 0.0001,
+      "max_inclusive": 0.001,
+      "m": 1000,
+      "raw": "0.0001 < L(E)C50 <= 0.001"
+    },
+    {
+      "min_exclusive": 1e-05,
+      "max_inclusive": 0.0001,
+      "m": 10000,
+      "raw": "0.00001 < L(E)C50 <= 0.0001"
+    }
+  ],
+  "chronic": [
+    {
+      "min_exclusive": 0.01,
+      "max_inclusive": 0.1,
+      "m_nrd": 1,
+      "m_rd": 1,
+      "raw": "0.01 < NOEC <= 0.1"
+    },
+    {
+      "min_exclusive": 0.001,
+      "max_inclusive": 0.01,
+      "m_nrd": 10,
+      "m_rd": 1,
+      "raw": "0.001 < NOEC <= 0.01"
+    },
+    {
+      "min_exclusive": 0.0001,
+      "max_inclusive": 0.001,
+      "m_nrd": 100,
+      "m_rd": 10,
+      "raw": "0.0001 < NOEC <= 0.001"
+    },
+    {
+      "min_exclusive": 1e-05,
+      "max_inclusive": 0.0001,
+      "m_nrd": 1000,
+      "m_rd": 100,
+      "raw": "0.00001 < NOEC <= 0.0001"
+    },
+    {
+      "min_exclusive": 1e-06,
+      "max_inclusive": 1e-05,
+      "m_nrd": 10000,
+      "m_rd": 1000,
+      "raw": "0.000001 < NOEC <= 0.00001"
+    }
+  ],
+  "note": "NRD = 非快速降解；RD = 快速降解；表中范围之后的区间按 10 倍继续。"
+}

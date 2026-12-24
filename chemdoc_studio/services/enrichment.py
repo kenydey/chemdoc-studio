@@ -88,8 +88,11 @@ def enrich_components(components, assessment, options=None):
             if m:
                 eco_lines.append("%s（CAS %s）M 因子（由 EC50 推定）：%s"
                                  % (name, cas, m))
-    transport, transport_pending = _transport(
-        components, assessment, transport_mode=transport_mode)
+    if options.get("transport_engine") == "new":
+        transport, transport_pending = {}, []
+    else:
+        transport, transport_pending = _transport(
+            components, assessment, transport_mode=transport_mode)
     pending.extend(transport_pending)
     return {
         "oel_rows": [{"text": line} for line in oel_lines],

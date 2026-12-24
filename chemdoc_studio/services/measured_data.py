@@ -17,6 +17,21 @@ FIELD_MAP = {
     "measured_odor": "odor",
     "measured_solubility": "solubility",
     "measured_physical_state": "mixture_physical_state",
+    # mixture test data (Stage 3): direct evidence overrides component additivity
+    "measured_mixture_skin_corr": "mixture_skin_corr_category",
+    "measured_mixture_skin_irrit": "mixture_skin_irrit_category",
+    "measured_mixture_eye_dam": "mixture_eye_dam_category",
+    "measured_mixture_eye_irrit": "mixture_eye_irrit_category",
+    "measured_mixture_ld50_oral": "mixture_ld50_oral",
+    "measured_mixture_ld50_dermal": "mixture_ld50_dermal",
+    "measured_mixture_lc50_inhalation": "mixture_lc50_inhalation",
+    "measured_mixture_inhalation_form": "mixture_inhalation_form",
+    "measured_oxidizing_category": "oxidizing_category",
+    "measured_oxidizing_form": "oxidizing_form",
+    "measured_corrosive_to_metals": "corrosive_to_metals",
+    "measured_flammable_solid_category": "flammable_solid_category",
+    "measured_self_heating_category": "self_heating_category",
+    "measured_water_reactive_category": "water_reactive_category",
 }
 
 

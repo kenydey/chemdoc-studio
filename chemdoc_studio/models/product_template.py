@@ -57,6 +57,41 @@ class ProductTemplate(models.Model):
         "Physical State")
     measured_test_date = fields.Date("Measured Data Test Date")
     measured_test_method = fields.Char("Measured Data Test Method")
+    # Mixture test data (Stage 3): direct evidence overrides additivity
+    measured_mixture_skin_corr = fields.Selection(
+        [("1A", "类别 1A"), ("1B", "类别 1B"), ("1C", "类别 1C")],
+        string="混合物皮肤腐蚀试验")
+    measured_mixture_skin_irrit = fields.Selection(
+        [("2", "类别 2")], string="混合物皮肤刺激试验")
+    measured_mixture_eye_dam = fields.Selection(
+        [("1", "类别 1")], string="混合物严重眼损伤试验")
+    measured_mixture_eye_irrit = fields.Selection(
+        [("2", "类别 2")], string="混合物眼刺激试验")
+    measured_mixture_ld50_oral = fields.Float(
+        "混合物经口 LD50 (mg/kg)")
+    measured_mixture_ld50_dermal = fields.Float(
+        "混合物经皮 LD50 (mg/kg)")
+    measured_mixture_lc50_inhalation = fields.Float(
+        "混合物吸入 LC50 (mg/L)")
+    measured_mixture_inhalation_form = fields.Selection(
+        [("gas", "气体"), ("vapor", "蒸气"), ("dust_mist", "粉尘/烟雾")],
+        string="混合物吸入形态")
+    measured_oxidizing_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="混合物氧化性试验")
+    measured_oxidizing_form = fields.Selection(
+        [("gas", "气体"), ("liquid", "液体"), ("solid", "固体")],
+        string="氧化性试验形态")
+    measured_corrosive_to_metals = fields.Boolean("混合物金属腐蚀性试验")
+    measured_flammable_solid_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")],
+        string="混合物易燃固体试验")
+    measured_self_heating_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2")],
+        string="混合物自热试验")
+    measured_water_reactive_category = fields.Selection(
+        [("1", "类别 1"), ("2", "类别 2"), ("3", "类别 3")],
+        string="混合物遇水反应试验")
     tds_ids = fields.One2many("tds.document", "product_tmpl_id",
                               "TDS Documents")
     msds_current_version = fields.Integer(
@@ -298,6 +333,16 @@ class ProductTemplate(models.Model):
             "measured_odor", "measured_solubility",
             "measured_physical_state", "measured_test_date",
             "measured_test_method",
+            "measured_mixture_skin_corr", "measured_mixture_skin_irrit",
+            "measured_mixture_eye_dam", "measured_mixture_eye_irrit",
+            "measured_mixture_ld50_oral", "measured_mixture_ld50_dermal",
+            "measured_mixture_lc50_inhalation",
+            "measured_mixture_inhalation_form",
+            "measured_oxidizing_category", "measured_oxidizing_form",
+            "measured_corrosive_to_metals",
+            "measured_flammable_solid_category",
+            "measured_self_heating_category",
+            "measured_water_reactive_category",
         }
         if (set(vals) & (formula_keys | material_keys | measured_keys)
                 and not self.env.context.get("chemdoc_syncing")
