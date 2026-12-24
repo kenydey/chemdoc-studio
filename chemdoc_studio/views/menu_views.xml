@@ -1,32 +1,58 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"/>
-    <menuitem id="menu_chemical_substance" name="Chemical Substances"
-              parent="menu_chemdoc_root" action="action_chemical_substance"/>
-    <menuitem id="menu_msds_document" name="MSDS Documents"
-              parent="menu_chemdoc_root" action="action_msds_document"/>
-    <menuitem id="menu_product_detail" name="Product Documents"
-              parent="menu_chemdoc_root" action="action_product_detail" sequence="5"/>
-    <menuitem id="menu_coa_document" name="COA Documents"
-              parent="menu_chemdoc_root" action="action_coa_document"/>
-    <menuitem id="menu_chemical_oel" name="Exposure Limits (OEL)"
-              parent="menu_chemdoc_root" action="action_chemical_oel"/>
-    <menuitem id="menu_chemical_exposure" name="DNEL / PNEC"
-              parent="menu_chemdoc_root" action="action_chemical_exposure"/>
-    <menuitem id="menu_chemical_transport" name="Transport Entries"
-              parent="menu_chemdoc_root" action="action_chemical_transport"/>
-    <menuitem id="menu_ghs_label_template" name="GHS Label Templates"
-              parent="menu_chemdoc_root" action="action_ghs_label_template"/>
-    <menuitem id="menu_ghs_label_print_log" name="Label Print Log"
-              parent="menu_chemdoc_root" action="action_ghs_label_print_log"/>
-    <menuitem id="menu_tds_document" name="TDS Documents"
-              parent="menu_chemdoc_root" action="action_tds_document"/>
-    <menuitem id="menu_delivery_package" name="Delivery Package"
-              parent="menu_chemdoc_root" action="action_delivery_package_wizard"/>
-    <menuitem id="menu_supplier_sds" name="Supplier SDS"
-              parent="menu_chemdoc_root" action="action_supplier_sds"/>
-    <menuitem id="menu_supplier_sds_import" name="Import Supplier SDS"
-              parent="menu_chemdoc_root" action="action_supplier_sds_import_wizard"/>
+
+    <!-- 产品文档 -->
+    <menuitem id="menu_chemdoc_products" name="Product Documents"
+              parent="menu_chemdoc_root" sequence="10"/>
+    <menuitem id="menu_product_detail" name="Product Catalog"
+              parent="menu_chemdoc_products" action="action_product_detail"
+              sequence="10"/>
     <menuitem id="menu_msds_formula_line" name="Formulas"
-              parent="menu_chemdoc_root" action="action_msds_formula_line"/>
+              parent="menu_chemdoc_products" action="action_msds_formula_line"
+              sequence="20"/>
+    <menuitem id="menu_tds_document" name="TDS Documents"
+              parent="menu_chemdoc_products" action="action_tds_document"
+              sequence="30"/>
+    <menuitem id="menu_msds_document" name="MSDS Documents"
+              parent="menu_chemdoc_products" action="action_msds_document"
+              sequence="40"/>
+    <menuitem id="menu_coa_document" name="COA Documents"
+              parent="menu_chemdoc_products" action="action_coa_document"
+              sequence="50"/>
+    <menuitem id="menu_ghs_label_template" name="GHS Label Templates"
+              parent="menu_chemdoc_products" action="action_ghs_label_template"
+              sequence="60"/>
+    <menuitem id="menu_ghs_label_print_log" name="Label Print Log"
+              parent="menu_chemdoc_products" action="action_ghs_label_print_log"
+              sequence="70"/>
+    <menuitem id="menu_delivery_package" name="Delivery Package"
+              parent="menu_chemdoc_products" action="action_delivery_package_wizard"
+              sequence="80"/>
+
+    <!-- 原材料文档 -->
+    <menuitem id="menu_chemdoc_raw_docs" name="Raw Material Documents"
+              parent="menu_chemdoc_root" sequence="20"/>
+    <menuitem id="menu_supplier_sds" name="Supplier SDS"
+              parent="menu_chemdoc_raw_docs" action="action_supplier_sds"
+              sequence="10"/>
+    <menuitem id="menu_supplier_sds_import" name="Import Supplier SDS"
+              parent="menu_chemdoc_raw_docs" action="action_supplier_sds_import_wizard"
+              sequence="20"/>
+
+    <!-- MSDS 基础资料 -->
+    <menuitem id="menu_chemdoc_base_data" name="MSDS Base Data"
+              parent="menu_chemdoc_root" sequence="30"/>
+    <menuitem id="menu_chemical_substance" name="Chemical Substances"
+              parent="menu_chemdoc_base_data" action="action_chemical_substance"
+              sequence="10"/>
+    <menuitem id="menu_chemical_oel" name="Exposure Limits (OEL)"
+              parent="menu_chemdoc_base_data" action="action_chemical_oel"
+              sequence="20"/>
+    <menuitem id="menu_chemical_exposure" name="DNEL / PNEC"
+              parent="menu_chemdoc_base_data" action="action_chemical_exposure"
+              sequence="30"/>
+    <menuitem id="menu_chemical_transport" name="Transport Entries"
+              parent="menu_chemdoc_base_data" action="action_chemical_transport"
+              sequence="40"/>
 </odoo>

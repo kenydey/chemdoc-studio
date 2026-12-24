@@ -9,7 +9,11 @@
             <p>由配方表单向同步生成的生产用料清单。BOM 中的修改只影响生产，不会回写配方表；下次配方同步时会按配方表更新 BOM 组成。访问权限由 ChemDoc 权限设置中的“材料清单”控制；Odoo 原生 MRP 权限仍单独生效。</p>
         </field>
     </record>
-    <menuitem id="menu_chemdoc_material_list" name="材料清单"
-              parent="menu_chemdoc_root" action="action_chemdoc_material_list"
-              sequence="15"/>
+    <record id="menu_chemdoc_material_list" model="ir.ui.menu">
+        <field name="name">材料清单</field>
+        <field name="parent_id" ref="menu_chemdoc_root"/>
+        <field name="action" ref="action_chemdoc_material_list"/>
+        <field name="sequence">15</field>
+        <field name="active" eval="False"/>
+    </record>
 </odoo>

@@ -6,8 +6,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Odoo Server 20.0+e-20261201\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-24 01:25+0000\n"
-"PO-Revision-Date: 2026-12-24 01:25+0000\n"
+"POT-Creation-Date: 2026-12-24 01:39+0000\n"
+"PO-Revision-Date: 2026-12-24 01:39+0000\n"
 "Last-Translator: Hermes Agent\n"
 "Language-Team: Chinese (Simplified)\n"
 "Language: zh_CN\n"
@@ -1259,6 +1259,11 @@ msgid "MSDS"
 msgstr "MSDS"
 
 #. module: chemdoc_studio
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_base_data
+msgid "MSDS Base Data"
+msgstr "MSDS 基础资料"
+
+#. module: chemdoc_studio
 #: model:ir.model,name:chemdoc_studio.model_msds_document
 msgid "MSDS Document"
 msgstr "MSDS 文档"
@@ -1699,6 +1704,11 @@ msgid "Product"
 msgstr "产品"
 
 #. module: chemdoc_studio
+#: model:ir.ui.menu,name:chemdoc_studio.menu_product_detail
+msgid "Product Catalog"
+msgstr "产品目录"
+
+#. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_ghs_label_template__categ_id
 msgid "Product Category"
 msgstr "产品类别"
@@ -1716,7 +1726,7 @@ msgstr "产品明细（批量）"
 
 #. module: chemdoc_studio
 #: model:ir.actions.act_window,name:chemdoc_studio.action_product_detail
-#: model:ir.ui.menu,name:chemdoc_studio.menu_product_detail
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_products
 msgid "Product Documents"
 msgstr "产品文档"
 
@@ -1801,6 +1811,11 @@ msgstr "二维码"
 #: model:ir.model.fields,field_description:chemdoc_studio.field_tds_document__rating_ids
 msgid "Ratings"
 msgstr "评分"
+
+#. module: chemdoc_studio
+#: model:ir.ui.menu,name:chemdoc_studio.menu_chemdoc_raw_docs
+msgid "Raw Material Documents"
+msgstr "原材料文档"
 
 #. module: chemdoc_studio
 #: model:ir.model.fields,field_description:chemdoc_studio.field_msds_formula_line__raw_product_id

@@ -128,6 +128,10 @@ DOC_MARKER_RULES = {
 
 # menu xmlid -> (document types, predicate: any|edit|download)
 MENU_RULES = [
+    ("chemdoc_studio.menu_chemdoc_products",
+     ["formula", "bom", "msds", "raw_material", "coa", "tds", "ghs_label", "delivery"], "any"),
+    ("chemdoc_studio.menu_chemdoc_raw_docs", ["supplier_sds"], "any"),
+    ("chemdoc_studio.menu_chemdoc_base_data", ["formula", "raw_material"], "any"),
     ("chemdoc_studio.menu_chemical_substance", ["formula", "raw_material"], "any"),
     ("chemdoc_studio.menu_msds_document", ["msds"], "any"),
     ("chemdoc_studio.menu_chemdoc_material_list", ["bom"], "any"),
