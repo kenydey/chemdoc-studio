@@ -9,71 +9,106 @@
         <field name="binding_model_id" ref="model_tds_document"/>
         <field name="binding_type">report</field>
     </record>
+
     <template id="report_tds_document">
         <t t-call="web.html_container">
             <t t-foreach="docs" t-as="doc">
-                <t t-call="web.external_layout">
-                    <div class="page" style="font-family: 'Noto Sans CJK SC', sans-serif; font-size: 12px;">
-                        <h2 style="text-align:center;">技术数据表 Technical Data Sheet</h2>
-                        <table class="table table-sm table-bordered">
-                            <tr><td style="width:28%; font-weight:bold;">产品 Product</td>
-                                <td><span t-out="doc.product_tmpl_id.name"/></td>
-                                <td style="width:20%; font-weight:bold;">版本 Version</td>
-                                <td>v<span t-out="doc.version"/>
-                                    <t t-if="doc.state != 'published'">（未发布 Draft）</t></td></tr>
-                        </table>
-                        <t t-if="doc.section_ids">
-                            <t t-foreach="doc.section_ids" t-as="sec">
-                                <h4 t-out="sec.title"/>
-                                <p t-if="sec.content" t-out="sec.content"
-                                   style="white-space: pre-wrap;"/>
-                                <t t-set="sec_tbl" t-value="sec.get_table()"/>
-                                <table t-if="sec_tbl.get('columns')"
-                                       class="table table-sm table-bordered">
-                                    <thead><tr>
-                                        <t t-foreach="sec_tbl.get('columns') or []" t-as="col">
-                                            <th t-out="col"/>
-                                        </t>
-                                    </tr></thead>
-                                    <tbody>
-                                        <t t-foreach="sec_tbl.get('rows') or []" t-as="row">
-                                            <tr>
-                                                <td t-out="row.get('label') or ''"/>
-                                                <t t-foreach="row.get('values') or []" t-as="val">
-                                                    <td t-out="val"/>
-                                                </t>
-                                            </tr>
-                                        </t>
-                                    </tbody>
-                                </table>
-                            </t>
-                        </t>
-                        <t t-else="">
-                            <h4>产品说明 Description</h4><p t-out="doc.description or ''"/>
-                            <h4>应用 Application</h4><p t-out="doc.application or ''"/>
-                            <h4>使用方法 Usage</h4><p t-out="doc.usage or ''"/>
-                        </t>
-                        <h4>技术指标 Specifications</h4>
-                        <table class="table table-sm table-bordered">
-                            <thead><tr><th>项目 Item</th><th>指标 Specification</th>
-                            <th>单位 Unit</th><th>方法 Method</th></tr></thead>
-                            <tbody><t t-foreach="doc.spec_line_ids" t-as="line"><tr>
-                                <td><span t-out="line.item_name"/></td>
-                                <td><span t-out="line.spec_range"/></td>
-                                <td><span t-out="line.unit or ''"/></td>
-                                <td><span t-out="line.method or ''"/></td>
-                            </tr></t></tbody>
-                        </table>
-                        <t t-if="not doc.section_ids">
-                            <h4>储存 Storage</h4><p t-out="doc.storage or ''"/>
-                            <h4>包装 Packaging</h4><p t-out="doc.packaging or ''"/>
-                            <p>保质期 Shelf life: <span t-out="doc.shelf_life or ''"/></p>
-                        </t>
-                        <p style="color:#888; font-size:10px;">Fingerprint:
-                            <span t-out="doc.fingerprint or ''"/></p>
-                    </div>
+                <t t-set="o" t-value="doc"/>
+                <t t-call="chemdoc_studio.report_tds_layout">
+                    <t t-call="chemdoc_studio.report_tds_page"/>
                 </t>
             </t>
         </t>
+    </template>
+
+    <template id="report_tds_layout">
+        <t t-set="company" t-value="doc.company_id"/>
+        <div class="article chemdoc-tds-article"
+             t-att-data-oe-model="doc._name"
+             t-att-data-oe-id="doc.id">
+            <div class="header chemdoc-tds-header"
+                 style="height: 17mm; max-height: 17mm; overflow: hidden; padding: 0; margin: 0;">
+                <table style="width:100%; border:none; border-collapse:collapse;">
+                    <tr>
+                        <td style="border:none; vertical-align:top; font-size:9pt; line-height:1.35; padding:0; width:80%;">
+                            <div t-if="company.street2 or company.street" t-out="company.street2 or company.street"/>
+                            <div t-if="company.vat">税号: <span t-out="company.vat"/></div>
+                        </td>
+                        <td style="border:none; text-align:right; vertical-align:top; padding:0; width:20%;">
+                            <img t-if="company.logo"
+                                 t-att-src="image_data_uri(company.logo)"
+                                 height="40"
+                                 style="height: 40px; width: auto; max-width: 90px;"/>
+                        </td>
+                    </tr>
+                </table>
+            </div>
+            <div class="footer chemdoc-tds-footer" style="font-size:9pt; text-align:center;">
+                第 <span class="page"/> 页
+            </div>
+            <div class="page chemdoc-page">
+                <t t-out="0"/>
+            </div>
+        </div>
+    </template>
+
+    <template id="report_tds_page">
+                    <h2 style="text-align:center;">技术数据表 Technical Data Sheet</h2>
+                    <table class="table table-sm table-bordered">
+                        <tr><td style="width:28%; font-weight:bold;">产品 Product</td>
+                            <td><span t-out="doc.product_tmpl_id.name"/></td>
+                            <td style="width:20%; font-weight:bold;">版本 Version</td>
+                            <td>v<span t-out="doc.version"/>
+                                <t t-if="doc.state != 'published'">（未发布 Draft）</t></td></tr>
+                    </table>
+                    <t t-if="doc.section_ids">
+                        <t t-foreach="doc.section_ids" t-as="sec">
+                            <h4 t-out="sec.title"/>
+                            <p t-if="sec.content" t-out="sec.content"
+                               style="white-space: pre-wrap;"/>
+                            <t t-set="sec_tbl" t-value="sec.get_table()"/>
+                            <table t-if="sec_tbl.get('columns')"
+                                   class="table table-sm table-bordered">
+                                <thead><tr>
+                                    <t t-foreach="sec_tbl.get('columns') or []" t-as="col">
+                                        <th t-out="col"/>
+                                    </t>
+                                </tr></thead>
+                                <tbody>
+                                    <t t-foreach="sec_tbl.get('rows') or []" t-as="row">
+                                        <tr>
+                                            <td t-out="row.get('label') or ''"/>
+                                            <t t-foreach="row.get('values') or []" t-as="val">
+                                                <td t-out="val"/>
+                                            </t>
+                                        </tr>
+                                    </t>
+                                </tbody>
+                            </table>
+                        </t>
+                    </t>
+                    <t t-else="">
+                        <h4>产品说明 Description</h4><p t-out="doc.description or ''"/>
+                        <h4>应用 Application</h4><p t-out="doc.application or ''"/>
+                        <h4>使用方法 Usage</h4><p t-out="doc.usage or ''"/>
+                    </t>
+                    <h4>技术指标 Specifications</h4>
+                    <table class="table table-sm table-bordered">
+                        <thead><tr><th>项目 Item</th><th>指标 Specification</th>
+                        <th>单位 Unit</th><th>方法 Method</th></tr></thead>
+                        <tbody><t t-foreach="doc.spec_line_ids" t-as="line"><tr>
+                            <td><span t-out="line.item_name"/></td>
+                            <td><span t-out="line.spec_range"/></td>
+                            <td><span t-out="line.unit or ''"/></td>
+                            <td><span t-out="line.method or ''"/></td>
+                        </tr></t></tbody>
+                    </table>
+                    <t t-if="not doc.section_ids">
+                        <h4>储存 Storage</h4><p t-out="doc.storage or ''"/>
+                        <h4>包装 Packaging</h4><p t-out="doc.packaging or ''"/>
+                        <p>保质期 Shelf life: <span t-out="doc.shelf_life or ''"/></p>
+                    </t>
+                    <p style="color:#888; font-size:10px;">Fingerprint:
+                        <span t-out="doc.fingerprint or ''"/></p>
     </template>
 </odoo>
