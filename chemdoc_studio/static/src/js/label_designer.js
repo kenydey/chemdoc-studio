@@ -671,6 +671,122 @@ export class LabelDesigner extends Component {
     }
   }
 
+  async openPreviewPng() {
+    if (!this.state.productId) {
+      this.notification.add("请先选择产品", { type: "warning" });
+      return;
+    }
+    try {
+      const res = await this.orm.call(
+        "ghs.label.template", "create_label_preview", [], {
+          product_id: this.state.productId,
+          template_id: this.state.templateId,
+          scene_json: this.scenePayload(),
+          manual_json: JSON.stringify(this.state.manual || {}),
+          msds_id: this.state.msdsId || false,
+        }
+      );
+      const url = res.png_url || ("/chemdoc_studio/label/png/" + res.wizard_id);
+      browser.open(url, "_blank");
+    } catch (err) {
+      this.notification.add(String(err.message || err), { type: "danger" });
+    }
+  }
+
+  async saveAsNewTemplate() {
+    if (!this.state.allowEdit) {
+      this.notification.add("当前账号没有编辑标签模板权限", { type: "warning" });
+      return;
+    }
+    const current = this.state.templates.find(
+      (t) => t.id === this.state.templateId);
+    const name = window.prompt(
+      "新模板名称", (current ? current.name : "GHS Label") + " 副本");
+    if (!name || !name.trim()) {
+      return;
+    }
+    this.state.saving = true;
+    try {
+      const res = await this.orm.call(
+        "ghs.label.template", "save_designer_template_as", [], {
+          template_id: this.state.templateId,
+          name: name.trim(),
+          scene_json: this.scenePayload(),
+          width_mm: this.state.scene.canvas.width_mm,
+          height_mm: this.state.scene.canvas.height_mm,
+        }
+      );
+      this.state.templateId = res.template_id;
+      this.notification.add("已另存为新模板：" + res.name, { type: "success" });
+      await this.loadData();
+    } catch (err) {
+      this.notification.add(String(err.message || err), { type: "danger" });
+    } finally {
+      this.state.saving = false;
+    }
+  }
+
+  exportJsonFile() {
+    const current = this.state.templates.find(
+      (t) => t.id === this.state.templateId);
+    const payload = {
+      format: "chemdoc-ghs-label-v1",
+      name: (current ? current.name : "GHS Label") + " - " + (this.state.productId || ""),
+      template: current ? current.name : "",
+      template_id: this.state.templateId,
+      product_id: this.state.productId,
+      scene: this.state.scene,
+      manual: this.state.manual || {},
+      exported_at: new Date().toISOString(),
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], {
+      type: "application/json",
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "chemdoc_label_" + this.state.templateId + ".json";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async onImportJson(ev) {
+    const file = ev.target.files && ev.target.files[0];
+    if (!file) {
+      return;
+    }
+    try {
+      const text = await file.text();
+      const data = await this.orm.call(
+        "ghs.label.template", "parse_designer_json", [], {
+          payload: text,
+          template_id: this.state.templateId,
+        }
+      );
+      this.state.scene = data.scene;
+      this.state.selectedId = null;
+      const manual = data.manual || {};
+      for (const key of Object.keys(this.state.manual)) {
+        if (manual[key] !== undefined && manual[key] !== null) {
+          this.state.manual[key] = manual[key];
+          this.state.roles[key] = manual[key];
+        }
+      }
+      this.notification.add(
+        "已导入标签 JSON（画布 %s × %s mm），请检查后保存模板或标签库"
+          .replace("%s", this.state.scene.canvas.width_mm)
+          .replace("%s", this.state.scene.canvas.height_mm),
+        { type: "success" }
+      );
+    } catch (err) {
+      this.notification.add(String(err.message || err), { type: "danger" });
+    } finally {
+      ev.target.value = "";
+    }
+  }
+
   async resetToDefault() {
     this.state.selectedId = null;
     await this.loadData({ msds_id: this.state.msdsId || false });

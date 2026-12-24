@@ -23,3 +23,4 @@ access_msds_retrieval_wizard_editor,msds.retrieval.wizard editor,msds.retrieval.
 access_msds_retrieval_wizard_user,msds.retrieval.wizard user,msds.retrieval.wizard,chemdoc_studio.group_chemdoc_msds_user,read,
 access_msds_retrieval_wizard_admin,msds.retrieval.wizard admin,msds.retrieval.wizard,chemdoc_studio.group_msds_admin,crud,
 access_ghs_label_record_admin,ghs.label.record admin,ghs.label.record,chemdoc_studio.group_msds_admin,crud,
+access_ghs_label_batch_wizard_admin,ghs.label.batch.wizard admin,ghs.label.batch.wizard,chemdoc_studio.group_msds_admin,crud,

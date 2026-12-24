@@ -24,6 +24,8 @@
                     <button name="action_open_designer" type="object"
                             string="打开所见即所得设计器"
                             class="btn-primary"/>
+                    <button name="action_export_template_json" type="object"
+                            string="导出模板 JSON" class="btn-secondary"/>
                 </header>
                 <sheet>
                     <group>
@@ -111,6 +113,10 @@
                 <header>
                     <button name="action_open_designer" type="object"
                             string="在标签设计器中打开" class="btn-primary"/>
+                    <button name="action_export_pdf" type="object"
+                            string="导出 PDF" class="btn-primary"/>
+                    <button name="action_export_png" type="object"
+                            string="导出 PNG" class="btn-secondary"/>
                     <button name="action_export_label_json" type="object"
                             string="导出标签 JSON" class="btn-secondary"/>
                 </header>

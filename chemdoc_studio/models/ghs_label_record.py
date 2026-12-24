@@ -99,6 +99,34 @@ class GhsLabelRecord(models.Model):
         return {"record_id": rec.id, "version": rec.version,
                 "name": rec.name}
 
+    def _make_preview_wizard(self):
+        self.ensure_one()
+        wizard = self.env["ghs.label.print.wizard"].sudo().create({
+            "template_id": self.template_id.id,
+            "product_ids": [(6, 0, [self.product_tmpl_id.id])],
+            "copies": 1,
+            "source": "wizard",
+            "scene_json": self.scene_json or json.dumps(
+                self.template_id.get_scene(), ensure_ascii=False),
+            "manual_json": self.manual_json or "{}",
+            "preview_only": True,
+            "allow_draft": True,
+            "msds_id": self.msds_id.id if self.msds_id else False,
+        })
+        return wizard
+
+    def action_export_pdf(self):
+        wizard = self._make_preview_wizard()
+        return {"type": "ir.actions.act_url",
+                "url": "/chemdoc_studio/label/pdf/%s" % wizard.id,
+                "target": "new"}
+
+    def action_export_png(self):
+        wizard = self._make_preview_wizard()
+        return {"type": "ir.actions.act_url",
+                "url": "/chemdoc_studio/label/png/%s" % wizard.id,
+                "target": "new"}
+
     def action_export_label_json(self):
         self.ensure_one()
         return {

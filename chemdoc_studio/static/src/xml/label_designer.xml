@@ -40,16 +40,30 @@
                         t-on-click="() => this.refreshFromMsds()">从当前 MSDS 同步</button>
                 <span t-if="this.state.isDraft" class="badge text-bg-warning">草稿预览（PDF 带水印）</span>
                 <span t-if="this.state.error" class="text-danger small" t-out="this.state.error"/>
-                <div class="ms-auto d-flex gap-2">
+                <div class="ms-auto d-flex flex-wrap gap-2">
                     <button class="btn btn-sm btn-primary"
                             t-att-disabled="this.state.saving || !this.state.allowEdit"
                             t-on-click="() => this.saveTemplate()">保存模板</button>
+                    <button class="btn btn-sm btn-outline-primary"
+                            t-att-disabled="this.state.saving || !this.state.allowEdit"
+                            t-on-click="() => this.saveAsNewTemplate()">另存新模板</button>
                     <button class="btn btn-sm btn-success"
                             t-att-disabled="this.state.saving || !this.state.productId"
                             t-on-click="() => this.saveToLibrary()">保存到标签库</button>
                     <button class="btn btn-sm btn-secondary"
                             t-att-disabled="!this.state.productId"
                             t-on-click="() => this.openPreview()">预览 / 导出 PDF</button>
+                    <button class="btn btn-sm btn-secondary"
+                            t-att-disabled="!this.state.productId"
+                            t-on-click="() => this.openPreviewPng()">导出 PNG</button>
+                    <button class="btn btn-sm btn-outline-secondary"
+                            t-on-click="() => this.exportJsonFile()">导出 JSON</button>
+                    <label class="btn btn-sm btn-outline-secondary mb-0">
+                        导入 JSON
+                        <input type="file" accept=".json,application/json"
+                               style="display:none"
+                               t-on-change="(ev) => this.onImportJson(ev)"/>
+                    </label>
                 </div>
             </div>
 

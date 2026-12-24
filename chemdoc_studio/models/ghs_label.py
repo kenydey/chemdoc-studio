@@ -369,6 +369,103 @@ class GhsLabelTemplate(models.Model):
                 "width_mm": template._scene_size()[0],
                 "height_mm": template._scene_size()[1]}
 
+    def action_export_template_json(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_url",
+            "url": "/chemdoc_studio/label/template/%s/json" % self.id,
+            "target": "new",
+        }
+
+    @api.model
+    def parse_designer_json(self, payload, template_id=None):
+        """Parse an exported label/template JSON (or raw scene) for designer import."""
+        if isinstance(payload, str):
+            try:
+                data = json.loads(payload)
+            except ValueError:
+                raise UserError("JSON 文件格式错误，无法解析。")
+        else:
+            data = payload
+        if not isinstance(data, dict):
+            raise UserError("JSON 内容不是标签对象。")
+        scene = data.get("scene")
+        if not isinstance(scene, dict) and isinstance(data.get("items"), list):
+            scene = data
+        if not isinstance(scene, dict) or not isinstance(scene.get("items"), list):
+            raise UserError("JSON 中没有找到标签场景（scene/items）。")
+        template = (self.sudo().browse(int(template_id)) if template_id
+                    else self.sudo().search([], order="is_default desc, id",
+                                            limit=1))
+        width, height = (template._scene_size() if template and template.exists()
+                         else (100.0, 150.0))
+        canvas = scene.get("canvas") or {}
+        width = float(canvas.get("width_mm") or data.get("width_mm")
+                      or width or 100.0)
+        height = float(canvas.get("height_mm") or data.get("height_mm")
+                       or height or 150.0)
+        scene = scene_service.normalize_scene(scene, width, height)
+        errors = scene_service.validate_scene(scene)
+        if errors:
+            raise UserError("导入的标签场景校验失败：" + "；".join(errors))
+        manual = data.get("manual")
+        if not isinstance(manual, dict):
+            manual = {}
+        return {
+            "scene": scene,
+            "manual": manual,
+            "name": data.get("name") or data.get("template") or "",
+            "format": data.get("format") or "",
+        }
+
+    @api.model
+    def save_designer_template_as(self, template_id, name, scene_json,
+                                  width_mm=None, height_mm=None):
+        if not access.user_can_edit(self.env, "ghs_label"):
+            raise UserError("当前账号没有编辑 GHS 标签模板的权限。")
+        current = self.sudo().browse(int(template_id)) if template_id else None
+        if not name or not str(name).strip():
+            raise UserError("请输入新模板名称。")
+        try:
+            scene = json.loads(scene_json) if isinstance(scene_json, str) \
+                else scene_json
+        except ValueError:
+            raise UserError("标签场景 JSON 格式错误。")
+        canvas = scene.setdefault("canvas", {})
+        width = float(width_mm or canvas.get("width_mm") or 100.0)
+        height = float(height_mm or canvas.get("height_mm") or 150.0)
+        canvas["width_mm"] = width
+        canvas["height_mm"] = height
+        errors = scene_service.validate_scene(scene)
+        if errors:
+            raise UserError("标签场景校验失败：" + "；".join(errors))
+        vals = {
+            "name": str(name).strip(),
+            "size_preset": "custom",
+            "width_mm": width,
+            "height_mm": height,
+            "scene_json": json.dumps(scene, ensure_ascii=False),
+        }
+        if current and current.exists():
+            vals.update({
+                "layout": current.layout,
+                "lang": current.lang,
+                "font_size": current.font_size,
+                "show_pictograms": current.show_pictograms,
+                "show_signal_word": current.show_signal_word,
+                "show_h_statements": current.show_h_statements,
+                "show_p_statements": current.show_p_statements,
+                "show_components": current.show_components,
+                "show_supplier": current.show_supplier,
+                "show_qr_code": current.show_qr_code,
+                "show_logo": current.show_logo,
+                "show_lot_number": current.show_lot_number,
+                "show_production_date": current.show_production_date,
+                "show_net_content": current.show_net_content,
+            })
+        new_tpl = self.sudo().create(vals)
+        return {"template_id": new_tpl.id, "name": new_tpl.name}
+
     @api.model
     def create_label_preview(self, product_id=None, template_id=None,
                              scene_json=None, manual_json=None,
@@ -405,7 +502,8 @@ class GhsLabelTemplate(models.Model):
             "msds_id": int(msds_id) if msds_id else False,
         })
         return {"wizard_id": wizard.id,
-                "url": "/chemdoc_studio/label/pdf/%s" % wizard.id}
+                "url": "/chemdoc_studio/label/pdf/%s" % wizard.id,
+                "png_url": "/chemdoc_studio/label/png/%s" % wizard.id}
 
 
 class GhsLabelPrintLog(models.Model):
