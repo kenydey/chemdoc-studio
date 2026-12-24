@@ -9,6 +9,7 @@ from . import res_config_settings
 from . import coa_document
 from . import res_company
 from . import ghs_label
+from . import ghs_label_record
 from . import label_entrypoints
 from . import tds_document
 from . import supplier_sds

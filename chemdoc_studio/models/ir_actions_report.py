@@ -9,6 +9,8 @@ REPORT_DOC_TYPES = {
     "chemdoc_studio.action_report_coa": "coa",
     "chemdoc_studio.action_report_tds": "tds",
     "chemdoc_studio.action_report_ghs_label": "ghs_label",
+    "chemdoc_studio.action_report_ghs_label_scene": "ghs_label",
+    "chemdoc_studio.report_ghs_label_scene": "ghs_label",
     "chemdoc_studio.report_msds_document": "msds",
     "chemdoc_studio.report_coa_document": "coa",
     "chemdoc_studio.report_tds_document": "tds",
@@ -18,6 +20,12 @@ REPORT_DOC_TYPES = {
 
 class IrActionsReport(models.Model):
     _inherit = "ir.actions.report"
+
+    def get_paperformat(self):
+        pf_id = self.env.context.get("chemdoc_paperformat_id")
+        if pf_id:
+            return self.env["report.paperformat"].sudo().browse(int(pf_id))
+        return super().get_paperformat()
 
     def _chemdoc_check_report_download(self, report_ref):
         report = self._get_report(report_ref)

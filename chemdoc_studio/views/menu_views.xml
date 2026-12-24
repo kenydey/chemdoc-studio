@@ -26,6 +26,12 @@
     <menuitem id="menu_ghs_label_template" name="GHS Label Templates"
               parent="menu_chemdoc_products" action="action_ghs_label_template"
               sequence="60"/>
+    <menuitem id="menu_ghs_label_designer" name="GHS 标签设计器"
+              parent="menu_chemdoc_products" action="action_ghs_label_designer"
+              sequence="62"/>
+    <menuitem id="menu_ghs_label_library" name="GHS 标签库"
+              parent="menu_chemdoc_products" action="action_ghs_label_record"
+              sequence="64"/>
     <menuitem id="menu_ghs_label_print_log" name="Label Print Log"
               parent="menu_chemdoc_products" action="action_ghs_label_print_log"
               sequence="70"/>

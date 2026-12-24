@@ -20,6 +20,11 @@
         <field name="model">ghs.label.template</field>
         <field name="arch" type="xml">
             <form>
+                <header>
+                    <button name="action_open_designer" type="object"
+                            string="打开所见即所得设计器"
+                            class="btn-primary"/>
+                </header>
                 <sheet>
                     <group>
                         <field name="name"/>
@@ -47,6 +52,7 @@
                         <field name="show_production_date"/>
                         <field name="show_net_content"/>
                     </group>
+                    <field name="scene_json" invisible="1"/>
                 </sheet>
             </form>
         </field>
@@ -80,14 +86,76 @@
     </record>
 
     <!-- Print entry points (plan 13.1) -->
+    <record id="view_ghs_label_record_list" model="ir.ui.view">
+        <field name="name">ghs.label.record.list</field>
+        <field name="model">ghs.label.record</field>
+        <field name="arch" type="xml">
+            <list>
+                <field name="name"/>
+                <field name="product_tmpl_id"/>
+                <field name="template_id"/>
+                <field name="version"/>
+                <field name="msds_version"/>
+                <field name="msds_state"/>
+                <field name="created_by"/>
+                <field name="create_date"/>
+                <field name="printed_count"/>
+            </list>
+        </field>
+    </record>
+    <record id="view_ghs_label_record_form" model="ir.ui.view">
+        <field name="name">ghs.label.record.form</field>
+        <field name="model">ghs.label.record</field>
+        <field name="arch" type="xml">
+            <form>
+                <header>
+                    <button name="action_open_designer" type="object"
+                            string="在标签设计器中打开" class="btn-primary"/>
+                    <button name="action_export_label_json" type="object"
+                            string="导出标签 JSON" class="btn-secondary"/>
+                </header>
+                <sheet>
+                    <group>
+                        <group>
+                            <field name="name"/>
+                            <field name="product_tmpl_id" readonly="1"/>
+                            <field name="template_id" readonly="1"/>
+                            <field name="version" readonly="1"/>
+                        </group>
+                        <group>
+                            <field name="msds_id" readonly="1"/>
+                            <field name="msds_version" readonly="1"/>
+                            <field name="msds_state" readonly="1"/>
+                            <field name="created_by" readonly="1"/>
+                            <field name="printed_count" readonly="1"/>
+                        </group>
+                    </group>
+                    <group string="手动字段"><field name="manual_json" readonly="1"/></group>
+                    <field name="scene_json" readonly="1"/>
+                </sheet>
+            </form>
+        </field>
+    </record>
+    <record id="action_ghs_label_record" model="ir.actions.act_window">
+        <field name="name">GHS 标签库</field>
+        <field name="res_model">ghs.label.record</field>
+        <field name="view_mode">list,form</field>
+    </record>
+    <record id="action_ghs_label_designer" model="ir.actions.client">
+        <field name="name">GHS 标签设计器</field>
+        <field name="tag">chemdoc_label_designer</field>
+    </record>
     <record id="view_product_template_form_chemdoc_label" model="ir.ui.view">
         <field name="name">product.template.form.chemdoc.label</field>
         <field name="model">product.template</field>
         <field name="inherit_id" ref="view_product_template_form_chemdoc"/>
         <field name="arch" type="xml">
             <xpath expr="//page[@name='chemdoc']" position="inside">
+                <button name="action_open_ghs_label_designer" type="object"
+                        string="GHS 标签设计器" class="btn-primary"
+                        groups="chemdoc_studio.group_chemdoc_ghs_downloader"/>
                 <button name="action_print_ghs_label" type="object"
-                        string="Print GHS Label" class="btn-primary"
+                        string="Print GHS Label" class="btn-secondary"
                         groups="chemdoc_studio.group_chemdoc_ghs_downloader"/>
             </xpath>
         </field>

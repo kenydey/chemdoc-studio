@@ -28,6 +28,18 @@ class ProductTemplateLabel(models.Model):
         source = "detail" if len(self) > 1 else "product"
         return _open_wizard(self.env, self, source)
 
+    def action_open_ghs_label_designer(self):
+        """Open WYSIWYG GHS label designer for this product."""
+        self.ensure_one()
+        template = self.env["ghs.label.template"].default_for_product(self)
+        return {
+            "type": "ir.actions.client",
+            "tag": "chemdoc_label_designer",
+            "name": "GHS 标签设计器",
+            "params": {"product_id": self.id,
+                       "template_id": template.id if template else None},
+        }
+
 
 class StockLotLabel(models.Model):
     _inherit = "stock.lot"

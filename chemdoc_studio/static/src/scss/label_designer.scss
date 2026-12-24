@@ -1,0 +1,36 @@
+.o_chemdoc_label_designer {
+    .o_label_toolbar { flex: 0 0 auto; }
+    .o_label_toolbox { width: 170px; flex: 0 0 170px; overflow-y: auto; background: #f8f9fa; }
+    .o_label_props { width: 340px; flex: 0 0 340px; background: #f8f9fa; }
+    .o_label_canvas_area { background: #e9ecef; }
+    .o_label_canvas {
+        position: relative; background: #ffffff; overflow: hidden;
+        box-shadow: 0 2px 10px rgba(0,0,0,.2);
+    }
+    .o_label_grid {
+        position: absolute; inset: 0; pointer-events: none; z-index: 1;
+        background-image: linear-gradient(to right, rgba(0,0,0,.08) 1px, transparent 1px),
+                          linear-gradient(to bottom, rgba(0,0,0,.08) 1px, transparent 1px);
+        background-size: 5mm 5mm;
+    }
+    .o_label_item {
+        position: absolute; box-sizing: border-box; cursor: move;
+        user-select: none; overflow: visible;
+    }
+    .o_label_item.o_selected { outline: 0.4mm solid #0d6efd; outline-offset: 0.5mm; }
+    .o_label_item.o_item_hidden { opacity: .25; }
+    .o_label_item.o_type_text { overflow: hidden; }
+    .o_label_text { width: 100%; height: 100%; }
+    .o_label_img { width: 100%; height: 100%; object-fit: contain; }
+    .o_label_pictos { width: 100%; height: 100%; overflow: hidden; }
+    .o_label_resize {
+        position: absolute; right: -4px; bottom: -4px; width: 8px; height: 8px;
+        background: #0d6efd; border: 1px solid #fff; cursor: nwse-resize;
+        z-index: 500;
+    }
+    .o_label_watermark {
+        position: absolute; left: 5%; top: 45%; width: 90%; text-align: center;
+        color: rgba(190,0,0,.22); font-size: 16pt; font-weight: 700;
+        transform: rotate(-28deg); z-index: 9999; pointer-events: none;
+    }
+}

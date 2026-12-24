@@ -8,12 +8,12 @@
         <field name="page_width">100</field>
         <field name="page_height">150</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">3</field>
-        <field name="margin_bottom">3</field>
-        <field name="margin_left">3</field>
-        <field name="margin_right">3</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
         <field name="header_spacing">0</field>
-        <field name="dpi">200</field>
+        <field name="dpi">96</field><field name="disable_shrinking" eval="True"/><field name="disable_shrinking" eval="True"/>
     </record>
     <record id="paperformat_label_80x50" model="report.paperformat">
         <field name="name">ChemDoc Label 80x50</field>
@@ -21,12 +21,12 @@
         <field name="page_width">80</field>
         <field name="page_height">50</field>
         <field name="orientation">Landscape</field>
-        <field name="margin_top">2</field>
-        <field name="margin_bottom">2</field>
-        <field name="margin_left">2</field>
-        <field name="margin_right">2</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
         <field name="header_spacing">0</field>
-        <field name="dpi">200</field>
+        <field name="dpi">96</field><field name="disable_shrinking" eval="True"/><field name="disable_shrinking" eval="True"/>
     </record>
     <record id="paperformat_label_50x30" model="report.paperformat">
         <field name="name">ChemDoc Label 50x30</field>
@@ -34,13 +34,83 @@
         <field name="page_width">50</field>
         <field name="page_height">30</field>
         <field name="orientation">Landscape</field>
-        <field name="margin_top">1</field>
-        <field name="margin_bottom">1</field>
-        <field name="margin_left">1</field>
-        <field name="margin_right">1</field>
+        <field name="margin_top">0</field>
+        <field name="margin_bottom">0</field>
+        <field name="margin_left">0</field>
+        <field name="margin_right">0</field>
         <field name="header_spacing">0</field>
-        <field name="dpi">200</field>
+        <field name="dpi">96</field><field name="disable_shrinking" eval="True"/><field name="disable_shrinking" eval="True"/>
     </record>
+
+    <record id="action_report_ghs_label_scene" model="ir.actions.report">
+        <field name="name">GHS Label (Scene)</field>
+        <field name="model">ghs.label.print.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">chemdoc_studio.report_ghs_label_scene</field>
+        <field name="paperformat_id" ref="paperformat_label_100x150"/>
+    </record>
+
+    <template id="report_ghs_label_scene">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="wizard">
+                <t t-foreach="wizard.get_scene_pages()" t-as="label">
+                    <t t-call="chemdoc_studio.report_ghs_label_scene_page"/>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="report_ghs_label_scene_page">
+        <style>
+            html, body, #wrapwrap, main, .container, .container-fluid {
+                margin: 0 !important; padding: 0 !important;
+                max-width: none !important; width: auto !important;
+                background: #ffffff !important;
+            }
+        </style>
+        <div class="article o_label_scene_page" t-att-style="'position: relative; width: %smm; height: %smm; overflow: hidden; margin: 0; padding: 0; background: #ffffff; font-family: \'Noto Sans CJK SC\', \'SimSun\', sans-serif; %s' % (label['width_mm'], label['height_mm'], '' if label_last else 'page-break-after: always;')">
+            <t t-foreach="label['items']" t-as="it">
+                <t t-if="it['type'] == 'border'">
+                    <div t-att-style="'position: absolute; left: %smm; top: %smm; width: %smm; height: %smm; border: %smm %s %s; box-sizing: border-box; z-index: %s;' % (it['x_mm'], it['y_mm'], it['width_mm'], it['height_mm'], it.get('border_width_mm') or 0.8, it.get('line_style') or 'solid', it.get('color') or '#000000', it.get('z') or 0)"/>
+                </t>
+                <t t-elif="it['type'] == 'text'">
+                    <div t-att-style="'position: absolute; left: %smm; top: %smm; width: %smm; height: %smm; font-family: \'%s\'; font-size: %spt; font-weight: %s; color: %s; text-align: %s; white-space: pre-wrap; overflow: hidden; line-height: 1.22; z-index: %s;' % (it['x_mm'], it['y_mm'], it['width_mm'], it['height_mm'], it.get('font_family') or 'Noto Sans CJK SC', it.get('font_size_pt') or 9, 'bold' if it.get('bold') else 'normal', it.get('color') or '#000000', it.get('align') or 'left', it.get('z') or 10)" t-out="it.get('display_text') or ''"/>
+                </t>
+                <t t-elif="it['type'] == 'pictogram'">
+                    <div t-att-style="'position: absolute; left: %smm; top: %smm; width: %smm; height: %smm; z-index: %s;' % (it['x_mm'], it['y_mm'], it['width_mm'], it['height_mm'], it.get('z') or 10)">
+                        <t t-foreach="it.get('pictograms') or []" t-as="pic">
+                            <img t-att-src="'/chemdoc_studio/static/src/img/pictograms/%s.png' % pic"
+                                 t-att-alt="pic"
+                                 t-att-style="'height: %smm; width: %smm; margin-right: %smm; vertical-align: top;' % (it.get('picto_size_mm') or it['height_mm'], it.get('picto_size_mm') or it['height_mm'], it.get('gap_mm') or 1.5)"/>
+                        </t>
+                    </div>
+                </t>
+                <t t-elif="it['type'] == 'logo'">
+                    <img t-if="label.get('logo')"
+                         t-att-src="image_data_uri(label['logo'])"
+                         t-att-style="'position: absolute; left: %smm; top: %smm; width: %smm; height: %smm; z-index: %s;' % (it['x_mm'], it['y_mm'], it['width_mm'], it['height_mm'], it.get('z') or 10)"/>
+                </t>
+                <t t-elif="it['type'] == 'qr'">
+                    <img t-att-src="it.get('qr_src') or ''"
+                         t-att-style="'position: absolute; left: %smm; top: %smm; width: %smm; height: %smm; z-index: %s;' % (it['x_mm'], it['y_mm'], it['width_mm'], it['height_mm'], it.get('z') or 10)"/>
+                </t>
+                <t t-elif="it['type'] == 'image'">
+                    <img t-if="it.get('src')" t-att-src="it.get('src')"
+                         t-att-style="'position: absolute; left: %smm; top: %smm; width: %smm; height: %smm; z-index: %s;' % (it['x_mm'], it['y_mm'], it['width_mm'], it['height_mm'], it.get('z') or 10)"/>
+                </t>
+                <t t-elif="it['type'] == 'divider'">
+                    <div t-if="(it.get('orientation') or 'horizontal') == 'horizontal'"
+                         t-att-style="'position: absolute; left: %smm; top: %smm; width: %smm; border-top: %smm solid %s; z-index: %s;' % (it['x_mm'], it['y_mm'], it['width_mm'], it.get('thickness_mm') or 0.4, it.get('color') or '#000000', it.get('z') or 10)"/>
+                    <div t-else=""
+                         t-att-style="'position: absolute; left: %smm; top: %smm; height: %smm; border-left: %smm solid %s; z-index: %s;' % (it['x_mm'], it['y_mm'], it['height_mm'], it.get('thickness_mm') or 0.4, it.get('color') or '#000000', it.get('z') or 10)"/>
+                </t>
+            </t>
+            <div t-if="label.get('watermark')"
+                 style="position: absolute; left: 4%; top: 44%; width: 92%; text-align: center; color: rgba(190, 0, 0, 0.22); font-size: 16pt; font-weight: bold; z-index: 9999; -webkit-transform: rotate(-28deg);">
+                <t t-out="label['watermark']"/>
+            </div>
+        </div>
+    </template>
 
     <record id="action_report_ghs_label" model="ir.actions.report">
         <field name="name">GHS Label</field>

@@ -83,11 +83,13 @@ MODEL_RULES = {
     "ghs_label": {
         "edit": [
             ("ghs.label.template", "crud", False),
+            ("ghs.label.record", "crud", False),
             ("ghs.label.print.wizard", "crud", False),
             ("ghs.label.print.log", "cr", False),
         ],
         "read": [
             ("ghs.label.template", "r", False),
+            ("ghs.label.record", "r", False),
             ("ghs.label.print.wizard", "crud", False),
             ("ghs.label.print.log", "cr", "[('create_uid', '=', user.id)]"),
         ],
@@ -143,6 +145,8 @@ MENU_RULES = [
     ("chemdoc_studio.menu_chemical_transport", ["raw_material"], "any"),
     ("chemdoc_studio.menu_ghs_label_template", ["ghs_label"], "any"),
     ("chemdoc_studio.menu_ghs_label_print_log", ["ghs_label"], "any"),
+    ("chemdoc_studio.menu_ghs_label_designer", ["ghs_label"], "any"),
+    ("chemdoc_studio.menu_ghs_label_library", ["ghs_label"], "any"),
     ("chemdoc_studio.menu_tds_document", ["tds"], "any"),
     ("chemdoc_studio.menu_delivery_package", ["delivery"], "download"),
     ("chemdoc_studio.menu_supplier_sds", ["supplier_sds"], "any"),
@@ -155,6 +159,7 @@ REPORT_RULES = [
     ("chemdoc_studio.action_report_coa", "coa"),
     ("chemdoc_studio.action_report_tds", "tds"),
     ("chemdoc_studio.action_report_ghs_label", "ghs_label"),
+    ("chemdoc_studio.action_report_ghs_label_scene", "ghs_label"),
 ]
 
 
