@@ -26,6 +26,21 @@ class ChemicalSubstance(models.Model):
         [("local", "Bundled Database"), ("pubchem", "PubChem"),
          ("manual", "Manual")], default="local", required=True)
 
+    def write(self, vals):
+        res = super().write(vals)
+        if (set(vals) & {"ghs_json", "hazard_category", "name_zh",
+                         "name_en", "cas"}
+                and not self.env.context.get("chemdoc_syncing")):
+            lines = self.env["msds.formula.line"].sudo().search([
+                "|", ("substance_id", "in", self.ids),
+                ("raw_product_id.substance_id", "in", self.ids)])
+            parents = lines.mapped("product_tmpl_id")
+            if parents:
+                self.env["msds.formula.line"].sudo().with_context(
+                    chemdoc_recomputing_hazard=True
+                )._chemdoc_recompute_hazard_status(parents)
+        return res
+
     @api.depends("name_zh", "name_en", "cas")
     def _compute_display_name(self):
         for rec in self:

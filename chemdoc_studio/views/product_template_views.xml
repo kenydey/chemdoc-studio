@@ -27,6 +27,11 @@
                             <field name="substance_name_en" readonly="1"/>
                             <field name="cas_number"/>
                             <field name="percent"/>
+                            <field name="hazard_status" readonly="1" widget="badge"
+                                   decoration-success="hazard_status == 'non_hazardous'"
+                                   decoration-danger="hazard_status == 'hazardous'"
+                                   decoration-warning="hazard_status == 'unknown'"/>
+                            <field name="hazard_reason" readonly="1" optional="hide"/>
                             <field name="substance_id"/>
                             <field name="function"/>
                         </list>

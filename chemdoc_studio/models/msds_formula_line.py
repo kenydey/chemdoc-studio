@@ -34,6 +34,14 @@ class MsdsFormulaLine(models.Model):
     percent = fields.Float("百分比", digits=(16, 4), required=True)
     function = fields.Char(
         "作用", help="配方中的作用，例如溶剂、树脂、助剂。")
+    hazard_status = fields.Selection(
+        [("hazardous", "危险化学品"), ("non_hazardous", "非危化学品"),
+         ("unknown", "未知")],
+        string="危险化学品判定", readonly=True, copy=False,
+        help="由 MSDS-Generator 同源成分危险判定引擎计算：本地危险化学品信息表、GHS 分类、H 码、cut-off、理化/毒理/生态原始数据及水溶液规则。")
+    hazard_reason = fields.Char(
+        "判定原因", readonly=True, copy=False,
+        help="成分危险化学品判定的依据/原因。")
 
     @api.model
     def _find_substance_by_cas(self, cas):
@@ -118,6 +126,46 @@ class MsdsFormulaLine(models.Model):
     # The product form saves lines through product.template write, which
     # validates + syncs once; direct CRUD validates + syncs per parent.
     # Bulk programmatic creation can pass context chemdoc_skip_formula_check.
+    def _chemdoc_recompute_hazard_status(self, parents):
+        """Recalculate ingredient hazard status for all lines of parents."""
+        from ..services import hazard_classification
+
+        for parent in parents or []:
+            lines = parent.sudo().formula_line_ids
+            if not lines:
+                continue
+            comps = []
+            for line in lines:
+                substance = (line.raw_product_id.substance_id
+                             or line.substance_id)
+                raw = (hazard_classification.parse_ghs_json(substance)
+                       if substance else {})
+                name_zh = (line.substance_name_zh
+                           or (substance.name_zh if substance else "")
+                           or (line.raw_product_id.name
+                               if line.raw_product_id else ""))
+                name_en = (line.substance_name_en
+                           or (substance.name_en if substance else ""))
+                comps.append({
+                    "name_zh": name_zh,
+                    "name_en": name_en,
+                    "cas": line.cas_number or "",
+                    "percent": line.percent,
+                    "ghs": raw,
+                    "hazard_category": (substance.hazard_category
+                                        if substance else ""),
+                })
+            results = hazard_classification.determine_component_statuses(comps)
+            for line, result in zip(lines, results):
+                vals = {}
+                if (line.hazard_status or "") != result["status"]:
+                    vals["hazard_status"] = result["status"]
+                reason = result.get("reason") or ""
+                if (line.hazard_reason or "") != reason:
+                    vals["hazard_reason"] = reason
+                if vals:
+                    line.sudo().with_context(chemdoc_syncing=True).write(vals)
+
     def _after_change(self, parents):
         if self.env.context.get("chemdoc_syncing") or \
                 self.env.context.get("chemdoc_skip_formula_check"):

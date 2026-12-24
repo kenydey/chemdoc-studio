@@ -4,7 +4,8 @@ from odoo import api, fields, models
 from odoo.exceptions import UserError
 
 from ..services import (auto_retrieval, consistency, enrichment,
-                        external_sources, hp_statements, measured_data,
+                        external_sources, hazard_classification,
+                        hp_statements, measured_data,
                         msds_sections,
                         review_reminder,
                         msds_workflow, pubchem)
@@ -201,13 +202,10 @@ class MsdsDocument(models.Model):
                 "cas_number": line.cas_number or "",
                 "concentration": str(line.percent),
             })
-            raw = {}
-            if substance and substance.ghs_json:
-                try:
-                    raw = json.loads(substance.ghs_json)
-                except ValueError:
-                    raw = {}
-            if substance and cas and (not raw or not use_cache):
+            raw = (hazard_classification.parse_ghs_json(substance)
+                   if substance else {})
+            has_ghs = bool(substance and substance.ghs_json)
+            if substance and cas and (not has_ghs or not use_cache):
                 if use_external:
                     try:
                         retrieved, attempts = self._retrieve_component_ghs(
@@ -226,8 +224,11 @@ class MsdsDocument(models.Model):
                         merged = dict(retrieved)
                         merged.update(raw)
                         raw = merged
-            if not raw and substance and substance.hazard_category:
-                raw = {"ghs_cl...tion": [substance.hazard_category]}
+            if (substance and substance.hazard_category
+                    and not raw.get(hazard_classification.GHS_CLASS_KEY)
+                    and not raw.get(hazard_classification.GHS_CLASS_LIST_KEY)):
+                raw[hazard_classification.GHS_CLASS_KEY] = [
+                    substance.hazard_category]
             per_data.append({"raw": raw})
             components.append({
                 "name_zh": name_zh,
@@ -236,6 +237,43 @@ class MsdsDocument(models.Model):
                 "percent": line.percent,
                 "function": line.function or "",
                 "ghs": raw,
+                "hazard_category": (substance.hazard_category
+                                    if substance else ""),
+            })
+        # Ingredient hazard determination: same engine as MSDS-Generator.
+        hazard_results = hazard_classification.determine_component_statuses(
+            components)
+        ingredient_hazards = []
+        for idx, line in enumerate(product_sudo.formula_line_ids):
+            if idx >= len(hazard_results):
+                break
+            comp = components[idx]
+            result = hazard_results[idx]
+            comp["hazard_status"] = result["status"]
+            comp["hazard_reason"] = result.get("reason") or ""
+            raw = comp.get("ghs")
+            if isinstance(raw, dict):
+                if (result.get("classification")
+                        and not raw.get(hazard_classification.GHS_CLASS_KEY)
+                        and not raw.get(hazard_classification.GHS_CLASS_LIST_KEY)):
+                    raw[hazard_classification.GHS_CLASS_KEY] = list(
+                        result["classification"])
+                per_data[idx]["raw"] = raw
+            line_vals = {}
+            if (line.hazard_status or "") != result["status"]:
+                line_vals["hazard_status"] = result["status"]
+            reason = result.get("reason") or ""
+            if (line.hazard_reason or "") != reason:
+                line_vals["hazard_reason"] = reason
+            if line_vals:
+                line.sudo().with_context(chemdoc_syncing=True).write(line_vals)
+            ingredient_hazards.append({
+                "name_zh": comp.get("name_zh"),
+                "name_en": comp.get("name_en"),
+                "cas": comp.get("cas"),
+                "status": result["status"],
+                "reason": reason,
+                "classification": result.get("classification") or [],
             })
         measured = {f: getattr(product_sudo, f, None)
                     for f in measured_data.FIELD_MAP}
@@ -251,6 +289,7 @@ class MsdsDocument(models.Model):
             mixture_properties=measured_data.mixture_properties(measured)
             or None)
         assessment_dict = assessment.to_dict()
+        assessment_dict["ingredient_hazard_status"] = ingredient_hazards
         enriched = auto_retrieval.build_retrieval_preview(
             components, assessment_dict, options=options)
         assessment_dict.update({

@@ -267,6 +267,10 @@ class ProductTemplate(models.Model):
         self._chemdoc_validate_total()
         self._chemdoc_update_fingerprint()
         self._chemdoc_sync_to_bom()
+        if not self.env.context.get("chemdoc_recomputing_hazard"):
+            self.env["msds.formula.line"].sudo().with_context(
+                chemdoc_recomputing_hazard=True
+            )._chemdoc_recompute_hazard_status(self)
 
     def action_sync_formula_to_bom(self):
         self._chemdoc_validate_and_sync()
