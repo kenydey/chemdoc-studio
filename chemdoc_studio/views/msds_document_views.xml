@@ -60,6 +60,8 @@
                             <field name="approved_date" readonly="1"/>
                             <field name="fingerprint" readonly="1"/>
                             <field name="formula_version_id" readonly="1"/>
+                            <field name="legacy_import" readonly="1"/>
+                            <field name="legacy_filename" readonly="1"/>
                         </group>
                     </group>
                     <group string="Auto Retrieval / 自动检索审核">

@@ -286,6 +286,8 @@ class MsdsRetrievalWizard(models.TransientModel):
             % ("是" if self.use_cache else "否",
                "启用" if self.use_external_sources else "禁用"),
             "待确认/数据缺口：%d 项" % len(pending),
+            "OEL 来源差异提示：%d 组"
+            % len(enriched.get("oel_conflict_notes") or []),
         ]
         sec2 = sections[1]["rows"] if len(sections) > 1 else []
         sec2_map = {r[0]: r[1] for r in sec2 if len(r) > 1}
@@ -302,10 +304,14 @@ class MsdsRetrievalWizard(models.TransientModel):
         self.write({
             "preview_summary": "\n".join(lines),
             "preview_classification": class_preview,
-            "preview_oel": self._format_rows(
+            "preview_oel": ((self._format_rows(
                 ["组分", "CAS", "限值", "类型", "备注"],
                 [[r.get("component"), r.get("cas"), r.get("limit"),
-                  r.get("type"), r.get("note")] for r in oel_rows]) or "无有效 OEL 记录",
+                  r.get("type"), r.get("note")] for r in oel_rows])
+                or "无有效 OEL 记录")
+                + ("\n\n【OEL 来源差异提示】\n"
+                   + "\n".join(enriched.get("oel_conflict_notes") or [])
+                   if enriched.get("oel_conflict_notes") else "")),
             "preview_exposure": self._format_rows(
                 ["组分", "CAS", "类型", "终点", "数值", "来源"],
                 [[r.get("component"), r.get("cas"), r.get("kind"),

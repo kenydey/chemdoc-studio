@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_delivery_manifest" model="ir.actions.report">
+        <field name="name">ChemDoc Delivery Manifest</field>
+        <field name="model">delivery.package.wizard</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">chemdoc_studio.report_delivery_manifest</field>
+        <field name="paperformat_id" ref="paperformat_msds_a4"/>
+    </record>
+    <template id="report_delivery_manifest">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="web.external_layout">
+                    <div class="page" style="font-family: 'Noto Sans CJK SC', sans-serif; font-size: 11px;">
+                        <h2 style="text-align:center;">ChemDoc 交付包清单 / Delivery Manifest</h2>
+                        <p>生成时间：<span t-out="doc.create_date"/></p>
+                        <table class="table table-sm table-bordered">
+                            <thead><tr>
+                                <th>序号</th><th>产品</th><th>类型</th><th>版本</th>
+                                <th>日期</th><th>文件</th><th>状态</th>
+                            </tr></thead>
+                            <tbody>
+                                <t t-set="rows" t-value="doc.get_manifest_rows()"/>
+                                <tr t-foreach="rows" t-as="row">
+                                    <td t-out="row.get('seq')"/>
+                                    <td t-out="row.get('product')"/>
+                                    <td t-out="row.get('type')"/>
+                                    <td t-out="row.get('version')"/>
+                                    <td t-out="row.get('date')"/>
+                                    <td t-out="row.get('filename')"/>
+                                    <td t-out="row.get('status')"/>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-if="doc.missing_text" style="color:#b00;">
+                            缺失文档（未包含在交付包中）：<br/>
+                            <span t-out="doc.missing_text" style="white-space: pre-wrap;"/>
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

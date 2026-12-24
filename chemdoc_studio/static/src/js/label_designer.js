@@ -77,6 +77,7 @@ export class LabelDesigner extends Component {
       isDraft: true,
       msdsState: "",
       showGrid: true,
+      guides: { v: null, h: null },
       error: "",
     });
     this._drag = null;
@@ -193,6 +194,89 @@ export class LabelDesigner extends Component {
     await this.loadData({ msds_id: this.state.msdsId || false });
   }
 
+  get pictogramCodeOptions() {
+    return [
+      { value: "", label: "动态（显示全部象形图）" },
+      { value: "GHS01", label: "GHS01 爆炸物" },
+      { value: "GHS02", label: "GHS02 易燃" },
+      { value: "GHS03", label: "GHS03 氧化" },
+      { value: "GHS04", label: "GHS04 加压气体" },
+      { value: "GHS05", label: "GHS05 腐蚀" },
+      { value: "GHS06", label: "GHS06 急性毒性" },
+      { value: "GHS07", label: "GHS07 感叹号" },
+      { value: "GHS08", label: "GHS08 健康危害" },
+      { value: "GHS09", label: "GHS09 环境" },
+    ];
+  }
+
+  async openAutoLayout() {
+    try {
+      const res = await this.orm.call(
+        "ghs.label.template", "auto_layout_designer", [], {
+          scene_json: this.scenePayload(),
+          template_id: this.state.templateId,
+          product_id: this.state.productId || false,
+          msds_id: this.state.msdsId || false,
+          manual_json: JSON.stringify(this.state.manual || {}),
+        }
+      );
+      this.state.scene = res.scene;
+      this.state.selectedId = null;
+      this.notification.add("已按 GB 15258 顺序智能排版，可继续微调", { type: "success" });
+    } catch (err) {
+      this.notification.add(String(err.message || err), { type: "danger" });
+    }
+  }
+
+  onPictogramCodeChange(ev) {
+    const item = this.selected;
+    if (!item) {
+      return;
+    }
+    item.pictogram_code = ev.target.value || "";
+  }
+
+  splitPictograms() {
+    const item = this.selected;
+    if (!item || item.type !== "pictogram" || item.pictogram_code) {
+      return;
+    }
+    const codes = (this.state.roles.pictograms || []).slice();
+    if (!codes.length) {
+      this.notification.add("当前产品没有象形图数据，无法拆分", { type: "warning" });
+      return;
+    }
+    const gap = item.gap_mm || 1.5;
+    const avail = Math.max(4, (item.width_mm || 20) - gap * codes.length);
+    const size = Math.min(item.height_mm || 20, avail / codes.length);
+    const baseX = item.x_mm || 0;
+    const baseY = item.y_mm || 0;
+    const z = item.z || 10;
+    const newItems = codes.map((code, idx) => ({
+      id: this.nextId(),
+      type: "pictogram",
+      role: "pictograms",
+      pictogram_code: code,
+      x_mm: Math.round((baseX + idx * (size + gap)) * 2) / 2,
+      y_mm: baseY,
+      width_mm: Math.round(size * 2) / 2,
+      height_mm: Math.round(size * 2) / 2,
+      gap_mm: gap,
+      visible: true,
+      z: z,
+    }));
+    this.state.scene.items = this.state.scene.items.filter(
+      (it) => it.id !== item.id);
+    for (const it of newItems) {
+      this.state.scene.items.push(it);
+    }
+    this.state.selectedId = newItems[0].id;
+    this.notification.add(
+      "已拆分为 " + codes.length + " 个独立象形图，可单独移动和调整",
+      { type: "success" }
+    );
+  }
+
   // -- item display helpers --------------------------------------------
   itemText(item) {
     const role = item.role || "";
@@ -213,6 +297,9 @@ export class LabelDesigner extends Component {
   }
 
   pictogramCodes(item) {
+    if (item.pictogram_code) {
+      return [item.pictogram_code];
+    }
     return this.state.roles.pictograms || [];
   }
 
@@ -258,6 +345,9 @@ export class LabelDesigner extends Component {
   }
 
   pictogramSize(item) {
+    if (item.pictogram_code) {
+      return Math.min(item.width_mm || 20, item.height_mm || 20);
+    }
     const codes = this.pictogramCodes(item);
     const n = Math.max(1, codes.length);
     const gap = item.gap_mm || 1.5;
@@ -291,6 +381,11 @@ export class LabelDesigner extends Component {
     this.state.selectedId = item ? item.id : null;
   }
 
+  clearGuides() {
+    this.state.guides.v = null;
+    this.state.guides.h = null;
+  }
+
   onCanvasClick(ev) {
     if (ev.target === ev.currentTarget) {
       this.selectItem(null);
@@ -313,6 +408,7 @@ export class LabelDesigner extends Component {
       origX: item.x_mm || 0, origY: item.y_mm || 0,
       scale: (this.state.scene.canvas.width_mm || 100) / canvasRect.width,
     };
+    this.clearGuides();
     document.addEventListener("mousemove", this._onMouseMove);
     document.addEventListener("mouseup", this._onMouseUp);
   }
@@ -342,23 +438,72 @@ export class LabelDesigner extends Component {
     const dx = (ev.clientX - drag.startX) * drag.scale;
     const dy = (ev.clientY - drag.startY) * drag.scale;
     const canvas = this.state.scene.canvas;
+    const cw = canvas.width_mm || 100;
+    const ch = canvas.height_mm || 150;
     if (drag.mode === "move") {
-      item.x_mm = Math.round(Math.max(0, Math.min(
-        (canvas.width_mm || 100) - 1, drag.origX + dx)) * 2) / 2;
-      item.y_mm = Math.round(Math.max(0, Math.min(
-        (canvas.height_mm || 150) - 1, drag.origY + dy)) * 2) / 2;
+      const iw = item.width_mm || 10;
+      const ih = item.height_mm || 10;
+      let nx = Math.max(0, Math.min(cw - 1, drag.origX + dx));
+      let ny = Math.max(0, Math.min(ch - 1, drag.origY + dy));
+      // alignment guides / snapping
+      const threshold = 1.2;
+      let bestV = null;
+      let bestVd = threshold;
+      let bestH = null;
+      let bestHd = threshold;
+      const vTargets = [4, cw / 2, cw - 4];
+      const hTargets = [4, ch / 2, ch - 4];
+      for (const other of this.state.scene.items || []) {
+        if (other.id === item.id || other.visible === false) {
+          continue;
+        }
+        if (other.type === "border") {
+          continue;
+        }
+        const ox = other.x_mm || 0;
+        const oy = other.y_mm || 0;
+        const ow = other.width_mm || 0;
+        const oh = other.height_mm || 0;
+        vTargets.push(ox, ox + ow / 2, ox + ow);
+        hTargets.push(oy, oy + oh / 2, oy + oh);
+      }
+      const vEdges = [0, iw / 2, iw];
+      const hEdges = [0, ih / 2, ih];
+      for (const target of vTargets) {
+        for (const edge of vEdges) {
+          const delta = target - (nx + edge);
+          if (Math.abs(delta) <= bestVd) {
+            bestVd = Math.abs(delta);
+            bestV = target;
+            nx += delta;
+          }
+        }
+      }
+      for (const target of hTargets) {
+        for (const edge of hEdges) {
+          const delta = target - (ny + edge);
+          if (Math.abs(delta) <= bestHd) {
+            bestHd = Math.abs(delta);
+            bestH = target;
+            ny += delta;
+          }
+        }
+      }
+      item.x_mm = Math.round(Math.max(0, Math.min(cw - 1, nx)) * 2) / 2;
+      item.y_mm = Math.round(Math.max(0, Math.min(ch - 1, ny)) * 2) / 2;
+      this.state.guides.v = bestV === null ? null : Math.round(bestV * 2) / 2;
+      this.state.guides.h = bestH === null ? null : Math.round(bestH * 2) / 2;
     } else {
       item.width_mm = Math.round(Math.max(2, Math.min(
-        (canvas.width_mm || 100) - (item.x_mm || 0),
-        drag.origW + dx)) * 2) / 2;
+        cw - (item.x_mm || 0), drag.origW + dx)) * 2) / 2;
       item.height_mm = Math.round(Math.max(2, Math.min(
-        (canvas.height_mm || 150) - (item.y_mm || 0),
-        drag.origH + dy)) * 2) / 2;
+        ch - (item.y_mm || 0), drag.origH + dy)) * 2) / 2;
     }
   }
 
   onWindowMouseUp() {
     this._drag = null;
+    this.clearGuides();
     document.removeEventListener("mousemove", this._onMouseMove);
     document.removeEventListener("mouseup", this._onMouseUp);
   }

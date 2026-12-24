@@ -49,10 +49,14 @@ def validate_tds(content, spec_lines):
 
 
 def tds_fingerprint(content, spec_lines, lang):
-    payload = json.dumps(
-        {"content": {k: (content or {}).get(k) or "" for k in
-                     ("description", "application", "usage", "storage",
-                      "packaging", "shelf_life")},
-         "spec": spec_lines or [], "lang": lang or ""},
-        ensure_ascii=False, sort_keys=True, default=str)
+    payload_data = {
+        "content": {k: (content or {}).get(k) or "" for k in
+                    ("description", "application", "usage", "storage",
+                     "packaging", "shelf_life")},
+        "spec": spec_lines or [], "lang": lang or "",
+    }
+    if (content or {}).get("sections"):
+        payload_data["sections"] = content.get("sections")
+    payload = json.dumps(payload_data, ensure_ascii=False, sort_keys=True,
+                         default=str)
     return hashlib.sha256(payload.encode("utf-8")).hexdigest()

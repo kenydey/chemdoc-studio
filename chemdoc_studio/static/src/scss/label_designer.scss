@@ -34,3 +34,9 @@
         transform: rotate(-28deg); z-index: 9999; pointer-events: none;
     }
 }
+
+.o_chemdoc_label_designer {
+    .o_label_guide { position: absolute; z-index: 450; pointer-events: none; }
+    .o_label_guide_v { top: 0; bottom: 0; border-left: 0.3mm dashed #e11d48; }
+    .o_label_guide_h { left: 0; right: 0; border-top: 0.3mm dashed #e11d48; }
+}

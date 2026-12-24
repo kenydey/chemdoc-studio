@@ -22,6 +22,7 @@ MODEL_RULES = {
             ("chemdoc.formula.version", "crud", False),
             ("chemdoc.formula.version.line", "crud", False),
             ("chemdoc.formula.version.wizard", "crud", False),
+            ("chemdoc.formula.import.wizard", "crud", False),
             ("chemical.substance", "r", False),
         ],
         "read": [
@@ -44,6 +45,7 @@ MODEL_RULES = {
     "msds": {
         "edit": [
             ("msds.document", "crud", False),
+            ("msds.legacy.import.wizard", "crud", False),
             ("msds.review.center.wizard", "crud", False),
             ("msds.review.check.line", "crud", False),
             ("msds.review.diff.line", "crud", False),
@@ -81,10 +83,13 @@ MODEL_RULES = {
     "tds": {
         "edit": [
             ("tds.document", "crud", False),
+            ("tds.section", "crud", False),
             ("tds.spec.line", "crud", False),
+            ("tds.import.wizard", "crud", False),
         ],
         "read": [
             ("tds.document", "r", "[('state', '=', 'published')]"),
+            ("tds.section", "r", "[('document_id.state', '=', 'published')]"),
             ("tds.spec.line", "r", "[('document_id.state', '=', 'published')]"),
         ],
     },
@@ -94,6 +99,7 @@ MODEL_RULES = {
             ("ghs.label.record", "crud", False),
             ("ghs.label.print.wizard", "crud", False),
             ("ghs.label.batch.wizard", "crud", False),
+            ("ghs.label.batch.line", "crud", False),
             ("ghs.label.print.log", "cr", False),
         ],
         "read": [
@@ -101,6 +107,7 @@ MODEL_RULES = {
             ("ghs.label.record", "r", False),
             ("ghs.label.print.wizard", "crud", False),
             ("ghs.label.batch.wizard", "crud", False),
+            ("ghs.label.batch.line", "crud", False),
             ("ghs.label.print.log", "cr", "[('create_uid', '=', user.id)]"),
         ],
     },
@@ -143,7 +150,10 @@ MENU_RULES = [
     ("chemdoc_studio.menu_chemdoc_products",
      ["formula", "bom", "msds", "raw_material", "coa", "tds", "ghs_label", "delivery"], "any"),
     ("chemdoc_studio.menu_formula_version", ["formula"], "any"),
+    ("chemdoc_studio.menu_formula_import", ["formula"], "edit"),
     ("chemdoc_studio.menu_msds_review_center", ["msds"], "any"),
+    ("chemdoc_studio.menu_msds_legacy_import", ["msds"], "edit"),
+    ("chemdoc_studio.menu_tds_import", ["tds"], "edit"),
     ("chemdoc_studio.menu_chemdoc_raw_docs", ["supplier_sds"], "any"),
     ("chemdoc_studio.menu_chemdoc_base_data", ["formula", "raw_material"], "any"),
     ("chemdoc_studio.menu_chemical_substance", ["formula", "raw_material"], "any"),

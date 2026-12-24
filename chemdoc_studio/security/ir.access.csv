@@ -30,3 +30,8 @@ access_chemdoc_formula_version_wizard_admin,chemdoc.formula.version.wizard admin
 access_msds_review_center_wizard_admin,msds.review.center.wizard admin,msds.review.center.wizard,chemdoc_studio.group_msds_admin,crud,
 access_msds_review_check_line_admin,msds.review.check.line admin,msds.review.check.line,chemdoc_studio.group_msds_admin,crud,
 access_msds_review_diff_line_admin,msds.review.diff.line admin,msds.review.diff.line,chemdoc_studio.group_msds_admin,crud,
+access_tds_section_admin,tds.section admin,tds.section,chemdoc_studio.group_msds_admin,crud,
+access_tds_import_wizard_admin,tds.import.wizard admin,tds.import.wizard,chemdoc_studio.group_msds_admin,crud,
+access_msds_legacy_import_wizard_admin,msds.legacy.import.wizard admin,msds.legacy.import.wizard,chemdoc_studio.group_msds_admin,crud,
+access_chemdoc_formula_import_wizard_admin,chemdoc.formula.import.wizard admin,chemdoc.formula.import.wizard,chemdoc_studio.group_msds_admin,crud,
+access_ghs_label_batch_line_admin,ghs.label.batch.line admin,ghs.label.batch.line,chemdoc_studio.group_msds_admin,crud,

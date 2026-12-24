@@ -26,6 +26,7 @@ def build_retrieval_preview(components, assessment, options=None):
         "oel_row_count": len(oel_rows),
         "exposure_row_count": len(exposure_rows),
         "pending_count": len(enriched.get("pending_items") or []),
+        "oel_conflict_count": len(enriched.get("oel_conflict_notes") or []),
         "has_transport": bool(enriched.get("transport")),
     }
     result = dict(enriched)

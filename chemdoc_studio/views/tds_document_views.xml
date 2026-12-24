@@ -23,6 +23,8 @@
                     <button name="action_publish" type="object" string="Publish" class="btn-primary"
                             invisible="state != 'review'" groups="chemdoc_studio.group_chemdoc_tds_editor"/>
                     <button name="action_print_tds" type="object" string="Print / PDF" groups="chemdoc_studio.group_chemdoc_tds_downloader"/>
+                    <button name="action_open_import_tds" type="object" string="导入 TDS 文件"
+                            groups="chemdoc_studio.group_chemdoc_tds_editor"/>
                     <field name="state" widget="statusbar"
                            statusbar_visible="draft,review,published,superseded"/>
                 </header>
@@ -34,9 +36,25 @@
                         <field name="shelf_life"/><field name="approved_by" readonly="1"/>
                         <field name="approved_date" readonly="1"/>
                         <field name="fingerprint" readonly="1"/>
+                        <field name="legacy_import" readonly="1"/>
+                        <field name="legacy_filename" readonly="1"/>
                     </group></group>
                     <notebook>
-                        <page string="Content">
+                        <page string="完整 9 章节" name="sections">
+                            <field name="section_ids">
+                                <list editable="bottom">
+                                    <field name="sequence" widget="handle"/>
+                                    <field name="section_key" optional="hide"/>
+                                    <field name="title"/>
+                                    <field name="content"/>
+                                    <field name="table_json" optional="hide"/>
+                                </list>
+                            </field>
+                            <div class="text-muted small">
+                                9 个标准章节：产品简介、产品应用、所需化学品、使用指导、槽液控制、设备材料、储存、劳动防护及环境保护、废水处理。table_json 用于导入表格（可选）。
+                            </div>
+                        </page>
+                        <page string="快速字段（兼容旧版）">
                             <group><field name="description"/><field name="application"/>
                             <field name="usage"/><field name="storage"/><field name="packaging"/></group>
                         </page>

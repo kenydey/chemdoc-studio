@@ -402,6 +402,13 @@ def build_sections(product, components, assessment, lang="zh_CN"):
         ("皮肤和身体防护", "穿防毒物渗透工作服。"),
         ("特殊条件下的特殊防护措施", "高浓度或密闭空间作业须使用自给式呼吸器。"),
     )
+    conflict_notes = (assessment or {}).get("oel_conflict_notes") or []
+    if conflict_notes:
+        section8_rows.append([
+            "OEL 来源差异提示",
+            "\n".join(str(x) for x in conflict_notes)
+            + "\n（不同标准/来源限值存在差异，请结合适用法规核对后使用）",
+        ])
     sections.append(section8_rows)
 
     # section 9: product physical properties (measured values override when present)

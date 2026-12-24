@@ -46,6 +46,9 @@
                                 groups="chemdoc_studio.group_chemdoc_formula_editor"/>
                         <button name="action_open_formula_versions" type="object"
                                 string="配方版本历史" class="btn-link"/>
+                        <button name="action_open_formula_import" type="object"
+                                string="导入 Excel/CSV" class="btn-secondary"
+                                groups="chemdoc_studio.group_chemdoc_formula_editor"/>
                         <span class="ms-2 text-muted">已保存版本：</span>
                         <field name="formula_version_count" readonly="1" nolabel="1" class="oe_inline"/>
                     </div>

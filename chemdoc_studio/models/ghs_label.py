@@ -335,6 +335,40 @@ class GhsLabelTemplate(models.Model):
         }
 
     @api.model
+    def auto_layout_designer(self, scene_json, template_id=None,
+                             product_id=None, msds_id=None, manual_json=None):
+        if access.user_access_level(self.env, "ghs_label") == access.ACCESS_NONE:
+            raise UserError("当前账号没有 GHS 标签权限。")
+        try:
+            scene = json.loads(scene_json) if isinstance(scene_json, str) \
+                else scene_json
+        except ValueError:
+            raise UserError("标签场景 JSON 格式错误。")
+        template = (self.sudo().browse(int(template_id)) if template_id
+                    else self.sudo().search([], order="is_default desc, id",
+                                            limit=1))
+        if template and template.exists():
+            width, height = template._scene_size()
+        else:
+            canvas = scene.get("canvas") or {}
+            width = canvas.get("width_mm") or 100
+            height = canvas.get("height_mm") or 150
+        scene = scene_service.normalize_scene(scene, width, height)
+        roles = {}
+        try:
+            data = self.get_designer_data(
+                product_id=product_id, template_id=template.id if template else None,
+                msds_id=msds_id, manual_json=manual_json)
+            roles = data.get("roles") or {}
+        except Exception:
+            roles = {}
+        laid = scene_service.auto_layout(scene, roles)
+        errors = scene_service.validate_scene(laid)
+        if errors:
+            raise UserError("智能排版结果校验失败：" + "；".join(errors))
+        return {"scene": laid}
+
+    @api.model
     def save_designer_template(self, template_id, scene_json,
                                width_mm=None, height_mm=None,
                                name=None, is_default=None):

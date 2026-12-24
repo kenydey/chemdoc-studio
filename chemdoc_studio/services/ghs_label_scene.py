@@ -232,8 +232,204 @@ def resolve_items(scene: Dict[str, Any],
                     text = "【%s】%s" % (label, text)
             it["display_text"] = text
         elif typ == "pictogram":
-            it["pictograms"] = list(roles.get("pictograms") or [])
+            if it.get("pictogram_code"):
+                it["pictograms"] = [it["pictogram_code"]]
+            else:
+                it["pictograms"] = list(roles.get("pictograms") or [])
         elif typ == "qr":
             it["qr_text"] = it.get("qr_text") or roles.get("qr_content") or ""
         out.append(it)
+    return out
+
+
+# ---------------------------------------------------------------------------
+# Smart GB 15258 style auto layout (editor helper)
+# ---------------------------------------------------------------------------
+PICTOGRAM_CODES = ("GHS01", "GHS02", "GHS03", "GHS04", "GHS05",
+                   "GHS06", "GHS07", "GHS08", "GHS09")
+LAYOUT_ORDER = ("product_name", "signal_word", "pictogram", "transport_info",
+                "h_statement", "p_statement", "ingredient_info",
+                "supplier_info")
+
+
+def _estimate_text_height(item, width_mm, font_pt, roles):
+    text = str((roles or {}).get(item.get("role") or "") or "")
+    if not text:
+        text = str(item.get("custom_content") or item.get("text") or "")
+    if not text:
+        return max(5.0, font_pt * 0.55 + 2.0)
+    char_mm = max(0.9, font_pt * 0.36)
+    chars_per_line = max(4, int(width_mm / char_mm))
+    lines = 0
+    for segment in text.splitlines() or [""]:
+        lines += max(1, -(-len(segment) // chars_per_line))
+    line_h = font_pt * 0.3528 * 1.32
+    return min(115.0, max(4.5, lines * line_h + 1.5))
+
+
+def auto_layout(scene: Dict[str, Any], roles: Optional[Dict[str, Any]] = None) -> Dict[str, Any]:
+    """Reposition standard scene items inside the border with a clean flow."""
+    out = copy.deepcopy(scene or {})
+    canvas = out.get("canvas") or {}
+    width = float(canvas.get("width_mm") or 100.0)
+    height = float(canvas.get("height_mm") or 150.0)
+    roles = roles or {}
+    items = out.get("items") or []
+    compact = width < 90 or height < 70
+    pad = 3.0 if compact else 4.0
+    content_w = max(10.0, width - 2 * pad)
+
+    # border full page
+    for it in items:
+        if it.get("type") == "border":
+            it.update({"x_mm": 0, "y_mm": 0, "width_mm": width,
+                       "height_mm": height, "z": 0})
+    by_role = {}
+    pictos = []
+    logo = None
+    qr = None
+    manual = []
+    for it in items:
+        typ = it.get("type")
+        role = it.get("role") or ""
+        if typ == "pictogram":
+            pictos.append(it)
+        elif typ == "logo":
+            logo = it
+        elif typ == "qr":
+            qr = it
+        elif typ == "text" and role in ("net_weight", "gross_weight",
+                                         "production_date", "production_batch",
+                                         "shelf_life", "net_content"):
+            manual.append(it)
+        elif typ == "text" and role:
+            by_role.setdefault(role, it)
+
+    # fixed footer reservation
+    manual_h = 5.0 if compact else 6.0
+    manual_gap = 0.5
+    footer_h = len(manual) * (manual_h + manual_gap)
+    qr_size = 16.0 if not compact else 12.0
+    reserved_bottom = max(footer_h, qr_size if qr else 0) + pad + 1.0
+    available = max(20.0, height - 2 * pad - reserved_bottom - 2.0)
+
+    y = pad
+    # product name + logo
+    pname = by_role.get("product_name")
+    logo_w = 22.0 if (logo and not compact) else (18.0 if logo else 0.0)
+    if logo:
+        lh = 12.0 if not compact else 9.0
+        logo.update({"x_mm": width - pad - logo_w, "y_mm": y,
+                     "width_mm": logo_w, "height_mm": lh})
+    if pname:
+        pfs = float(pname.get("font_size_pt") or (13 if not compact else 10))
+        pfs = min(pfs, 15.0)
+        ph = max(8.0, pfs * 0.5 + 3.5)
+        pname.update({"x_mm": pad, "y_mm": y,
+                      "width_mm": max(20.0, content_w - (logo_w + 2 if logo else 0)),
+                      "height_mm": ph, "font_size_pt": pfs})
+        y += ph + 1.0
+
+    signal = by_role.get("signal_word")
+    if signal:
+        sfs = 16.0 if not compact else 11.0
+        sh = max(7.0, sfs * 0.45 + 3.0)
+        signal.update({"x_mm": pad, "y_mm": y, "width_mm": content_w,
+                       "height_mm": sh, "font_size_pt": sfs, "bold": True})
+        y += sh + 1.0
+
+    # pictograms: lay out all pictogram items in rows
+    if pictos:
+        pic_h = 20.0 if not compact else 15.0
+        cursor_x = pad
+        row_y = y
+        row_used = 0.0
+        for pitem in pictos:
+            gap = float(pitem.get("gap_mm") or 1.5)
+            if pitem.get("pictogram_code"):
+                w_item = min(pic_h, max(8.0, float(pitem.get("width_mm") or pic_h)))
+                w_item = min(w_item, pic_h)
+            else:
+                w_item = content_w
+            if cursor_x + w_item > width - pad + 0.01 and row_used > 0:
+                row_y += pic_h + 1.0
+                cursor_x = pad
+                row_used = 0.0
+            pitem.update({"x_mm": cursor_x, "y_mm": row_y,
+                          "width_mm": w_item, "height_mm": pic_h})
+            cursor_x += w_item + gap
+            row_used = max(row_used, pic_h)
+        y = row_y + row_used + 1.0
+
+    transport = by_role.get("transport_info")
+    if transport:
+        th = 16.0 if not compact else 12.0
+        transport.update({"x_mm": pad, "y_mm": y, "width_mm": content_w,
+                          "height_mm": th})
+        y += th + 1.0
+
+    # Fit H / P / ingredient / supplier into remaining space.
+    hl = by_role.get("h_statement")
+    pl = by_role.get("p_statement")
+    ing = by_role.get("ingredient_info")
+    sup = by_role.get("supplier_info")
+    manual_block = len(manual) > 0
+    bottom_limit = height - pad - (reserved_bottom - pad)
+    # keep a little space for supplier when it exists
+    text_items = [x for x in (hl, pl, ing, sup) if x]
+    if text_items:
+        def heights(scale):
+            hs = []
+            for it in text_items:
+                role = it.get("role")
+                base = float(it.get("font_size_pt") or 8.5)
+                fs = max(5.0, round(base * scale * 2) / 2)
+                w = content_w
+                if role == "supplier_info" and qr:
+                    w = max(12.0, content_w - qr_size - 2)
+                h = _estimate_text_height(it, w, fs, roles)
+                hs.append((it, fs, w, h))
+            return hs
+        scale = 1.0
+        for _ in range(8):
+            laid = heights(scale)
+            need = sum(h for _, _, _, h in laid) + 0.8 * max(0, len(laid) - 1)
+            if y + need <= bottom_limit:
+                break
+            scale *= 0.88
+        cur_y = y
+        for it, fs, w, h in laid:
+            max_h = max(5.0, bottom_limit - cur_y)
+            h = min(h, max_h)
+            it.update({"x_mm": pad, "y_mm": cur_y, "width_mm": w,
+                       "height_mm": h, "font_size_pt": fs})
+            cur_y += h + 0.8
+        y = cur_y
+
+    # QR bottom-right
+    if qr:
+        qy = height - pad - qr_size
+        qr.update({"x_mm": width - pad - qr_size, "y_mm": qy,
+                   "width_mm": qr_size, "height_mm": qr_size, "z": 10})
+    # Manual fields at bottom-left, stacked upward from page bottom or after y
+    if manual:
+        start_y = max(y + 1.0, height - pad - footer_h)
+        cur = start_y
+        mw = max(20.0, content_w - (qr_size + 3 if qr else 0))
+        for it in manual:
+            it.update({"x_mm": pad, "y_mm": min(cur, height - pad - manual_h),
+                       "width_mm": mw, "height_mm": manual_h,
+                       "font_size_pt": 7.0 if compact else 7.5})
+            cur += manual_h + manual_gap
+    # clamp all items inside page
+    for it in items:
+        try:
+            it["x_mm"] = max(0.0, min(width - 0.5, float(it.get("x_mm") or 0)))
+            it["y_mm"] = max(0.0, min(height - 0.5, float(it.get("y_mm") or 0)))
+            w = float(it.get("width_mm") or 10)
+            h = float(it.get("height_mm") or 10)
+            it["width_mm"] = max(1.0, min(w, width - it["x_mm"]))
+            it["height_mm"] = max(1.0, min(h, height - it["y_mm"]))
+        except (TypeError, ValueError):
+            continue
     return out

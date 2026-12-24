@@ -22,9 +22,37 @@
                                 <td>v<span t-out="doc.version"/>
                                     <t t-if="doc.state != 'published'">（未发布 Draft）</t></td></tr>
                         </table>
-                        <h4>产品说明 Description</h4><p t-out="doc.description or ''"/>
-                        <h4>应用 Application</h4><p t-out="doc.application or ''"/>
-                        <h4>使用方法 Usage</h4><p t-out="doc.usage or ''"/>
+                        <t t-if="doc.section_ids">
+                            <t t-foreach="doc.section_ids" t-as="sec">
+                                <h4 t-out="sec.title"/>
+                                <p t-if="sec.content" t-out="sec.content"
+                                   style="white-space: pre-wrap;"/>
+                                <t t-set="sec_tbl" t-value="sec.get_table()"/>
+                                <table t-if="sec_tbl.get('columns')"
+                                       class="table table-sm table-bordered">
+                                    <thead><tr>
+                                        <t t-foreach="sec_tbl.get('columns') or []" t-as="col">
+                                            <th t-out="col"/>
+                                        </t>
+                                    </tr></thead>
+                                    <tbody>
+                                        <t t-foreach="sec_tbl.get('rows') or []" t-as="row">
+                                            <tr>
+                                                <td t-out="row.get('label') or ''"/>
+                                                <t t-foreach="row.get('values') or []" t-as="val">
+                                                    <td t-out="val"/>
+                                                </t>
+                                            </tr>
+                                        </t>
+                                    </tbody>
+                                </table>
+                            </t>
+                        </t>
+                        <t t-else="">
+                            <h4>产品说明 Description</h4><p t-out="doc.description or ''"/>
+                            <h4>应用 Application</h4><p t-out="doc.application or ''"/>
+                            <h4>使用方法 Usage</h4><p t-out="doc.usage or ''"/>
+                        </t>
                         <h4>技术指标 Specifications</h4>
                         <table class="table table-sm table-bordered">
                             <thead><tr><th>项目 Item</th><th>指标 Specification</th>
@@ -36,9 +64,11 @@
                                 <td><span t-out="line.method or ''"/></td>
                             </tr></t></tbody>
                         </table>
-                        <h4>储存 Storage</h4><p t-out="doc.storage or ''"/>
-                        <h4>包装 Packaging</h4><p t-out="doc.packaging or ''"/>
-                        <p>保质期 Shelf life: <span t-out="doc.shelf_life or ''"/></p>
+                        <t t-if="not doc.section_ids">
+                            <h4>储存 Storage</h4><p t-out="doc.storage or ''"/>
+                            <h4>包装 Packaging</h4><p t-out="doc.packaging or ''"/>
+                            <p>保质期 Shelf life: <span t-out="doc.shelf_life or ''"/></p>
+                        </t>
                         <p style="color:#888; font-size:10px;">Fingerprint:
                             <span t-out="doc.fingerprint or ''"/></p>
                     </div>

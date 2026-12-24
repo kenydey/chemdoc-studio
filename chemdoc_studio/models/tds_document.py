@@ -1,3 +1,5 @@
+import json
+
 from odoo import api, fields, models
 from odoo.exceptions import UserError
 
@@ -7,6 +9,30 @@ from ..services import tds as tds_logic
 
 CONTENT_FIELDS = ("description", "application", "usage", "storage",
                   "packaging", "shelf_life")
+
+
+class TdsSection(models.Model):
+    _name = "tds.section"
+    _description = "TDS Section (9-part full structure)"
+    _order = "document_id, sequence, id"
+
+    document_id = fields.Many2one(
+        "tds.document", required=True, ondelete="cascade", index=True)
+    sequence = fields.Integer(default=10)
+    section_key = fields.Char("Section Key")
+    title = fields.Char("章节标题", required=True)
+    content = fields.Text("正文内容")
+    table_json = fields.Text("表格 JSON")
+
+    def get_table(self):
+        self.ensure_one()
+        if not self.table_json:
+            return {}
+        try:
+            data = json.loads(self.table_json)
+        except ValueError:
+            return {}
+        return data if isinstance(data, dict) else {}
 
 
 class TdsSpecLine(models.Model):
@@ -50,6 +76,10 @@ class TdsDocument(models.Model):
     shelf_life = fields.Char("Shelf Life")
     spec_line_ids = fields.One2many("tds.spec.line", "document_id",
                                     "Specifications")
+    section_ids = fields.One2many("tds.section", "document_id",
+                                  "Complete TDS Sections")
+    legacy_import = fields.Boolean("历史文件导入", default=False, readonly=True)
+    legacy_filename = fields.Char("历史文件名", readonly=True)
     fingerprint = fields.Char("Sign-off Fingerprint", readonly=True,
                               copy=False)
     approved_by = fields.Many2one("res.users", readonly=True)
@@ -80,11 +110,58 @@ class TdsDocument(models.Model):
                 existing.mapped("version")),
             "state": "draft", "lang": lang,
             "spec_line_ids": [(0, 0, s) for s in specs],
+            "section_ids": [(0, 0, v) for v in self._default_sections_vals()],
         })
+
+    @api.model
+    def _default_sections_vals(self, doc=None):
+        titles = [
+            "产品简介", "产品应用", "所需化学品", "使用指导", "槽液控制",
+            "设备材料", "储存", "劳动防护及环境保护", "废水处理",
+        ]
+        legacy_map = {}
+        if doc:
+            legacy_map = {
+                1: doc.description or "",
+                2: doc.application or "",
+                4: doc.usage or "",
+                7: "\n".join(x for x in (doc.storage or "", doc.packaging or "",
+                                          ("保质期：%s" % doc.shelf_life)
+                                          if doc.shelf_life else "") if x),
+            }
+        out = []
+        for idx, title in enumerate(titles, start=1):
+            out.append({
+                "sequence": idx * 10,
+                "section_key": "section%d" % idx,
+                "title": title,
+                "content": legacy_map.get(idx, ""),
+                "table_json": "",
+            })
+        return out
+
+    def _ensure_sections(self):
+        for doc in self:
+            if not doc.section_ids:
+                vals = self._default_sections_vals(doc)
+                doc.with_context(chemdoc_workflow=True).write({
+                    "section_ids": [(0, 0, v) for v in vals]})
+        return True
+
+    def _section_payload(self):
+        self.ensure_one()
+        return [{
+            "section_key": s.section_key or "",
+            "title": s.title or "",
+            "content": s.content or "",
+            "table_json": s.table_json or "",
+        } for s in self.section_ids]
 
     def _content(self):
         self.ensure_one()
-        return {f: getattr(self, f) or "" for f in CONTENT_FIELDS}
+        data = {f: getattr(self, f) or "" for f in CONTENT_FIELDS}
+        data["sections"] = self._section_payload()
+        return data
 
     def _specs(self):
         self.ensure_one()
@@ -131,6 +208,18 @@ class TdsDocument(models.Model):
 
     def action_publish(self):
         return self._transition("publish")
+
+    def action_open_import_tds(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "导入历史 TDS 文件",
+            "res_model": "tds.import.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_product_id": self.product_tmpl_id.id,
+                        "default_lang": self.lang},
+        }
 
     def action_print_tds(self):
         self.ensure_one()

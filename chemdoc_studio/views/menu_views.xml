@@ -14,9 +14,15 @@
     <menuitem id="menu_formula_version" name="配方版本"
               parent="menu_chemdoc_products" action="action_chemdoc_formula_version"
               sequence="22"/>
+    <menuitem id="menu_formula_import" name="导入配方 Excel/CSV"
+              parent="menu_chemdoc_products" action="action_chemdoc_formula_import_wizard"
+              sequence="23"/>
     <menuitem id="menu_tds_document" name="TDS Documents"
               parent="menu_chemdoc_products" action="action_tds_document"
               sequence="30"/>
+    <menuitem id="menu_tds_import" name="导入历史 TDS"
+              parent="menu_chemdoc_products" action="action_tds_import_wizard"
+              sequence="32"/>
     <menuitem id="menu_msds_document" name="MSDS Documents"
               parent="menu_chemdoc_products" action="action_msds_document"
               sequence="40"/>
@@ -26,6 +32,9 @@
     <menuitem id="menu_msds_retrieval_wizard" name="自动检索并生成 MSDS"
               parent="menu_chemdoc_products" action="action_msds_retrieval_wizard"
               sequence="45"/>
+    <menuitem id="menu_msds_legacy_import" name="导入历史 MSDS"
+              parent="menu_chemdoc_products" action="action_msds_legacy_import_wizard"
+              sequence="46"/>
     <menuitem id="menu_coa_document" name="COA Documents"
               parent="menu_chemdoc_products" action="action_coa_document"
               sequence="50"/>

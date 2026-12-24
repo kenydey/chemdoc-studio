@@ -30,6 +30,27 @@ def _safe_name(value, fallback='label'):
     return value.strip('_')[:60] or fallback
 
 
+def _render_batch_line_pdf(env, batch, spec):
+    """Render one batch line using its own template paperformat/scene."""
+    template = spec['template']
+    product = spec['product']
+    print_wizard = env['ghs.label.print.wizard'].sudo().create({
+        'template_id': template.id,
+        'product_ids': [(6, 0, [product.id])],
+        'copies': spec['copies'],
+        'source': 'wizard',
+        'scene_json': json.dumps(template.get_scene(), ensure_ascii=False),
+        'manual_json': json.dumps(spec['manual'] or {}, ensure_ascii=False),
+        'preview_only': bool(batch.preview_only),
+        'allow_draft': bool(batch.preview_only),
+        'msds_id': spec.get('msds_id') or False,
+    })
+    try:
+        return _render_wizard_pdf(env, print_wizard)
+    finally:
+        print_wizard.sudo().unlink()
+
+
 class ChemdocLabelPdfController(http.Controller):
 
     @http.route('/chemdoc_studio/label/pdf/<int:wizard_id>', type='http',
@@ -113,31 +134,60 @@ class ChemdocLabelPngController(http.Controller):
             ('Content-Disposition', 'inline; filename="%s"' % filename),
         ])
 
+    @http.route('/chemdoc_studio/label/batch/pdf/<int:batch_id>',
+                type='http', auth='user', methods=['GET'])
+    def label_batch_pdf(self, batch_id, **kwargs):
+        from odoo.addons.chemdoc_studio.services import access
+        access.check_download(request.env, 'ghs_label')
+        batch = request.env['ghs.label.batch.wizard'].sudo().browse(batch_id)
+        if not batch.exists():
+            raise request.not_found()
+        out = fitz.open()
+        for spec in batch.line_specs():
+            pdf = _render_batch_line_pdf(request.env, batch, spec)
+            src = fitz.open(stream=pdf, filetype='pdf')
+            out.insert_pdf(src)
+            src.close()
+        data = out.tobytes()
+        out.close()
+        filename = 'GHS_Batch_Labels_%s.pdf' % batch.id
+        return request.make_response(data, headers=[
+            ('Content-Type', 'application/pdf'),
+            ('Content-Length', str(len(data))),
+            ('Content-Disposition', 'inline; filename="%s"' % filename),
+        ])
+
     @http.route('/chemdoc_studio/label/batch/png/<int:wizard_id>',
                 type='http', auth='user', methods=['GET'])
     def label_batch_png_zip(self, wizard_id, **kwargs):
-        wizard = request.env['ghs.label.print.wizard'].browse(wizard_id)
-        if not wizard.exists():
+        from odoo.addons.chemdoc_studio.services import access
+        access.check_download(request.env, 'ghs_label')
+        batch = request.env['ghs.label.batch.wizard'].sudo().browse(wizard_id)
+        if not batch.exists():
             raise request.not_found()
-        pages = wizard.get_scene_pages()
-        pdf = _render_wizard_pdf(request.env, wizard)
-        doc = fitz.open(stream=pdf, filetype='pdf')
         buf = io.BytesIO()
+        counter = 0
         with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as zf:
-            for idx in range(len(doc)):
-                page_info = pages[idx] if idx < len(pages) else {}
-                product = _safe_name(page_info.get('product_name'), 'label')
-                png = doc[idx].get_pixmap(dpi=200).tobytes('png')
-                zf.writestr('%03d_%s.png' % (idx + 1, product), png)
+            for spec in batch.line_specs():
+                pdf = _render_batch_line_pdf(request.env, batch, spec)
+                doc = fitz.open(stream=pdf, filetype='pdf')
+                product = _safe_name(spec['product'].name, 'label')
+                lot = _safe_name(spec['manual'].get('production_batch'), '')
+                for idx in range(len(doc)):
+                    counter += 1
+                    pix = doc[idx].get_pixmap(dpi=200)
+                    name = '%03d_%s%s_p%d.png' % (
+                        counter, product, ('_' + lot) if lot else '', idx + 1)
+                    zf.writestr(name, pix.tobytes('png'))
+                doc.close()
         data = buf.getvalue()
-        filename = 'GHS_Batch_Labels_%s.zip' % wizard.id
+        filename = 'GHS_Batch_Labels_%s.zip' % batch.id
         return request.make_response(data, headers=[
             ('Content-Type', 'application/zip'),
             ('Content-Length', str(len(data))),
             ('Content-Disposition',
              'attachment; filename="%s"' % filename),
         ])
-
 
 class ChemdocLabelTemplateJsonController(http.Controller):
 

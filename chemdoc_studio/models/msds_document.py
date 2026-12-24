@@ -93,6 +93,8 @@ class MsdsDocument(models.Model):
              "daily cron reminds technicians before it expires.")
     company_id = fields.Many2one(
         "res.company", default=lambda self: self.env.company)
+    legacy_import = fields.Boolean("历史文件导入", default=False, readonly=True)
+    legacy_filename = fields.Char("历史文件名", readonly=True)
 
     @api.depends("product_tmpl_id", "version")
     def _compute_name(self):

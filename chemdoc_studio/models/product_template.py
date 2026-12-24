@@ -197,6 +197,17 @@ class ProductTemplate(models.Model):
             product.formula_version_count = len(versions)
             product.formula_latest_version_id = versions[:1].id or False
 
+    def action_open_formula_import(self):
+        self.ensure_one()
+        return {
+            "type": "ir.actions.act_window",
+            "name": "导入配方 Excel/CSV",
+            "res_model": "chemdoc.formula.import.wizard",
+            "view_mode": "form",
+            "target": "new",
+            "context": {"default_product_id": self.id},
+        }
+
     def action_create_formula_version_wizard(self):
         self.ensure_one()
         return {

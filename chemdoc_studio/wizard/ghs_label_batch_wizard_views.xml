@@ -7,30 +7,45 @@
             <form string="批量生成 GHS 标签">
                 <sheet>
                     <group>
-                        <group>
+                        <group string="快速添加 / 默认值">
+                            <field name="product_ids" widget="many2many_tags"
+                                   options="{'no_create': True}"/>
                             <field name="template_id" options="{'no_create': True}"/>
                             <field name="copies"/>
                             <field name="preview_only"/>
+                            <button name="action_generate_lines" type="object"
+                                    string="按上方产品/默认值生成批次明细"
+                                    class="btn-secondary"/>
                         </group>
-                        <group>
-                            <field name="product_ids" widget="many2many_tags"
-                                   options="{'no_create': True}"/>
-                        </group>
-                    </group>
-                    <group string="统一手动字段（留空则不显示）">
-                        <group>
+                        <group string="默认手动字段（生成明细时带入）">
                             <field name="production_batch"/>
                             <field name="production_date"/>
                             <field name="shelf_life"/>
-                        </group>
-                        <group>
                             <field name="net_weight"/>
                             <field name="gross_weight"/>
                             <field name="net_content"/>
                         </group>
                     </group>
+                    <group string="批次明细（每行独立产品/模板/份数/批号/日期）">
+                        <field name="line_ids">
+                            <list editable="bottom">
+                                <field name="sequence" widget="handle"/>
+                                <field name="product_id" options="{'no_create': True}"/>
+                                <field name="template_id" options="{'no_create': True}"/>
+                                <field name="copies"/>
+                                <field name="msds_id" options="{'no_create': True}" optional="hide"/>
+                                <field name="production_batch"/>
+                                <field name="production_date"/>
+                                <field name="net_content"/>
+                                <field name="net_weight" optional="hide"/>
+                                <field name="gross_weight" optional="hide"/>
+                                <field name="shelf_life" optional="hide"/>
+                            </list>
+                        </field>
+                    </group>
                     <div class="text-muted small">
-                        正式批量生成要求每个产品都有与所选模板语言匹配的已发布 MSDS；勾选“仅预览”可用草稿 MSDS 生成带水印预览，不写正式打印日志。
+                        批次明细每行可单独选择模板、份数、批号/日期/净含量等；模板为空时使用上方默认模板。<br/>
+                        正式批量生成要求每行产品都有匹配模板语言的已发布 MSDS；勾选“仅预览”可用草稿 MSDS 生成带水印预览，不写正式打印日志。
                     </div>
                 </sheet>
                 <footer>

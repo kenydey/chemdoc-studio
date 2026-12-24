@@ -8,7 +8,7 @@ mixture is only asserted when components agree on a UN entry or one
 component is (near-)pure; otherwise component entries are listed and
 the mixture entry is marked 待确认 for human determination.
 """
-from . import retrieval_data
+from . import oel_conflicts, retrieval_data
 
 PENDING = "待确认"
 
@@ -40,6 +40,7 @@ def enrich_components(components, assessment, options=None):
     oel_custom = options.get("oel_custom_sources") or ""
     transport_mode = options.get("transport_mode") or "all"
     oel_lines, exposure_lines, pending = [], [], []
+    oel_conflict_lines = []
     oel_table_rows, exposure_table_rows = [], []
     acute_lines, eco_lines = [], []
     for comp in components or []:
@@ -55,6 +56,8 @@ def enrich_components(components, assessment, options=None):
             oel_lines.extend(retrieval_data.format_oel_rows(name, cas, oel))
             oel_table_rows.extend(
                 retrieval_data.format_oel_table_rows(name, cas, oel))
+            for note in oel_conflicts.conflict_notes(cas, oel):
+                oel_conflict_lines.append("%s：%s" % (name, note))
         elif oel_all:
             pending.append("%s（CAS %s）：OEL 数据存在，但被来源筛选条件排除，"
                            "第 8 部分无记录" % (name, cas))
@@ -99,6 +102,7 @@ def enrich_components(components, assessment, options=None):
         "exposure_rows": [{"text": line} for line in exposure_lines],
         "oel_table_rows": oel_table_rows,
         "exposure_table_rows": exposure_table_rows,
+        "oel_conflict_notes": oel_conflict_lines,
         "acute_toxicity": {"成分急性毒性": "\n".join(acute_lines)}
         if acute_lines else {},
         "ecotoxicity": {"成分生态毒性": "\n".join(eco_lines)}
