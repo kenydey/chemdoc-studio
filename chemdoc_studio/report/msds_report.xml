@@ -4,11 +4,11 @@
         <field name="name">ChemDoc MSDS A4</field>
         <field name="format">A4</field>
         <field name="orientation">Portrait</field>
-        <field name="margin_top">32</field>
-        <field name="margin_bottom">18</field>
+        <field name="margin_top">36</field>
+        <field name="margin_bottom">20</field>
         <field name="margin_left">15</field>
         <field name="margin_right">15</field>
-        <field name="header_spacing">8</field>
+        <field name="header_spacing">4</field>
         <field name="dpi">110</field>
     </record>
 
@@ -38,17 +38,19 @@
         <div class="article chemdoc-article"
              t-att-data-oe-model="doc._name"
              t-att-data-oe-id="doc.id">
-            <div class="header chemdoc-header">
+            <div class="header chemdoc-header"
+                 style="height: 17mm; max-height: 17mm; overflow: hidden; padding: 0; margin: 0;">
                 <table style="width:100%; border:none; border-collapse:collapse;">
                     <tr>
-                        <td style="border:none; vertical-align:top; font-size:9pt; line-height:1.5; padding:0;">
+                        <td style="border:none; vertical-align:top; font-size:9pt; line-height:1.35; padding:0; width:80%;">
                             <div>品名：<span t-out="doc.product_tmpl_id.name"/></div>
                             <div>修订日期：<span t-out="doc.get_revision_date()"/></div>
                         </td>
-                        <td style="border:none; text-align:right; vertical-align:top; padding:0;">
+                        <td style="border:none; text-align:right; vertical-align:top; padding:0; width:20%;">
                             <img t-if="doc.company_id.logo"
                                  t-att-src="image_data_uri(doc.company_id.logo)"
-                                 style="max-height: 52px; max-width: 90px;"/>
+                                 height="40"
+                                 style="height: 40px; width: auto; max-width: 90px;"/>
                         </td>
                     </tr>
                 </table>
