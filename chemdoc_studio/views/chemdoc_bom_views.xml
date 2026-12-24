@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
     <record id="action_chemdoc_material_list" model="ir.actions.act_window">
-        <field name="name">材料清单</field>
+        <field name="name">BOM 材料清单（生产）</field>
         <field name="res_model">mrp.bom</field>
         <field name="view_mode">list,form</field>
         <field name="help" type="html">
@@ -10,10 +10,10 @@
         </field>
     </record>
     <record id="menu_chemdoc_material_list" model="ir.ui.menu">
-        <field name="name">材料清单</field>
+        <field name="name">BOM 材料清单（生产）</field>
         <field name="parent_id" ref="menu_chemdoc_products"/>
         <field name="action" ref="action_chemdoc_material_list"/>
-        <field name="sequence">25</field>
+        <field name="sequence">20</field>
         <field name="active" eval="True"/>
     </record>
 </odoo>

@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <!-- Menu roots/categories loaded before wizard menus reference them -->
+    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"/>
+    <menuitem id="menu_chemdoc_products" name="产品与配方"
+              parent="menu_chemdoc_root" sequence="10"/>
+    <menuitem id="menu_msds_management" name="MSDS 管理"
+              parent="menu_chemdoc_root" sequence="20"/>
+    <menuitem id="menu_tds_management" name="TDS 管理"
+              parent="menu_chemdoc_root" sequence="30"/>
+    <menuitem id="menu_ghs_labels" name="GHS 标签"
+              parent="menu_chemdoc_root" sequence="40"/>
+    <menuitem id="menu_coa_delivery" name="COA 与交付"
+              parent="menu_chemdoc_root" sequence="50"/>
+    <menuitem id="menu_chemdoc_raw_docs" name="原材料"
+              parent="menu_chemdoc_root" sequence="60"/>
+    <menuitem id="menu_chemdoc_base_data" name="基础数据"
+              parent="menu_chemdoc_root" sequence="70"/>
+    <menuitem id="menu_chemdoc_system" name="系统管理"
+              parent="menu_chemdoc_root" sequence="80"
+              groups="chemdoc_studio.group_msds_admin"/>
+</odoo>

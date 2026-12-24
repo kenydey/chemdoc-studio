@@ -71,6 +71,6 @@
         <field name="code">action = env['ghs.label.batch.wizard'].action_open_from_products()</field>
     </record>
     <menuitem id="menu_ghs_label_batch" name="GHS 批量生成标签"
-              parent="menu_chemdoc_products" action="action_ghs_label_batch_wizard"
-              sequence="63"/>
+              parent="menu_ghs_labels" action="action_ghs_label_batch_wizard"
+              sequence="30"/>
 </odoo>

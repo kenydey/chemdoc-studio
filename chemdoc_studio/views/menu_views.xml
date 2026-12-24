@@ -1,82 +1,93 @@
 <?xml version="1.0" encoding="utf-8"?>
 <odoo>
-    <menuitem id="menu_chemdoc_root" name="ChemDoc Studio" sequence="90"/>
 
-    <!-- 产品文档 -->
-    <menuitem id="menu_chemdoc_products" name="Product Documents"
-              parent="menu_chemdoc_root" sequence="10"/>
-    <menuitem id="menu_product_detail" name="Product Catalog"
+    <!-- 1. 产品与配方 -->
+
+    <menuitem id="menu_product_detail" name="产品目录"
               parent="menu_chemdoc_products" action="action_product_detail"
               sequence="10"/>
-    <menuitem id="menu_msds_formula_line" name="Formulas"
-              parent="menu_chemdoc_products" action="action_msds_formula_line"
-              sequence="20"/>
+    <!-- 材料清单（BOM）菜单在 chemdoc_bom_views.xml 中，sequence=20 -->
     <menuitem id="menu_formula_version" name="配方版本"
               parent="menu_chemdoc_products" action="action_chemdoc_formula_version"
-              sequence="22"/>
+              sequence="30"/>
     <menuitem id="menu_formula_import" name="导入配方 Excel/CSV"
               parent="menu_chemdoc_products" action="action_chemdoc_formula_import_wizard"
-              sequence="23"/>
-    <menuitem id="menu_tds_document" name="TDS Documents"
-              parent="menu_chemdoc_products" action="action_tds_document"
-              sequence="30"/>
-    <menuitem id="menu_tds_import" name="导入历史 TDS"
-              parent="menu_chemdoc_products" action="action_tds_import_wizard"
-              sequence="32"/>
-    <menuitem id="menu_msds_document" name="MSDS Documents"
-              parent="menu_chemdoc_products" action="action_msds_document"
               sequence="40"/>
-    <menuitem id="menu_msds_review_center" name="MSDS 审核中心"
-              parent="menu_chemdoc_products" action="action_msds_review_center"
-              sequence="42"/>
-    <menuitem id="menu_msds_retrieval_wizard" name="自动检索并生成 MSDS"
-              parent="menu_chemdoc_products" action="action_msds_retrieval_wizard"
-              sequence="45"/>
-    <menuitem id="menu_msds_legacy_import" name="导入历史 MSDS"
-              parent="menu_chemdoc_products" action="action_msds_legacy_import_wizard"
-              sequence="46"/>
-    <menuitem id="menu_coa_document" name="COA Documents"
-              parent="menu_chemdoc_products" action="action_coa_document"
-              sequence="50"/>
-    <menuitem id="menu_ghs_label_template" name="GHS Label Templates"
-              parent="menu_chemdoc_products" action="action_ghs_label_template"
-              sequence="60"/>
-    <menuitem id="menu_ghs_label_designer" name="GHS 标签设计器"
-              parent="menu_chemdoc_products" action="action_ghs_label_designer"
-              sequence="62"/>
-    <menuitem id="menu_ghs_label_library" name="GHS 标签库"
-              parent="menu_chemdoc_products" action="action_ghs_label_record"
-              sequence="64"/>
-    <menuitem id="menu_ghs_label_print_log" name="Label Print Log"
-              parent="menu_chemdoc_products" action="action_ghs_label_print_log"
-              sequence="70"/>
-    <menuitem id="menu_delivery_package" name="Delivery Package"
-              parent="menu_chemdoc_products" action="action_delivery_package_wizard"
-              sequence="80"/>
 
-    <!-- 原材料文档 -->
-    <menuitem id="menu_chemdoc_raw_docs" name="Raw Material Documents"
-              parent="menu_chemdoc_root" sequence="20"/>
-    <menuitem id="menu_supplier_sds" name="Supplier SDS"
+    <!-- 2. MSDS 管理 -->
+
+    <menuitem id="menu_msds_document" name="MSDS 文档"
+              parent="menu_msds_management" action="action_msds_document"
+              sequence="10"/>
+    <menuitem id="menu_msds_review_center" name="MSDS 审核/签核"
+              parent="menu_msds_management" action="action_msds_review_center"
+              sequence="20"/>
+    <menuitem id="menu_msds_retrieval_wizard" name="新建 MSDS（自动检索）"
+              parent="menu_msds_management" action="action_msds_retrieval_wizard"
+              sequence="30"/>
+    <menuitem id="menu_msds_legacy_import" name="导入历史 MSDS"
+              parent="menu_msds_management" action="action_msds_legacy_import_wizard"
+              sequence="40"/>
+
+    <!-- 3. TDS 管理 -->
+
+    <menuitem id="menu_tds_document" name="TDS 文档"
+              parent="menu_tds_management" action="action_tds_document"
+              sequence="10"/>
+    <menuitem id="menu_tds_import" name="导入历史 TDS"
+              parent="menu_tds_management" action="action_tds_import_wizard"
+              sequence="20"/>
+
+    <!-- 4. GHS 标签 -->
+
+    <menuitem id="menu_ghs_label_template" name="GHS 标签模板"
+              parent="menu_ghs_labels" action="action_ghs_label_template"
+              sequence="10"/>
+    <menuitem id="menu_ghs_label_designer" name="GHS 标签设计器"
+              parent="menu_ghs_labels" action="action_ghs_label_designer"
+              sequence="20"/>
+    <!-- GHS 批量生成标签菜单在 ghs_label_batch_wizard_views.xml，sequence=30 -->
+    <menuitem id="menu_ghs_label_library" name="GHS 标签库"
+              parent="menu_ghs_labels" action="action_ghs_label_record"
+              sequence="40"/>
+    <menuitem id="menu_ghs_label_print_log" name="GHS 标签打印记录"
+              parent="menu_ghs_labels" action="action_ghs_label_print_log"
+              sequence="50"/>
+
+    <!-- 5. COA 与交付 -->
+
+    <menuitem id="menu_coa_document" name="COA 检验报告"
+              parent="menu_coa_delivery" action="action_coa_document"
+              sequence="10"/>
+    <menuitem id="menu_delivery_package" name="交付包"
+              parent="menu_coa_delivery" action="action_delivery_package_wizard"
+              sequence="20"/>
+
+    <!-- 6. 原材料 -->
+
+    <menuitem id="menu_supplier_sds" name="供应商 SDS"
               parent="menu_chemdoc_raw_docs" action="action_supplier_sds"
               sequence="10"/>
-    <menuitem id="menu_supplier_sds_import" name="Import Supplier SDS"
+    <menuitem id="menu_supplier_sds_import" name="导入供应商 SDS"
               parent="menu_chemdoc_raw_docs" action="action_supplier_sds_import_wizard"
               sequence="20"/>
 
-    <!-- MSDS 基础资料 -->
-    <menuitem id="menu_chemdoc_base_data" name="MSDS Base Data"
-              parent="menu_chemdoc_root" sequence="30"/>
-    <menuitem id="menu_chemical_substance" name="Chemical Substances"
+    <!-- 7. 基础数据 -->
+
+    <menuitem id="menu_chemical_substance" name="化学物质"
               parent="menu_chemdoc_base_data" action="action_chemical_substance"
               sequence="10"/>
-    <menuitem id="menu_chemical_oel" name="Exposure Limits (OEL)"
+    <menuitem id="menu_chemical_oel" name="职业接触限值（OEL）"
               parent="menu_chemdoc_base_data" action="action_chemical_oel"
               sequence="20"/>
     <menuitem id="menu_chemical_exposure" name="DNEL / PNEC"
               parent="menu_chemdoc_base_data" action="action_chemical_exposure"
               sequence="30"/>
-    <menuitem id="menu_chemical_transport" name="Transport Entries"
+    <menuitem id="menu_chemical_transport" name="运输条目"
               parent="menu_chemdoc_base_data" action="action_chemical_transport"
               sequence="40"/>
+
+    <!-- 8. 系统管理 -->
+
+    <!-- 权限设置菜单在 chemdoc_access_role_views.xml 中，挂到本菜单下 -->
 </odoo>

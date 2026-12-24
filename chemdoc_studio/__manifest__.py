@@ -1,6 +1,6 @@
 {
     "name": "ChemDoc Studio - SDS, COA & GHS Labels from Formula",
-    "version": "20.0.0.25.0",
+    "version": "20.0.0.26.0",
     "category": "Manufacturing",
     "summary": "Formula/BOM-driven MSDS (SDS), COA and GHS label generation for chemical industry",
     "description": "ChemDoc Studio: CAS auto-matching on BOM lines and product master data, "
@@ -20,6 +20,7 @@
         "report/ghs_label_report.xml",
         "data/ghs_label_templates.xml",
         "data/review_reminder_cron.xml",
+        "views/menu_groups.xml",
         "views/chemical_substance_views.xml",
         "views/product_template_views.xml",
         "views/msds_formula_line_views.xml",

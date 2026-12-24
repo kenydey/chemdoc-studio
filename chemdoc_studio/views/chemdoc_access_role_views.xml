@@ -73,6 +73,6 @@
     </record>
 
     <menuitem id="menu_chemdoc_access_role" name="权限设置"
-              parent="menu_chemdoc_root" action="action_chemdoc_access_role"
+              parent="menu_chemdoc_system" action="action_chemdoc_access_role"
               groups="chemdoc_studio.group_msds_admin" sequence="100"/>
 </odoo>
